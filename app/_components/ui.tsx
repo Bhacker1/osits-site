@@ -136,6 +136,16 @@ export function MonoLabel({
   );
 }
 
+/**
+ * LogoMark — OSITS horizon mark.
+ *
+ *   ○────●
+ *
+ * Composition reads as: a circle (the "O" of Old Saybrook) bisected by
+ * a horizontal line (the shoreline horizon) with a filled beacon
+ * extending past the right edge (the Lynde Point lighthouse beam).
+ * Square viewBox so it scales identically from favicon to billboard.
+ */
 export function LogoMark({
   className = "",
   strokeWidth = 2.2,
@@ -145,16 +155,21 @@ export function LogoMark({
 }) {
   return (
     <svg
-      viewBox="0 0 24 14"
+      viewBox="0 0 36 24"
       fill="none"
       stroke="currentColor"
       strokeWidth={strokeWidth}
       strokeLinecap="round"
+      strokeLinejoin="round"
       aria-label="Old Saybrook IT Solutions"
       className={className}
     >
-      <circle cx="8.4" cy="7" r="5.4" />
-      <circle cx="15.6" cy="7" r="5.4" />
+      {/* The O — outer circle */}
+      <circle cx="11" cy="12" r="8.5" />
+      {/* Horizon line — extends past the right edge of the circle */}
+      <line x1="11" y1="12" x2="32" y2="12" />
+      {/* Beacon — filled dot at the right terminus */}
+      <circle cx="32" cy="12" r="2.4" fill="currentColor" stroke="none" />
     </svg>
   );
 }

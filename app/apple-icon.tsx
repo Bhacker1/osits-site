@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-// Apple touch icon — same logo, 180×180 with safe-area padding.
+// Apple touch icon — 180×180 with safe padding.
 
 export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
@@ -19,16 +19,18 @@ export default function AppleIcon() {
         }}
       >
         <svg
-          viewBox="0 0 24 14"
-          width="124"
-          height="72"
+          viewBox="0 0 36 24"
+          width="132"
+          height="88"
           fill="none"
           stroke="#ffffff"
           strokeWidth="2.4"
           strokeLinecap="round"
+          strokeLinejoin="round"
         >
-          <circle cx="8.4" cy="7" r="5.4" />
-          <circle cx="15.6" cy="7" r="5.4" />
+          <circle cx="11" cy="12" r="8.5" />
+          <line x1="11" y1="12" x2="32" y2="12" />
+          <circle cx="32" cy="12" r="2.4" fill="#ffffff" stroke="none" />
         </svg>
       </div>
     ),

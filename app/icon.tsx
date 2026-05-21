@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
-// Favicon — generated at build time, served from /icon.
-// Matches the OSITS interlocking-rings logo.
+// Favicon — generated at build, served from /icon.
+// The OSITS horizon mark: O ──● (circle + horizon line + beacon).
 
 export const size = { width: 64, height: 64 };
 export const contentType = "image/png";
@@ -21,16 +21,18 @@ export default function Icon() {
         }}
       >
         <svg
-          viewBox="0 0 24 14"
-          width="44"
-          height="26"
+          viewBox="0 0 36 24"
+          width="48"
+          height="32"
           fill="none"
           stroke="#ffffff"
           strokeWidth="2.4"
           strokeLinecap="round"
+          strokeLinejoin="round"
         >
-          <circle cx="8.4" cy="7" r="5.4" />
-          <circle cx="15.6" cy="7" r="5.4" />
+          <circle cx="11" cy="12" r="8.5" />
+          <line x1="11" y1="12" x2="32" y2="12" />
+          <circle cx="32" cy="12" r="2.4" fill="#ffffff" stroke="none" />
         </svg>
       </div>
     ),
