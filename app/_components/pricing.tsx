@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { Check, Sparkles } from "lucide-react";
 import { SectionHeading, Button, MonoLabel } from "./ui";
+import { RollingNumber } from "./motion-primitives";
 
 const EASE = [0.32, 0.72, 0, 1] as const;
 const ENTER = { once: true, margin: "-15% 0px" } as const;
@@ -191,7 +192,15 @@ function TierCard({ tier, index }: { tier: Tier; index: number }) {
                   accent ? "text-white" : "text-ink-900"
                 }`}
               >
-                ${tier.price}
+                $
+                <RollingNumber
+                  to={parseInt(tier.price.replace(/,/g, ""), 10)}
+                  format={(n) =>
+                    n.toLocaleString("en-US", { maximumFractionDigits: 0 })
+                  }
+                  startDelay={0.55 + index * 0.1}
+                  duration={1.3}
+                />
               </span>
               <span
                 className={`pb-1 text-[12px] ${

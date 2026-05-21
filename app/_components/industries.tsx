@@ -131,16 +131,27 @@ export function Industries() {
   );
 }
 
+// Each industry card gets its own entry personality, keyed by index.
+//   0 (Restaurant) — slides in from the left (hospitality, plate arriving)
+//   1 (Marine)      — floats up (a boat rising on the tide)
+//   2 (Professional)— scales in (architectural, considered)
+//   3 (Trades)      — drops with weight (a hammer landing)
+const CARD_ENTRIES: ReadonlyArray<{
+  initial: Record<string, number | string>;
+  spring?: boolean;
+}> = [
+  { initial: { opacity: 0, x: -36, y: 0 } }, // slide-left
+  { initial: { opacity: 0, y: 38 } }, // float-up
+  { initial: { opacity: 0, scale: 0.86, y: 0 }, spring: true }, // scale-in
+  { initial: { opacity: 0, y: -28 } }, // drop-down
+];
+
 function IndustryCard({ item, i }: { item: Industry; i: number }) {
   const ref = useRef<HTMLLIElement>(null);
-  // Track this card's position through the viewport.
-  // "start end" = card top hits viewport bottom; "end start" = card bottom leaves top.
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start end", "end start"],
   });
-  // Peak emphasis when card is centered (progress ≈ 0.5).
-  // Slight scale-up + brightness as it passes through the focal point.
   const cardScale = useTransform(
     scrollYProgress,
     [0, 0.5, 1],
@@ -153,13 +164,24 @@ function IndustryCard({ item, i }: { item: Industry; i: number }) {
   );
   const filter = useTransform(cardBrightness, (b) => `brightness(${b})`);
 
+  const entry = CARD_ENTRIES[i] ?? CARD_ENTRIES[0];
+
   return (
     <motion.li
       ref={ref}
-      initial={{ opacity: 0, y: 18 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={entry.initial}
+      whileInView={{ opacity: 1, x: 0, y: 0, scale: 1 }}
       viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.55, delay: i * 0.05, ease: EASE }}
+      transition={
+        entry.spring
+          ? {
+              type: "spring",
+              stiffness: 280,
+              damping: 22,
+              delay: i * 0.08,
+            }
+          : { duration: 0.75, delay: i * 0.08, ease: EASE }
+      }
       style={{ scale: cardScale, filter }}
       className="relative"
     >

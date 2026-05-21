@@ -5,7 +5,7 @@ import { motion, useScroll, useTransform, type MotionValue } from "framer-motion
 import { useRef } from "react";
 import { ArrowRight, Sparkles, Compass } from "lucide-react";
 import { DemoShowcase } from "./demo-showcase";
-import { Magnetic, MorphLetters } from "./motion-primitives";
+import { Magnetic, MorphLetters, RollingNumber } from "./motion-primitives";
 import shoreline from "../../public/img/old-saybrook-shoreline.jpg";
 
 const EASE = [0.32, 0.72, 0, 1] as const;
@@ -87,7 +87,8 @@ function LinearHero() {
               <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
             </span>
             <span className="font-mono uppercase tracking-[0.18em] text-[10.5px]">
-              Booking Spring &apos;26 · 3 slots open
+              Booking Spring &apos;26 ·{" "}
+              <RollingNumber to={3} startDelay={1.0} duration={1.0} /> slots open
             </span>
             <span className="font-mono text-[10.5px] text-white/55">→</span>
           </a>
@@ -258,6 +259,25 @@ function FloatingPhoto({
               style={{
                 background:
                   "linear-gradient(115deg, rgba(6,7,13,0.55) 0%, rgba(6,7,13,0.15) 40%, transparent 65%), linear-gradient(180deg, transparent 60%, rgba(6,7,13,0.65) 100%)",
+              }}
+            />
+
+            {/* Light-beam sweep — slow horizontal pass referencing the
+                lighthouse beam. Subtle by design — feels alive, not flashy. */}
+            <motion.div
+              aria-hidden
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  "linear-gradient(105deg, transparent 35%, rgba(255,255,255,0.08) 48%, rgba(165,180,252,0.12) 50%, rgba(255,255,255,0.08) 52%, transparent 65%)",
+                mixBlendMode: "screen",
+              }}
+              animate={{ x: ["-120%", "120%"] }}
+              transition={{
+                duration: 14,
+                repeat: Infinity,
+                ease: "easeInOut",
+                repeatDelay: 6,
               }}
             />
 
