@@ -3,6 +3,7 @@ import { Inter, JetBrains_Mono, Fraunces } from "next/font/google";
 import "./globals.css";
 import { ScrollProvider } from "./_components/scroll-provider";
 import { ScrollMorph } from "./_components/scroll-morph";
+import { SITE_URL } from "../lib/site-url";
 
 const inter = Inter({
   variable: "--font-sans",
@@ -24,7 +25,6 @@ const fraunces = Fraunces({
   display: "swap",
 });
 
-const SITE_URL = "https://oldsaybrookitsolutions.com";
 const SITE_NAME = "Old Saybrook IT Solutions";
 const SHORT_NAME = "Old Saybrook IT";
 const TAGLINE = "AI-Native Web Development for Local Business";

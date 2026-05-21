@@ -1,6 +1,5 @@
 import type { MetadataRoute } from "next";
-
-const SITE_URL = "https://oldsaybrookitsolutions.com";
+import { SITE_URL } from "../lib/site-url";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
