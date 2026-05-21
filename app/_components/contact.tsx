@@ -1,11 +1,14 @@
 "use client";
 
 import {
+  useEffect,
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
+import { createPortal } from "react-dom";
 import {
   AnimatePresence,
   motion,
@@ -29,6 +32,9 @@ import {
   Send,
   MessageSquare,
   Sparkles,
+  Globe,
+  AlertTriangle,
+  X,
 } from "lucide-react";
 import { Magnetic } from "./motion-primitives";
 import { StatusDot } from "./ui";
@@ -184,6 +190,7 @@ const TIMELINES = ["ASAP", "1–3 months", "3–6 months", "Just exploring"];
 
 type FormState = {
   business: string;
+  currentSite: string;
   industry: string;
   budget: string;
   timeline: string;
@@ -196,6 +203,7 @@ function LeadForm() {
   const [step, setStep] = useState<0 | 1 | 2 | 3 | 4>(0);
   const [data, setData] = useState<FormState>({
     business: "",
+    currentSite: "",
     industry: "",
     budget: "",
     timeline: "",
@@ -229,6 +237,7 @@ function LeadForm() {
           name: data.name,
           email: data.email,
           business: data.business,
+          currentSite: data.currentSite,
           industry: data.industry,
           budget: data.budget,
           timeline: data.timeline,
@@ -280,15 +289,32 @@ function LeadForm() {
           <AnimatePresence mode="wait" initial={false}>
             {step === 0 && (
               <StepShell key="0">
-                <FieldLabel icon={Building2}>Your business (optional)</FieldLabel>
-                <input
-                  className="mt-2 w-full rounded-md bg-white/5 px-3.5 py-2.5 text-[14px] text-white placeholder-white/35 outline-none ring-1 ring-inset ring-white/10 transition-all focus:bg-white/10 focus:ring-brand-400/60"
-                  placeholder="Saybrook Fish House"
-                  value={data.business}
-                  onChange={(e) =>
-                    setData({ ...data, business: e.target.value })
-                  }
-                />
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <FieldLabel icon={Building2}>Your business (optional)</FieldLabel>
+                    <input
+                      className="mt-2 w-full rounded-md bg-white/5 px-3.5 py-2.5 text-[14px] text-white placeholder-white/35 outline-none ring-1 ring-inset ring-white/10 transition-all focus:bg-white/10 focus:ring-brand-400/60"
+                      placeholder="Saybrook Fish House"
+                      value={data.business}
+                      onChange={(e) =>
+                        setData({ ...data, business: e.target.value })
+                      }
+                    />
+                  </div>
+                  <div>
+                    <FieldLabel icon={Globe}>Current website (optional)</FieldLabel>
+                    <input
+                      type="url"
+                      inputMode="url"
+                      className="mt-2 w-full rounded-md bg-white/5 px-3.5 py-2.5 text-[14px] text-white placeholder-white/35 outline-none ring-1 ring-inset ring-white/10 transition-all focus:bg-white/10 focus:ring-brand-400/60"
+                      placeholder="saybrookfishhouse.com"
+                      value={data.currentSite}
+                      onChange={(e) =>
+                        setData({ ...data, currentSite: e.target.value })
+                      }
+                    />
+                  </div>
+                </div>
                 <FieldLabel className="mt-5">What kind of business?</FieldLabel>
                 <div className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                   {INDUSTRIES.map((opt, i) => (
@@ -505,6 +531,7 @@ function SentView({ data }: { data: FormState }) {
 function SummaryRail({ data, step }: { data: FormState; step: number }) {
   const rows: Array<{ label: string; value: string; on: number }> = [
     { label: "Business", value: data.business, on: 0 },
+    { label: "Current site", value: data.currentSite, on: 0 },
     { label: "Industry", value: data.industry, on: 0 },
     { label: "Budget", value: data.budget, on: 1 },
     { label: "Timeline", value: data.timeline, on: 2 },
@@ -723,40 +750,486 @@ function Orb({ className, hue }: { className: string; hue: "indigo" | "sky" }) {
    ───────────────────────────────────────────── */
 
 function DirectLineStrip() {
+  const [emergencyOpen, setEmergencyOpen] = useState(false);
   return (
-    <div className="mt-6 flex flex-wrap items-center justify-between gap-x-5 gap-y-2 border-t border-white/10 pt-4 text-[11.5px] text-white/70">
-      <span className="inline-flex items-center gap-1.5 font-mono uppercase tracking-[0.14em] text-white/55">
-        <span className="relative inline-flex h-1.5 w-1.5">
-          <span
-            className="absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-60"
-            style={{ animation: "var(--animate-pulse-dot)" }}
-          />
-          <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
-        </span>
-        Prefer email?
-      </span>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-        <a
-          href="mailto:beni@oldsaybrookitsolutions.com"
-          className="inline-flex items-center gap-1.5 text-white transition-colors hover:text-brand-300"
+    <>
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-x-5 gap-y-2 border-t border-white/10 pt-4 text-[11.5px] text-white/70">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <a
+            href="mailto:beni@oldsaybrookitsolutions.com"
+            className="inline-flex items-center gap-1.5 text-white transition-colors hover:text-brand-300"
+          >
+            <Mail className="h-3 w-3" />
+            beni@oldsaybrookitsolutions.com
+          </a>
+          <span aria-hidden className="h-3 w-px bg-white/15" />
+          <a
+            href="tel:+18605108692"
+            className="inline-flex items-center gap-1.5 text-white transition-colors hover:text-brand-300"
+          >
+            <Phone className="h-3 w-3" />
+            (860) 510-8692
+          </a>
+          <span aria-hidden className="h-3 w-px bg-white/15" />
+          <span className="inline-flex items-center gap-1.5 text-white/65">
+            <MapPin className="h-3 w-3" />
+            Old Saybrook, CT
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={() => setEmergencyOpen(true)}
+          className="group inline-flex items-center gap-1.5 rounded-md bg-rose-500/10 px-2.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-rose-200 ring-1 ring-inset ring-rose-400/30 transition-all hover:bg-rose-500/20 hover:text-rose-100"
         >
-          <Mail className="h-3 w-3" />
-          beni@oldsaybrookitsolutions.com
-        </a>
-        <span aria-hidden className="h-3 w-px bg-white/15" />
+          <AlertTriangle className="h-3 w-3" />
+          Website emergency
+        </button>
+      </div>
+      <EmergencyModalPortal
+        open={emergencyOpen}
+        onClose={() => setEmergencyOpen(false)}
+      />
+    </>
+  );
+}
+
+/* ─────────────────────────────────────────────
+   EMERGENCY MODAL — two-step (warning, then form)
+   Portaled to <body> to escape stacking contexts.
+   ───────────────────────────────────────────── */
+
+const subscribe = () => () => {};
+const useHasMounted = () =>
+  useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
+
+function EmergencyModalPortal({
+  open,
+  onClose,
+}: {
+  open: boolean;
+  onClose: () => void;
+}) {
+  const mounted = useHasMounted();
+
+  // Lock body scroll while open + close on Escape
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open, onClose]);
+
+  if (!mounted) return null;
+  return createPortal(
+    <AnimatePresence>{open && <EmergencyModal onClose={onClose} />}</AnimatePresence>,
+    document.body,
+  );
+}
+
+function EmergencyModal({ onClose }: { onClose: () => void }) {
+  const [step, setStep] = useState<"warn" | "form" | "sent">("warn");
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [url, setUrl] = useState("");
+  const [issue, setIssue] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const canSubmit =
+    name.trim().length > 1 && phone.trim().length >= 7 && issue.trim().length >= 5;
+
+  const submit = async () => {
+    setSubmitting(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/emergency", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, phone, email, url, issue }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.ok) throw new Error(json.error ?? "Send failed.");
+      setStep("sent");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Send failed.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <motion.div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Website emergency"
+      className="fixed inset-0 z-[120] grid place-items-center p-4 sm:p-6"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.25, ease: EASE }}
+      onClick={onClose}
+    >
+      {/* Backdrop */}
+      <motion.div
+        className="absolute inset-0 -z-10 bg-ink-950/85 backdrop-blur-md"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+      />
+
+      <motion.div
+        onClick={(e) => e.stopPropagation()}
+        initial={{ opacity: 0, scale: 0.94, y: 18 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.97, y: 8 }}
+        transition={{ duration: 0.32, ease: EASE }}
+        className="relative w-full max-w-lg overflow-hidden rounded-2xl bg-white text-ink-900 shadow-[0_50px_120px_-20px_rgba(0,0,0,0.55)] ring-1 ring-ink-200"
+      >
+        {/* Red top accent */}
+        <div className="h-1 w-full bg-gradient-to-r from-rose-500 via-amber-500 to-rose-500" />
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close"
+          className="absolute right-3 top-3 grid h-7 w-7 place-items-center rounded-md text-ink-500 transition-colors hover:bg-ink-100 hover:text-ink-900"
+        >
+          <X className="h-3.5 w-3.5" />
+        </button>
+
+        <AnimatePresence mode="wait" initial={false}>
+          {step === "warn" && (
+            <EmergencyWarning
+              key="warn"
+              onCancel={onClose}
+              onConfirm={() => setStep("form")}
+            />
+          )}
+          {step === "form" && (
+            <EmergencyForm
+              key="form"
+              name={name}
+              setName={setName}
+              phone={phone}
+              setPhone={setPhone}
+              email={email}
+              setEmail={setEmail}
+              url={url}
+              setUrl={setUrl}
+              issue={issue}
+              setIssue={setIssue}
+              canSubmit={canSubmit}
+              submitting={submitting}
+              error={error}
+              onBack={() => setStep("warn")}
+              onSubmit={submit}
+            />
+          )}
+          {step === "sent" && <EmergencySent key="sent" onClose={onClose} />}
+        </AnimatePresence>
+      </motion.div>
+    </motion.div>
+  );
+}
+
+function EmergencyWarning({
+  onCancel,
+  onConfirm,
+}: {
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, x: 10 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: -10 }}
+      transition={{ duration: 0.25, ease: EASE }}
+      className="p-7"
+    >
+      <div className="flex items-start gap-3.5">
+        <motion.span
+          initial={{ scale: 0.6, rotate: -15 }}
+          animate={{ scale: 1, rotate: 0 }}
+          transition={{ type: "spring", stiffness: 380, damping: 16 }}
+          className="grid h-10 w-10 flex-none place-items-center rounded-full bg-rose-100 text-rose-700 ring-1 ring-inset ring-rose-200"
+        >
+          <AlertTriangle className="h-5 w-5" />
+        </motion.span>
+        <div className="min-w-0">
+          <h3 className="text-[20px] font-semibold leading-tight tracking-tight text-ink-900">
+            This will wake Beni up.
+          </h3>
+          <p className="mt-1.5 text-[13.5px] leading-[1.55] text-ink-600">
+            Submitting this form pings Beni&apos;s phone immediately, regardless
+            of the hour. Please use it only for genuine, time-sensitive
+            website emergencies:
+          </p>
+          <ul className="mt-3 space-y-1.5 text-[13.5px] text-ink-700">
+            {[
+              "Your website is fully down",
+              "Checkout / payments are broken right now",
+              "Customer data may be exposed",
+              "An active security incident",
+            ].map((line) => (
+              <li key={line} className="flex items-start gap-2">
+                <span className="mt-1 inline-block h-1.5 w-1.5 flex-none rounded-full bg-rose-500" />
+                <span>{line}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-[12.5px] leading-[1.5] text-ink-500">
+            For non-urgent project questions, please use the regular contact
+            form above. Beni replies to all inquiries within 24 hours.
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <button
+          type="button"
+          onClick={onCancel}
+          className="inline-flex items-center justify-center gap-1.5 rounded-full bg-ink-100 px-4 py-2 text-[13px] font-medium text-ink-800 transition-colors hover:bg-ink-150"
+        >
+          Cancel — use regular form
+        </button>
+        <button
+          type="button"
+          onClick={onConfirm}
+          className="inline-flex items-center justify-center gap-1.5 rounded-full bg-rose-600 px-4 py-2 text-[13px] font-medium text-white shadow-[0_10px_24px_-8px_rgba(225,29,72,0.55)] transition-transform hover:-translate-y-px hover:bg-rose-700"
+        >
+          <AlertTriangle className="h-3.5 w-3.5" />
+          Yes, this is critical
+        </button>
+      </div>
+    </motion.div>
+  );
+}
+
+function EmergencyForm({
+  name,
+  setName,
+  phone,
+  setPhone,
+  email,
+  setEmail,
+  url,
+  setUrl,
+  issue,
+  setIssue,
+  canSubmit,
+  submitting,
+  error,
+  onBack,
+  onSubmit,
+}: {
+  name: string;
+  setName: (v: string) => void;
+  phone: string;
+  setPhone: (v: string) => void;
+  email: string;
+  setEmail: (v: string) => void;
+  url: string;
+  setUrl: (v: string) => void;
+  issue: string;
+  setIssue: (v: string) => void;
+  canSubmit: boolean;
+  submitting: boolean;
+  error: string | null;
+  onBack: () => void;
+  onSubmit: () => void;
+}) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, x: 10 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: -10 }}
+      transition={{ duration: 0.25, ease: EASE }}
+      className="p-7"
+    >
+      <div className="flex items-center gap-2.5">
+        <span className="grid h-8 w-8 place-items-center rounded-full bg-rose-100 text-rose-700">
+          <AlertTriangle className="h-4 w-4" />
+        </span>
+        <div className="leading-tight">
+          <h3 className="text-[16px] font-semibold tracking-tight text-ink-900">
+            Tell Beni what&apos;s happening
+          </h3>
+          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-rose-700">
+            He&apos;ll be paged immediately
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <PlainInput
+          label="Your name"
+          value={name}
+          onChange={setName}
+          placeholder="Jane Reynolds"
+          autoComplete="name"
+        />
+        <PlainInput
+          label="Phone (to call back)"
+          value={phone}
+          onChange={setPhone}
+          placeholder="(860) 555-1968"
+          type="tel"
+          autoComplete="tel"
+        />
+        <PlainInput
+          label="Email (optional)"
+          value={email}
+          onChange={setEmail}
+          placeholder="you@business.com"
+          type="email"
+          autoComplete="email"
+        />
+        <PlainInput
+          label="Website URL"
+          value={url}
+          onChange={setUrl}
+          placeholder="saybrookfishhouse.com"
+          type="url"
+        />
+      </div>
+
+      <div className="mt-3">
+        <label className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-500">
+          What&apos;s happening?
+        </label>
+        <textarea
+          rows={3}
+          value={issue}
+          onChange={(e) => setIssue(e.target.value)}
+          placeholder="Site is down · checkout is broken · etc."
+          className="mt-1.5 w-full resize-none rounded-md border border-ink-200 bg-white px-3 py-2 text-[14px] text-ink-900 placeholder-ink-400 outline-none transition-all focus:border-rose-500 focus:ring-2 focus:ring-rose-200"
+        />
+      </div>
+
+      {error && (
+        <div className="mt-3 rounded-md bg-rose-50 px-3 py-2 text-[12.5px] text-rose-700 ring-1 ring-inset ring-rose-200">
+          {error}
+        </div>
+      )}
+
+      <div className="mt-5 flex items-center justify-between">
+        <button
+          type="button"
+          onClick={onBack}
+          disabled={submitting}
+          className="inline-flex items-center gap-1 text-[12.5px] text-ink-500 transition-colors hover:text-ink-900 disabled:opacity-40"
+        >
+          <ChevronLeft className="h-3 w-3" />
+          Back
+        </button>
+        <button
+          type="button"
+          onClick={onSubmit}
+          disabled={!canSubmit || submitting}
+          className="inline-flex items-center gap-1.5 rounded-full bg-rose-600 px-4 py-2 text-[13px] font-medium text-white shadow-[0_10px_24px_-8px_rgba(225,29,72,0.55)] transition-transform hover:-translate-y-px hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {submitting ? (
+            <>
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              Paging Beni…
+            </>
+          ) : (
+            <>
+              <AlertTriangle className="h-3.5 w-3.5" />
+              Page Beni now
+            </>
+          )}
+        </button>
+      </div>
+    </motion.div>
+  );
+}
+
+function EmergencySent({ onClose }: { onClose: () => void }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.96 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.3, ease: EASE }}
+      className="p-7 text-center"
+    >
+      <motion.span
+        initial={{ scale: 0.3 }}
+        animate={{ scale: 1 }}
+        transition={{ type: "spring", stiffness: 360, damping: 20 }}
+        className="inline-grid h-14 w-14 place-items-center rounded-full bg-emerald-500 text-white shadow-[0_18px_40px_-10px_rgba(16,185,129,0.6)]"
+      >
+        <Check className="h-7 w-7" strokeWidth={3} />
+      </motion.span>
+      <h3 className="mt-4 text-[18px] font-semibold tracking-tight text-ink-900">
+        Beni has been paged.
+      </h3>
+      <p className="mt-2 text-[13.5px] leading-[1.55] text-ink-600">
+        He&apos;ll call you back at the number you provided as soon as he sees
+        the alert. Stay near your phone.
+      </p>
+      <p className="mt-3 text-[12px] text-ink-500">
+        If you don&apos;t hear back within 15 minutes, call{" "}
         <a
           href="tel:+18605108692"
-          className="inline-flex items-center gap-1.5 text-white transition-colors hover:text-brand-300"
+          className="font-medium text-ink-900 underline decoration-rose-300 underline-offset-2 hover:text-rose-700"
         >
-          <Phone className="h-3 w-3" />
           (860) 510-8692
-        </a>
-        <span aria-hidden className="h-3 w-px bg-white/15" />
-        <span className="inline-flex items-center gap-1.5 text-white/65">
-          <MapPin className="h-3 w-3" />
-          Old Saybrook, CT
-        </span>
-      </div>
+        </a>{" "}
+        directly.
+      </p>
+      <button
+        type="button"
+        onClick={onClose}
+        className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-ink-900 px-4 py-2 text-[13px] font-medium text-white transition-transform hover:-translate-y-px"
+      >
+        Close
+      </button>
+    </motion.div>
+  );
+}
+
+function PlainInput({
+  label,
+  value,
+  onChange,
+  placeholder,
+  type = "text",
+  autoComplete,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  placeholder?: string;
+  type?: string;
+  autoComplete?: string;
+}) {
+  return (
+    <div>
+      <label className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-500">
+        {label}
+      </label>
+      <input
+        type={type}
+        autoComplete={autoComplete}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        className="mt-1.5 block w-full rounded-md border border-ink-200 bg-white px-3 py-2 text-[14px] text-ink-900 placeholder-ink-400 outline-none transition-all focus:border-rose-500 focus:ring-2 focus:ring-rose-200"
+      />
     </div>
   );
 }

@@ -7,6 +7,7 @@ type Body = {
   name?: string;
   email?: string;
   business?: string;
+  currentSite?: string;
   industry?: string;
   budget?: string;
   timeline?: string;
@@ -62,6 +63,7 @@ export async function POST(request: NextRequest) {
   const name = body.name!.trim();
   const email = body.email!.trim().toLowerCase();
   const business = body.business?.trim() || "—";
+  const currentSite = body.currentSite?.trim() || "—";
   const industry = body.industry!;
   const budget = body.budget!;
   const timeline = body.timeline!;
@@ -79,6 +81,7 @@ export async function POST(request: NextRequest) {
         color: BRAND_COLOR,
         fields: [
           { name: "Email", value: email, inline: false },
+          { name: "Current site", value: currentSite, inline: false },
           { name: "Industry", value: industry, inline: true },
           { name: "Budget", value: budget, inline: true },
           { name: "Timeline", value: timeline, inline: true },
