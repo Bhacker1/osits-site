@@ -36,7 +36,7 @@ const rows: Array<{
   {
     feature: "Custom design",
     cells: {
-      osits: { tone: "yes", text: "Bespoke, hand-coded" },
+      osits: { tone: "yes", text: "Bespoke, AI-native" },
       diy: { tone: "no", text: "Pick a template" },
       agency: { tone: "yes", text: "Bespoke" },
     },

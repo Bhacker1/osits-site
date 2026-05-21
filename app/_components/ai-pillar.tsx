@@ -13,7 +13,7 @@ const oldWay = [
 ];
 
 const newWay = [
-  "Hand-coded components, refined with AI pair programming",
+  "Custom components, built with AI pair programming",
   "You own the code. Host it anywhere — even for free",
   "Lighthouse 95+ across performance, SEO, accessibility",
   "Design and build collapsed into one continuous loop",
@@ -24,7 +24,7 @@ const principles = [
   {
     icon: Brain,
     title: "AI as a co-pilot, not the pilot",
-    body: "We use Claude, Cursor, and GitHub Copilot to move faster — but every line of code is read, refined, and approved by a human engineer before it ships.",
+    body: "We use Claude, Cursor, and GitHub Copilot to move faster — every line is reviewed and tested by a human engineer before it ships.",
   },
   {
     icon: Zap,

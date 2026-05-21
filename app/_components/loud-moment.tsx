@@ -274,7 +274,7 @@ function Aside() {
       <p className="text-[16px] leading-[1.65] text-ink-700">
         Direct line to the engineer. Fixed timeline. No account managers,
         no offshore contractors, no theatre. When you hire us, you get the
-        person writing the code.
+        engineer who built it.
       </p>
       <motion.div
         initial={{ opacity: 0, y: 8 }}

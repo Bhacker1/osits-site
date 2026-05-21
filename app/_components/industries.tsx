@@ -227,7 +227,7 @@ function IndustryCard({ item, i }: { item: Industry; i: number }) {
 /* ─────────────────────────────────────────────
    Signatures — italic text reveals letter by
    letter when the card enters viewport. The
-   slower stagger gives a handwritten quality.
+   slower stagger gives an editorial reveal.
    ───────────────────────────────────────────── */
 
 function SignatureName({ text, color }: { text: string; color: string }) {

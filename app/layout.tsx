@@ -30,7 +30,7 @@ const SHORT_NAME = "Old Saybrook IT";
 const TAGLINE = "AI-Native Web Development for Local Business";
 // 140 chars — safely under Google's ~160 truncation point.
 const DESCRIPTION =
-  "Enterprise-grade websites for Connecticut shoreline businesses. Hand-coded, AI-native, fixed-fee — built by Old Saybrook IT Solutions LLC.";
+  "Enterprise-grade websites for Connecticut shoreline businesses. AI-native, fixed-fee — built by Old Saybrook IT Solutions LLC.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -123,7 +123,7 @@ const jsonLd = {
       itemOffered: {
         "@type": "Service",
         name: "Custom Website Development",
-        description: "Hand-engineered marketing websites for local businesses and brands.",
+        description: "Custom marketing websites for local businesses and brands.",
       },
     },
   ],

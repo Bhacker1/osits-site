@@ -20,7 +20,7 @@ const steps = [
     n: "03",
     title: "Build",
     duration: "Week 3–5",
-    body: "Hand-coded in Next.js with AI-assisted velocity. Staging from day one — you get a live link to watch the site come together.",
+    body: "Built in Next.js with AI-assisted velocity. Staging from day one — you get a live link to watch the site come together.",
   },
   {
     n: "04",

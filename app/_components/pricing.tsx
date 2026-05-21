@@ -26,7 +26,7 @@ const tiers: Tier[] = [
     price: "1,499",
     cadence: "Starting at",
     blurb:
-      "A polished 5-page marketing site, hand-engineered. Perfect for restaurants, tradespeople, and service businesses ready to look the part.",
+      "A polished 5-page marketing site. Perfect for restaurants, tradespeople, and service businesses ready to look the part.",
     cta: "Request proposal",
     href: "#contact",
     features: [

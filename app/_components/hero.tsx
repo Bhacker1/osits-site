@@ -111,8 +111,8 @@ function LinearHero() {
           className="mx-auto mt-8 max-w-2xl text-center text-[17px] leading-[1.6] text-white/75 sm:text-[18px]"
         >
           A one-person studio shipping the same caliber of website you&apos;d
-          expect from Vercel or Stripe — hand-coded, AI-native, from the mouth
-          of the Connecticut River.
+          expect from Vercel or Stripe — AI-native, built with the same modern
+          toolchain, from the mouth of the Connecticut River.
         </motion.p>
 
         {/* CTAs */}

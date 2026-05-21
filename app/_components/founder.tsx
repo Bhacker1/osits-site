@@ -9,7 +9,7 @@ import portraitAvatar from "../../public/img/beni-portrait-2.jpg";
 
 const stats = [
   { k: "5+", v: "years coding" },
-  { k: "100%", v: "hand-written" },
+  { k: "100%", v: "custom-built" },
   { k: "1:1", v: "founder access" },
   { k: "06475", v: "ZIP code" },
 ];
