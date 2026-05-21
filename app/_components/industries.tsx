@@ -85,7 +85,7 @@ const industries: Industry[] = [
 
 export function Industries() {
   return (
-    <section id="industries" className="relative scroll-mt-24 py-16 sm:py-20">
+    <section id="industries" className="relative scroll-mt-24 py-10 sm:py-14">
       <div className="mx-auto max-w-7xl px-6">
         <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-end">
           <SectionHeading

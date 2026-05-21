@@ -25,7 +25,7 @@ const ENTER = { once: true, margin: "-15% 0px" } as const;
  */
 export function LoudMoment() {
   return (
-    <section className="relative overflow-hidden border-y border-ink-150 bg-white py-20 sm:py-28">
+    <section className="relative overflow-hidden border-y border-ink-150 bg-white py-14 sm:py-20">
       <BreathingBackdrop />
       <FloatingDots />
 
@@ -85,7 +85,7 @@ function Eyebrow() {
 
 function Headline() {
   return (
-    <h2 className="mt-6 max-w-5xl text-[clamp(2.5rem,5.6vw,4.75rem)] leading-[1.04] tracking-[-0.025em] text-ink-950">
+    <h2 className="mt-5 max-w-5xl text-[clamp(1.75rem,4vw,3.5rem)] leading-[1.08] tracking-[-0.022em] text-ink-950">
       <Word text="We take" delay={0.55} />{" "}
       <MorphingThree />{" "}
       <Word text="projects" delay={1.45} />{" "}

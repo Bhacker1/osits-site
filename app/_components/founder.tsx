@@ -16,7 +16,7 @@ const stats = [
 
 export function Founder() {
   return (
-    <section id="founder" className="relative scroll-mt-24 py-16 sm:py-20">
+    <section id="founder" className="relative scroll-mt-24 py-10 sm:py-14">
       <div className="mx-auto max-w-7xl px-6">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
           <motion.div

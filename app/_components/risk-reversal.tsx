@@ -30,7 +30,7 @@ export function RiskReversal() {
   return (
     <section
       id="risk-reversal"
-      className="relative scroll-mt-24 overflow-hidden py-16 sm:py-20"
+      className="relative scroll-mt-24 overflow-hidden py-10 sm:py-14"
     >
       <div className="mx-auto max-w-7xl px-6">
         <SectionHeading

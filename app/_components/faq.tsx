@@ -32,7 +32,7 @@ export function FAQ() {
   const [open, setOpen] = useState<number | null>(0);
 
   return (
-    <section id="faq" className="relative scroll-mt-24 py-16 sm:py-20">
+    <section id="faq" className="relative scroll-mt-24 py-10 sm:py-14">
       <div className="mx-auto max-w-5xl px-6">
         <SectionHeading
           n="07"

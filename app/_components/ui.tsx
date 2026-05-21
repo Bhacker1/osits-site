@@ -42,9 +42,9 @@ export function SectionHeading({
       <Eyebrow n={n} className={center ? "justify-center" : ""}>
         {eyebrow}
       </Eyebrow>
-      <h2 className="font-display text-display-2 mt-5 text-ink-900">{title}</h2>
+      <h2 className="font-display text-display-2 mt-4 text-ink-900">{title}</h2>
       {lede ? (
-        <p className="mt-5 text-[17px] leading-[1.6] text-ink-700 sm:text-[18px]">{lede}</p>
+        <p className="mt-4 text-[15px] leading-[1.6] text-ink-700 sm:text-[16px]">{lede}</p>
       ) : null}
     </div>
   );

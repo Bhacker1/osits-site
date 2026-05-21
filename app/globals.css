@@ -116,9 +116,9 @@ body {
   will-change: transform;
 }
 
-.text-display-1 { font-size: clamp(2.75rem, 7vw, 5.5rem); line-height: 1.02; letter-spacing: -0.03em; font-weight: 600; }
-.text-display-2 { font-size: clamp(2.25rem, 4.6vw, 3.75rem); line-height: 1.05; letter-spacing: -0.028em; font-weight: 600; }
-.text-display-3 { font-size: clamp(1.75rem, 3vw, 2.5rem); line-height: 1.1; letter-spacing: -0.022em; font-weight: 600; }
+.text-display-1 { font-size: clamp(2.25rem, 5.8vw, 4.5rem); line-height: 1.04; letter-spacing: -0.028em; font-weight: 600; }
+.text-display-2 { font-size: clamp(1.75rem, 3.6vw, 2.75rem); line-height: 1.08; letter-spacing: -0.024em; font-weight: 600; }
+.text-display-3 { font-size: clamp(1.5rem, 2.6vw, 2.125rem); line-height: 1.12; letter-spacing: -0.02em; font-weight: 600; }
 
 /* Backgrounds + masks ------------------------------------------------- */
 

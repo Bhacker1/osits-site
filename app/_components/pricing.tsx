@@ -85,7 +85,7 @@ export function Pricing() {
   return (
     <section
       id="pricing"
-      className="relative scroll-mt-24 border-t border-ink-150 bg-ink-25 py-16 sm:py-20"
+      className="relative scroll-mt-24 border-t border-ink-150 bg-ink-25 py-10 sm:py-14"
     >
       <div className="mx-auto max-w-7xl px-6">
         <SectionHeading
@@ -140,7 +140,7 @@ function TierCard({ tier, index }: { tier: Tier; index: number }) {
         delay: 0.1 + index * 0.1,
         ease: EASE,
       }}
-      className={`relative flex flex-col rounded-xl p-7 sm:p-8 ${
+      className={`relative flex flex-col rounded-xl p-6 sm:p-7 ${
         accent
           ? "bg-ink-950 text-white shadow-[0_24px_60px_-24px_rgba(13,16,25,0.45)]"
           : "bg-white hairline"
@@ -178,7 +178,7 @@ function TierCard({ tier, index }: { tier: Tier; index: number }) {
         >
           {tier.price === "Custom" ? (
             <span
-              className={`text-[44px] font-semibold tracking-tight ${
+              className={`text-[34px] font-semibold tracking-tight ${
                 accent ? "text-white" : "text-ink-900"
               }`}
             >
@@ -187,7 +187,7 @@ function TierCard({ tier, index }: { tier: Tier; index: number }) {
           ) : (
             <>
               <span
-                className={`text-[44px] font-semibold tracking-tight ${
+                className={`text-[34px] font-semibold tracking-tight ${
                   accent ? "text-white" : "text-ink-900"
                 }`}
               >

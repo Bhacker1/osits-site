@@ -47,7 +47,7 @@ export function Testimonials() {
   return (
     <section
       id="testimonials"
-      className="relative scroll-mt-24 overflow-hidden border-y border-ink-150 bg-gradient-to-b from-white via-ink-25/40 to-white py-16 sm:py-20"
+      className="relative scroll-mt-24 overflow-hidden border-y border-ink-150 bg-gradient-to-b from-white via-ink-25/40 to-white py-10 sm:py-14"
     >
       <div aria-hidden className="absolute inset-0 -z-10 bg-dots opacity-30 mask-radial-fade" />
 
