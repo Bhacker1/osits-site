@@ -22,7 +22,7 @@ const items: Testimonial[] = [
       "Beni rebuilt our reservations site in three weeks. We hit a six-month booking high the week we launched.",
     name: "Mira Harrow",
     initials: "MH",
-    business: "Saybrook Fish House",
+    business: "The Tidemark",
     avatarBg: "linear-gradient(135deg, #1d38d6, #5b85ff)",
   },
   {

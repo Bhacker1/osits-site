@@ -121,7 +121,7 @@ function CompactPreview({ onOpen }: { onOpen: () => void }) {
         </div>
         <div className="ml-2 flex flex-1 items-center gap-2 rounded-md bg-ink-50 px-2.5 py-1 font-mono text-[11px] text-ink-500 ring-1 ring-inset ring-ink-150">
           <span aria-hidden className="h-1 w-1 rounded-full bg-ink-300" />
-          <span className="text-ink-700">saybrookfishhouse.com</span>
+          <span className="text-ink-700">thetidemark.com</span>
           <span className="ml-auto inline-flex items-center gap-1 rounded bg-emerald-50 px-1.5 py-0.5 font-mono text-[9.5px] font-medium uppercase tracking-[0.14em] text-emerald-700 ring-1 ring-inset ring-emerald-200">
             <span className="h-1 w-1 rounded-full bg-emerald-500" />
             Demo · live
@@ -147,7 +147,7 @@ function CompactHero() {
       <div className="relative aspect-[16/8] w-full sm:aspect-[16/7] lg:aspect-[16/6.4]">
         <Image
           src={shoreline}
-          alt="Live demo preview of Saybrook Fish House — a shoreline restaurant website built by Old Saybrook IT Solutions."
+          alt="Live demo preview of The Tidemark — a shoreline restaurant website built by Old Saybrook IT Solutions."
           fill
           priority
           placeholder="blur"
@@ -179,7 +179,7 @@ function CompactHero() {
               className="text-[14px] italic leading-none tracking-tight"
               style={{ fontFamily: "var(--font-editorial)" }}
             >
-              Saybrook Fish House
+              The Tidemark
             </span>
           </div>
           <ul className="hidden items-center gap-4 text-[11.5px] text-white/85 sm:flex">
@@ -270,7 +270,7 @@ function DemoModal({ onClose }: { onClose: () => void }) {
     <motion.div
       role="dialog"
       aria-modal="true"
-      aria-label="Saybrook Fish House — live demo"
+      aria-label="The Tidemark — live demo"
       className="fixed inset-0 z-[100] grid place-items-center p-3 sm:p-5"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -348,7 +348,7 @@ function ModalChrome({ onClose }: { onClose: () => void }) {
 
       <div className="ml-3 flex flex-1 items-center gap-2 rounded-md bg-ink-50 px-2.5 py-1 font-mono text-[11px] text-ink-500 ring-1 ring-inset ring-ink-150">
         <span aria-hidden className="h-1 w-1 rounded-full bg-emerald-500" />
-        <span className="text-ink-700">saybrookfishhouse.com</span>
+        <span className="text-ink-700">thetidemark.com</span>
         <span className="ml-auto inline-flex items-center gap-1.5">
           <span className="hidden font-mono text-[10px] uppercase tracking-[0.16em] text-ink-400 sm:inline-block">
             Built by Old Saybrook IT Solutions

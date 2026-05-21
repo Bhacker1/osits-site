@@ -294,7 +294,7 @@ function LeadForm() {
                     <FieldLabel icon={Building2}>Your business (optional)</FieldLabel>
                     <input
                       className="mt-2 w-full rounded-md bg-white/5 px-3.5 py-2.5 text-[14px] text-white placeholder-white/35 outline-none ring-1 ring-inset ring-white/10 transition-all focus:bg-white/10 focus:ring-brand-400/60"
-                      placeholder="Saybrook Fish House"
+                      placeholder="The Tidemark"
                       value={data.business}
                       onChange={(e) =>
                         setData({ ...data, business: e.target.value })
@@ -307,7 +307,7 @@ function LeadForm() {
                       type="url"
                       inputMode="url"
                       className="mt-2 w-full rounded-md bg-white/5 px-3.5 py-2.5 text-[14px] text-white placeholder-white/35 outline-none ring-1 ring-inset ring-white/10 transition-all focus:bg-white/10 focus:ring-brand-400/60"
-                      placeholder="saybrookfishhouse.com"
+                      placeholder="thetidemark.com"
                       value={data.currentSite}
                       onChange={(e) =>
                         setData({ ...data, currentSite: e.target.value })
@@ -1100,7 +1100,7 @@ function EmergencyForm({
           label="Website URL"
           value={url}
           onChange={setUrl}
-          placeholder="saybrookfishhouse.com"
+          placeholder="thetidemark.com"
           type="url"
         />
       </div>

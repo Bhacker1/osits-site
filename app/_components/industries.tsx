@@ -34,7 +34,7 @@ const industries: Industry[] = [
     num: "01",
     year: "'24",
     category: "Hospitality",
-    business: "Saybrook Fish House",
+    business: "The Tidemark",
     tagline: "Where the river meets the Sound.",
     features: "Reservations · Menu CMS · Press",
     icon: UtensilsCrossed,
