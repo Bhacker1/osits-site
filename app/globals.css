@@ -1,47 +1,61 @@
 @import "tailwindcss";
 
 @theme {
-  /* Coastal blue — muted Connecticut shoreline palette */
-  --color-brand-50:  #eff3f6;
-  --color-brand-100: #d8e1ea;
-  --color-brand-200: #b3c4d3;
-  --color-brand-300: #8aa3b8;
-  --color-brand-400: #61809a;
-  --color-brand-500: #426481;
-  --color-brand-600: #2c4d6a;
-  --color-brand-700: #1f3d57;
-  --color-brand-800: #182f44;
-  --color-brand-900: #122334;
-  --color-brand-950: #0a1825;
+  /* ─────────────────────────────────────────────
+     Coastal Chart — lighthouse copper accent on
+     vellum paper, warm sepia ink scale. Replaces
+     the cool indigo / cool grays of the previous
+     palette. Single commit; revert HEAD to undo.
+     ───────────────────────────────────────────── */
 
-  --color-ink-0:   #ffffff;
-  --color-ink-25:  #fafbfc;
-  --color-ink-50:  #f6f7f9;
-  --color-ink-100: #eceef2;
-  --color-ink-150: #e1e4ea;
-  --color-ink-200: #d3d7df;
-  --color-ink-300: #b1b6c2;
-  --color-ink-400: #878d9b;
-  --color-ink-500: #5e6473;
-  --color-ink-600: #444a59;
-  --color-ink-700: #2f3441;
-  --color-ink-800: #1d212c;
-  --color-ink-900: #0d1019;
-  --color-ink-950: #06070d;
+  /* Brand: lighthouse copper / burnt sienna —
+     used sparingly as the sole accent color. */
+  --color-brand-50:  #fbf2e7;
+  --color-brand-100: #f4dfc6;
+  --color-brand-200: #ecc69c;
+  --color-brand-300: #e2a86c;
+  --color-brand-400: #d3884a;
+  --color-brand-500: #b85a35;
+  --color-brand-600: #984528;
+  --color-brand-700: #76341f;
+  --color-brand-800: #582719;
+  --color-brand-900: #3d1c13;
+  --color-brand-950: #29130d;
 
-  --font-sans: var(--font-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* Ink: vellum paper → deep chart ink.
+     0 is the warm off-white that replaces #ffffff. */
+  --color-ink-0:   #fbf6ea;
+  --color-ink-25:  #f7f0df;
+  --color-ink-50:  #f3ecd8;
+  --color-ink-100: #ece4c9;
+  --color-ink-150: #e3d9b8;
+  --color-ink-200: #d6c9a3;
+  --color-ink-300: #b9ab84;
+  --color-ink-400: #8e8265;
+  --color-ink-500: #5a5446;
+  --color-ink-600: #403c33;
+  --color-ink-700: #2a2722;
+  --color-ink-800: #1b1916;
+  --color-ink-900: #14110d;
+  --color-ink-950: #0a0905;
+
+  /* Type — Fraunces drives both display AND body.
+     System-fallback chain favours serifs. JetBrains
+     Mono is kept for labels / mono touches. */
+  --font-sans: var(--font-serif), "Iowan Old Style", "Hoefler Text", "Apple Garamond", Garamond, Georgia, "Times New Roman", serif;
   --font-mono: var(--font-mono), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --font-display: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-serif), "Hoefler Text", Garamond, Georgia, serif;
   --font-editorial: var(--font-serif), "Iowan Old Style", "Apple Garamond", Garamond, Georgia, serif;
 
   --radius-card: 12px;
   --radius-card-lg: 16px;
   --radius-card-xl: 20px;
 
-  --shadow-hairline: 0 0 0 1px rgb(13 16 25 / 0.06);
-  --shadow-card: 0 1px 0 rgb(13 16 25 / 0.04), 0 1px 2px rgb(13 16 25 / 0.04);
-  --shadow-lift: 0 1px 0 rgb(13 16 25 / 0.04), 0 6px 14px -4px rgb(13 16 25 / 0.08), 0 2px 4px rgb(13 16 25 / 0.04);
-  --shadow-glow: 0 0 0 1px rgb(37 72 240 / 0.10), 0 14px 40px -16px rgb(37 72 240 / 0.32);
+  /* Shadows tinted warm so they sit on the paper without looking blue */
+  --shadow-hairline: 0 0 0 1px rgb(20 17 13 / 0.07);
+  --shadow-card: 0 1px 0 rgb(20 17 13 / 0.05), 0 1px 2px rgb(20 17 13 / 0.05);
+  --shadow-lift: 0 1px 0 rgb(20 17 13 / 0.05), 0 6px 14px -4px rgb(20 17 13 / 0.10), 0 2px 4px rgb(20 17 13 / 0.05);
+  --shadow-glow: 0 0 0 1px rgb(184 90 53 / 0.14), 0 14px 40px -16px rgb(184 90 53 / 0.38);
 
   --ease-product: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -71,21 +85,40 @@
 
 :root {
   color-scheme: light;
-  --grid-line: rgb(13 16 25 / 0.05);
-  --dot: rgb(13 16 25 / 0.08);
+  --grid-line: rgb(20 17 13 / 0.06);
+  --dot: rgb(20 17 13 / 0.09);
 }
 
-html, body { background: #ffffff; color: var(--color-ink-900); }
+html, body { background: #fbf6ea; color: var(--color-ink-900); }
 /* Anchor scroll is handled by the JS RAF in ScrollProvider for
    controlled duration. Native scroll-behavior:smooth would fight it. */
 html { scroll-behavior: auto; }
 
 body {
   font-family: var(--font-sans);
-  font-feature-settings: "ss01", "cv01", "cv11";
+  /* Fraunces optical-size axis — 14 gives a humanist body size,
+     soft axis softens the terminals just enough to read warm. */
+  font-variation-settings: "opsz" 14, "SOFT" 30;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   letter-spacing: -0.005em;
+}
+
+/* Override Tailwind's hard-coded white so .bg-white tracks the
+   vellum palette without touching every component. */
+.bg-white { background-color: var(--color-ink-0) !important; }
+
+/* Paper grain — sits above content but below interactive layers,
+   pointer-events none. Subtle warm noise that reads as printed paper. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.08;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.6'/></svg>");
 }
 
 ::selection { background: var(--color-brand-200); color: var(--color-brand-950); }
