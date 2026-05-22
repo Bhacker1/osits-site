@@ -1,25 +1,27 @@
 import type { Metadata, Viewport } from "next";
-import { JetBrains_Mono, Fraunces } from "next/font/google";
+import { Inter, JetBrains_Mono, Fraunces } from "next/font/google";
 import "./globals.css";
 import { ScrollProvider } from "./_components/scroll-provider";
 import { ScrollMorph } from "./_components/scroll-morph";
 import { SITE_URL } from "../lib/site-url";
 
-// Type system — committed entirely to Fraunces (variable transitional
-// serif) for both display and body, paired with JetBrains Mono for
-// labels. Inter is intentionally absent — the editorial / nautical-chart
-// direction needs a serif that carries character at every size.
-const fraunces = Fraunces({
-  variable: "--font-serif",
+const inter = Inter({
+  variable: "--font-sans",
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  style: ["normal", "italic"],
   display: "swap",
 });
 
 const jetbrains = JetBrains_Mono({
   variable: "--font-mono",
   subsets: ["latin"],
+  display: "swap",
+});
+
+const fraunces = Fraunces({
+  variable: "--font-serif",
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  style: ["normal", "italic"],
   display: "swap",
 });
 
@@ -133,9 +135,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${jetbrains.variable} ${fraunces.variable} antialiased`}
+      className={`${inter.variable} ${jetbrains.variable} ${fraunces.variable} antialiased`}
     >
-      <body className="min-h-screen bg-ink-0 text-ink-900 font-sans">
+      <body className="min-h-screen bg-white text-ink-900 font-sans">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
