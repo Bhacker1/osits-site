@@ -1,0 +1,448 @@
+/*
+ * Form primitives (components/forms). Built on the semantic tokens from
+ * app/globals.css, so they work on night and day surfaces.
+ *
+ * Contrast (WCAG relative luminance):
+ *   input text: moonlight on channel 14.2 · ink on sail 18.05
+ *   input border: edge-night on channel 3.67 · edge-day on sail 4.07 (UI ≥ 3:1)
+ *   hints: fog on channel 7.84 · slate on sail 8.43
+ *   errors: error-night on channel 7.85 / harbor 8.91 · port-deep on sail 6.57
+ *   selected chip: moonlight on 16% sound over channel ≥ 10 · check abyss on sea-glass 10.72
+ * Every transition/animation here is either a colour change or lives inside
+ * prefers-reduced-motion: no-preference. Nothing loops forever.
+ */
+
+/* Same layer order as app/globals.css (declared again in case this file loads
+   first). Everything lives in `components`, so Tailwind utilities passed in
+   via className still win, exactly as they do over the shared primitives. */
+@layer theme, base, components, utilities;
+
+@keyframes spin { to { rotate: 360deg; } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+@layer components {
+  .form {
+    --field-bg: var(--color-channel);
+    --field-check: var(--color-abyss);
+    position: relative;
+  }
+  :global(.day) .form {
+    --field-bg: var(--color-sail);
+    --field-check: var(--color-white);
+  }
+
+  /* ------------------------------------------------------------ fieldsets */
+  .part + .part {
+    margin-top: clamp(2.25rem, 1.9rem + 1.5vw, 3rem);
+    padding-top: clamp(2.25rem, 1.9rem + 1.5vw, 3rem);
+    border-top: 1px solid var(--hairline);
+  }
+  .section {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-inline-size: 0;
+  }
+  .partLegend {
+    padding: 0;
+    color: var(--fg);
+    font-size: var(--text-h4);
+    line-height: var(--text-h4--line-height);
+    letter-spacing: var(--text-h4--letter-spacing);
+    font-weight: 600;
+  }
+  /* Layout only: the type and colour come from the site's `list-num`
+     utility, so these "01 / 02 / 03" match every numbered list. */
+  .partNo {
+    display: inline-block;
+    min-inline-size: 2.25rem;
+    vertical-align: 0.12em;
+  }
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+  }
+  .partLegend + .stack { margin-top: 1.5rem; }
+  .pair {
+    display: grid;
+    gap: 1.75rem;
+  }
+  @media (min-width: 640px) {
+    .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+  }
+
+  /* ---------------------------------------------------------------- field */
+  .field {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+  .label {
+    padding: 0;
+    color: var(--fg);
+    font-size: 1rem;
+    line-height: 1.4;
+    font-weight: 560;
+  }
+  .need {
+    color: var(--fg-muted);
+    font-size: var(--text-small);
+    font-weight: 400;
+    white-space: nowrap;
+  }
+  .hint {
+    margin-top: 0.25rem;
+    max-inline-size: 60ch;
+    color: var(--fg-muted);
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+  }
+  .error {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-top: 0.375rem;
+    color: var(--error);
+    font-size: var(--text-small);
+    line-height: 1.45;
+    font-weight: 520;
+  }
+  .errorIcon {
+    flex: none;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    margin-top: 0.03rem;
+  }
+
+  .control {
+    display: block;
+    inline-size: 100%;
+    min-block-size: 48px;
+    margin-top: 0.625rem;
+    padding: 0.6875rem 0.875rem;
+    border: 1px solid var(--edge);
+    border-radius: var(--radius-control);
+    background-color: var(--field-bg);
+    color: var(--fg);
+    font-size: 1rem; /* 16px: iOS never zooms the page on focus */
+    line-height: 1.5;
+    letter-spacing: normal;
+    caret-color: var(--lit);
+    appearance: none;
+    transition:
+      border-color var(--dur-quick) ease,
+      box-shadow var(--dur-quick) ease;
+  }
+  .control:hover { border-color: var(--fg-muted); }
+  .control:focus-visible { border-color: var(--fg-muted); }
+  .control[aria-invalid="true"] {
+    border-color: var(--error);
+    box-shadow: inset 0 0 0 1px var(--error);
+  }
+  /* Autofill keeps the surface colour instead of the browser's pale fill. */
+  .control:-webkit-autofill {
+    -webkit-text-fill-color: var(--fg);
+    box-shadow: inset 0 0 0 100px var(--field-bg);
+    caret-color: var(--lit);
+  }
+  .control:autofill {
+    box-shadow: inset 0 0 0 100px var(--field-bg);
+  }
+  .medium { max-inline-size: 22rem; }
+  .area {
+    min-block-size: 9.5rem;
+    resize: vertical;
+  }
+
+  /* live character counter (visible from a threshold; announced only at thresholds) */
+  .counter {
+    margin-top: 0.5rem;
+    color: var(--fg-muted);
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+  .counter[data-level="low"] { color: var(--fg); font-weight: 600; }
+
+  /* "Did you mean …?" under an email field */
+  .suggestion {
+    margin-top: 0.5rem;
+    color: var(--fg-muted);
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+  }
+  .suggest {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 24px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--link);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+    border-radius: 2px;
+  }
+  .suggest:hover { text-decoration-thickness: 2px; }
+
+  /* ---------------------------------------------------------------- chips */
+  .choices {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-inline-size: 0;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-block-size: 44px;
+    padding: 0.5rem 1rem 0.5rem 0.8125rem;
+    border: 1px solid var(--edge);
+    border-radius: var(--radius-control);
+    color: var(--fg);
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    font-weight: 500;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      border-color var(--dur-quick) ease,
+      background-color var(--dur-quick) ease;
+  }
+  .chip:hover {
+    border-color: var(--fg-muted);
+    background-color: color-mix(in srgb, var(--fg) 4%, transparent);
+  }
+  .chip:has(:checked) {
+    border-color: var(--link);
+    background-color: color-mix(in srgb, var(--link) 16%, transparent);
+  }
+  .chip:has(:focus-visible),
+  .confirm:has(:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  /* The real input is the visible indicator (native validation, arrow keys and
+     forced colours all keep working); the check sits on top of it. */
+  .mark {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+  }
+  .mark > * { grid-area: 1 / 1; }
+  .radio,
+  .box {
+    appearance: none;
+    margin: 0;
+    border: 1.5px solid var(--edge);
+    background-color: transparent;
+    cursor: pointer;
+    transition:
+      border-color var(--dur-quick) ease,
+      background-color var(--dur-quick) ease;
+  }
+  .radio {
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    border-radius: 999px;
+  }
+  .box {
+    inline-size: 1.375rem;
+    block-size: 1.375rem;
+    border-radius: 6px;
+    background-color: var(--field-bg);
+  }
+  .radio:focus-visible,
+  .box:focus-visible { outline: none; }
+  .radio:checked,
+  .box:checked {
+    border-color: var(--go);
+    background-color: var(--go);
+  }
+  .tick {
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    color: var(--field-check);
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .box + .tick { inline-size: 0.9375rem; block-size: 0.9375rem; }
+  .radio:checked + .tick,
+  .box:checked + .tick { visibility: visible; }
+
+  /* --------------------------------------------------- confirmation checkbox */
+  .confirm {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.875rem;
+    margin-top: 0.625rem;
+    padding: 1rem 1.125rem;
+    border: 1px solid var(--edge);
+    border-radius: var(--radius-control);
+    color: var(--fg);
+    line-height: 1.5;
+    cursor: pointer;
+    transition:
+      border-color var(--dur-quick) ease,
+      background-color var(--dur-quick) ease;
+  }
+  .confirm:hover { border-color: var(--fg-muted); }
+  .confirm:has(:checked) {
+    border-color: var(--link);
+    background-color: color-mix(in srgb, var(--link) 12%, transparent);
+  }
+  .confirm[data-invalid] {
+    border-color: var(--error);
+    box-shadow: inset 0 0 0 1px var(--error);
+  }
+  .confirm .mark { margin-top: 0.0625rem; }
+
+  /* --------------------------------------------------------------- honeypot */
+  /* Out of sight, out of the tab order and the accessibility tree, and not a
+     target for browser autofill (visibility: hidden). Bots that post the raw
+     HTML still see a normal text field. */
+  .trap {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    visibility: hidden;
+  }
+
+  /* ----------------------------------------------------------- error summary */
+  .summary {
+    margin-bottom: 2rem;
+    padding: 1.125rem 1.25rem 1.25rem;
+    border: 1px solid var(--error);
+    border-inline-start-width: 4px;
+    border-radius: var(--radius-control);
+    background-color: color-mix(in srgb, var(--error) 8%, transparent);
+    color: var(--fg);
+  }
+  .summaryTitle {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    color: var(--fg);
+    font-size: var(--text-body);
+    line-height: 1.4;
+    font-weight: 600;
+  }
+  .summaryTitle svg {
+    flex: none;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    margin-top: 0.05rem;
+    color: var(--error);
+  }
+  .summaryList {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-top: 0.5rem;
+    padding-inline-start: 1.75rem;
+  }
+  .summaryText {
+    margin-top: 0.5rem;
+    padding-inline-start: 1.75rem;
+    color: var(--fg-muted);
+    max-inline-size: 62ch;
+  }
+  .summaryLink {
+    display: inline;
+    color: var(--error);
+    font-weight: 520;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+    border-radius: 2px;
+  }
+  .summaryLink:hover { text-decoration-thickness: 2px; }
+  /* The email address wraps after its "@" (EmailText); this is only the last
+     resort for a summary narrower than the domain (a 320px phone). */
+  .summaryText .summaryLink { overflow-wrap: anywhere; }
+  .summaryExtra {
+    margin-top: 1rem;
+    padding-inline-start: 1.75rem;
+  }
+
+  /* ------------------------------------------------------------------ submit */
+  .submit[data-pending] { cursor: progress; }
+  .spinner { display: none; }
+
+  /* ----------------------------------------------------------------- success */
+  .success {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .successMark {
+    inline-size: 3.5rem;
+    block-size: 3.5rem;
+    color: var(--go);
+  }
+  /* A programmatic focus target (the heading), not a control: no ring. */
+  .successHeading:focus { outline: none; }
+
+  /* ------------------------------------------------------------------ motion */
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Under reduced motion the pending button simply reads "Sending…". */
+    .spinner {
+      display: inline-block;
+      flex: none;
+      inline-size: 1em;
+      block-size: 1em;
+      border: 2px solid currentColor;
+      border-inline-end-color: transparent;
+      border-radius: 999px;
+      animation: spin 0.8s linear 15; /* finite: stops after 12s */
+    }
+
+    /* The success check draws itself once (stroke-dashoffset, pathLength 1). */
+    .successRing,
+    .successTick {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+    .successRing { animation: draw 640ms var(--ease-out) 80ms forwards; }
+    .successTick { animation: draw 360ms var(--ease-out) 600ms forwards; }
+  }
+
+  /* ---------------------------------------------------------- forced colours */
+  @media (forced-colors: active) {
+    .radio,
+    .box { border-color: CanvasText; }
+    .radio:checked,
+    .box:checked {
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background-color: Highlight;
+    }
+    .radio:checked + .tick,
+    .box:checked + .tick {
+      forced-color-adjust: none;
+      color: HighlightText;
+    }
+    .chip:has(:checked),
+    .confirm:has(:checked) { border-color: Highlight; }
+    .successMark { color: CanvasText; }
+  }
+}

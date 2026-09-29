@@ -1,0 +1,232 @@
+/*
+ * /pricing — rate card light, package-finder chips and result, and the two
+ * tables. Day surface only.
+ *
+ * Contrast (day): ink on lamp chip 14.6:1; ink over the lamp wash on sail
+ * ≥ 15:1; chip text ink on sail 18.05:1 and on the 12% saybrook tint
+ * ≥ 13:1; chip border edge-day on sail 4.07:1 (≥ 3:1 for a control);
+ * selected border saybrook 7.22:1; selected check starboard-deep on the
+ * tint ≥ 4.5:1 (it's paired with the fill and a heavier border, never the
+ * only signal).
+ */
+
+/* Same layer order as globals.css, so this file can never reorder layers. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* ------------------------------------------------ rate card: the lit one */
+  .rate-lit {
+    background-image: linear-gradient(to bottom, rgb(255 230 168 / 0.3), rgb(255 230 168 / 0) 10rem);
+  }
+  .rate-lamp {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 2px;
+    background: var(--color-lamp);
+    pointer-events: none;
+  }
+  .rate-recommended {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 1.75rem;
+    padding: 0.25rem 0.625rem;
+    border-radius: var(--radius-chip);
+    background: var(--color-lamp);
+    color: var(--color-ink);
+    font-size: var(--text-label);
+    line-height: 1.2;
+    letter-spacing: var(--text-label--letter-spacing);
+    font-weight: 560;
+    font-stretch: 80%;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  /* --------------------------------------------------------- finder chips */
+  .finder-chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-block-size: 44px;
+    padding: 0.5rem 1rem 0.5rem 0.75rem;
+    border: 1px solid var(--edge);
+    border-radius: var(--radius-control);
+    background: var(--surface);
+    color: var(--fg);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.3;
+    cursor: pointer;
+    transition:
+      border-color var(--dur-quick) ease,
+      background-color var(--dur-quick) ease;
+  }
+  .finder-chip:hover {
+    border-color: var(--fg-muted);
+  }
+  /* The real radio: visually hidden, still focusable and announced. */
+  .finder-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+  .finder-chip:has(.finder-input:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+  /* Unselected: an empty ring (reads as "pick one"). Selected: a filled check. */
+  .finder-mark {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 1.125rem;
+    height: 1.125rem;
+    border: 1.5px solid var(--edge);
+    border-radius: 999px;
+    color: transparent;
+  }
+  .finder-mark svg {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+  .finder-chip:has(.finder-input:checked) {
+    border-color: var(--link);
+    background: color-mix(in srgb, var(--link) 12%, var(--surface));
+    box-shadow: inset 0 0 0 1px var(--link);
+  }
+  .finder-chip:has(.finder-input:checked) .finder-mark {
+    border-color: var(--go);
+    background: var(--go);
+    color: var(--color-white); /* white on starboard-deep 5.39:1 */
+  }
+
+  /* ------------------------------------------------------- finder result */
+  .finder-result {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    padding: 1.5rem;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    box-shadow: var(--shadow-card-day);
+  }
+  @media (min-width: 640px) {
+    .finder-result { padding: 2rem; }
+  }
+  .finder-result[data-state="empty"] {
+    background: transparent;
+    box-shadow: none;
+  }
+  .finder-result[data-state="result"] {
+    background-image: linear-gradient(to bottom, rgb(255 230 168 / 0.3), rgb(255 230 168 / 0) 8rem);
+  }
+  .finder-result[data-state="result"]::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 2px;
+    background: var(--color-lamp);
+  }
+
+  /* ---------------------------------------------------------- the tables */
+  .finder-rules,
+  .costs-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: start;
+    font-variant-numeric: tabular-nums;
+  }
+  .finder-rules th,
+  .costs-table th {
+    text-align: start;
+  }
+  .finder-rules th,
+  .costs-table thead th {
+    padding: 0 1rem 0.75rem 0;
+    vertical-align: bottom;
+    font-weight: 560;
+  }
+  .finder-rules td,
+  .costs-table tbody th,
+  .costs-table td {
+    padding: 0.875rem 1rem 0.875rem 0;
+    border-top: 1px solid var(--hairline);
+    vertical-align: top;
+  }
+  .finder-rules tr > :last-child,
+  .costs-table tr > :last-child {
+    padding-inline-end: 0;
+  }
+  .finder-rules td:first-child {
+    width: 2.25rem;
+  }
+  @media (min-width: 640px) {
+    .finder-rules td:first-child { width: 3.5rem; }
+  }
+  .finder-rules td:last-child {
+    width: 38%;
+  }
+  .costs-table tbody th {
+    font-weight: 600;
+    color: var(--fg);
+  }
+  .costs-table tbody tr:last-child > * {
+    border-bottom: 1px solid var(--hairline);
+  }
+  @media (max-width: 639px) {
+    .finder-rules,
+    .costs-table {
+      font-size: var(--text-small);
+      line-height: var(--text-small--line-height);
+    }
+  }
+}
+
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    .finder-mark {
+      transition:
+        background-color var(--dur-quick) ease,
+        border-color var(--dur-quick) ease,
+        scale var(--dur-quick) var(--ease-out);
+    }
+    .finder-chip:has(.finder-input:checked) .finder-mark {
+      animation: finder-check var(--dur-quick) var(--ease-out) 1;
+    }
+  }
+}
+@keyframes finder-check {
+  from { scale: 0.6; }
+  to { scale: 1; }
+}
+
+@media (forced-colors: active) {
+  .finder-chip { border: 1px solid ButtonText; }
+  .finder-chip:has(.finder-input:checked) {
+    border: 2px solid Highlight;
+    box-shadow: none;
+  }
+  .finder-mark { border-color: ButtonText; }
+  .finder-chip:has(.finder-input:checked) .finder-mark {
+    forced-color-adjust: none;
+    background: Highlight;
+    border-color: Highlight;
+    color: HighlightText;
+  }
+  .rate-lamp,
+  .finder-result[data-state="result"]::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}

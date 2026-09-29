@@ -1,52 +1,31 @@
 import type { MetadataRoute } from "next";
-import { SITE_URL } from "../lib/site-url";
+import { absoluteUrl } from "../lib/site-url";
+import { visibleWork } from "../content/work";
+import { meta } from "../content/meta";
+
+/**
+ * Real, indexable routes only (no #fragments, no noindex pages such as
+ * /contact/sent or /emergency, no /ad/*). Work pages come from content, so a
+ * client case study appears only while its consent flag is granted.
+ * lastModified is a fixed content date (content/meta.ts), not "now".
+ */
+const STATIC_ROUTES = [
+  "/",
+  "/web-design-old-saybrook-ct",
+  "/work",
+  "/pricing",
+  "/process",
+  "/about",
+  "/contact",
+  "/privacy",
+  "/colophon",
+];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
-  // Single-page marketing site — index the homepage and the on-page
-  // section anchors that have meaningful destinations.
-  return [
-    {
-      url: `${SITE_URL}/`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 1.0,
-    },
-    {
-      url: `${SITE_URL}/#industries`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${SITE_URL}/#testimonials`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    {
-      url: `${SITE_URL}/#pricing`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.9,
-    },
-    {
-      url: `${SITE_URL}/#founder`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.6,
-    },
-    {
-      url: `${SITE_URL}/#faq`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.5,
-    },
-    {
-      url: `${SITE_URL}/#contact`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.95,
-    },
-  ];
+  const workRoutes = visibleWork().map((w) => w.href);
+  const routes = [...new Set([...STATIC_ROUTES, ...workRoutes])];
+  return routes.map((path) => ({
+    url: absoluteUrl(path),
+    lastModified: meta.contentUpdatedOn,
+  }));
 }

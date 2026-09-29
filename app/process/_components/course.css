@@ -1,0 +1,151 @@
+/*
+ * /process — the course line (concept-A §3.3 #4), vertical at every width.
+ *
+ * Each step owns one segment of the line, from its waypoint to the next.
+ * Under it runs a dashed "planned course" track (dashed = not yet sailed,
+ * the same convention as the concept frames); the lit segment is the solid
+ * line drawn over it.
+ *
+ * Static by default: the whole course is drawn and every waypoint is lit.
+ * Where scroll-driven animations exist and motion is allowed, each segment
+ * draws as it passes a reading line 60% down the viewport, and each waypoint
+ * lights when it reaches that line. Text is never animated.
+ *
+ * Contrast (day): lit line + waypoint saybrook on salt 6.72:1; unlit
+ * waypoint edge-day on salt 3.79:1; the dashed track is decorative.
+ */
+
+/* Same layer order as globals.css, so this file can never reorder layers. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  .course {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .course-step {
+    --wp: 11px; /* waypoint diameter */
+    --wp-c: 1rem; /* waypoint centre = half the 2rem row the step number sits in */
+    --wp-gap: 5px; /* air between a waypoint and the line */
+    position: relative;
+    padding-inline-start: 2.75rem;
+    padding-block-end: clamp(3rem, 2.5rem + 2.2222vw, 4.5rem);
+    view-timeline: --course-step block;
+  }
+  .course-step:last-child {
+    padding-block-end: 0;
+  }
+  @media (min-width: 1024px) {
+    .course-step {
+      padding-inline-start: 4rem;
+    }
+  }
+
+  .course-waypoint {
+    position: absolute;
+    inset-inline-start: 0;
+    top: calc(var(--wp-c) - var(--wp) / 2);
+    width: var(--wp);
+    height: var(--wp);
+    border: 1.5px solid currentColor;
+    border-radius: 999px;
+    background: var(--canvas);
+    color: var(--lit);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--lit) 14%, transparent);
+  }
+  /* The waypoint glyph: a ring with a 3px dot (concept-A §2.8). */
+  .course-waypoint::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 3px;
+    height: 3px;
+    border-radius: 999px;
+    background: currentColor;
+  }
+
+  .course-track,
+  .course-lit {
+    position: absolute;
+    inset-inline-start: calc(var(--wp) / 2 - 0.5px);
+    width: 1px;
+    top: calc(var(--wp-c) + var(--wp) / 2 + var(--wp-gap));
+    /* ends just above the next step's waypoint */
+    bottom: calc(var(--wp) / 2 + var(--wp-gap) - var(--wp-c));
+    pointer-events: none;
+  }
+  .course-track {
+    background: repeating-linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--edge) 70%, transparent) 0 3px,
+      transparent 3px 7px
+    );
+  }
+  .course-lit {
+    background: var(--lit);
+    transform-origin: top center;
+  }
+}
+
+@keyframes course-draw {
+  from { scale: 1 0; }
+  to { scale: 1 1; }
+}
+@keyframes course-light {
+  from {
+    color: var(--edge);
+    box-shadow: 0 0 0 4px transparent;
+  }
+  to {
+    color: var(--lit);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--lit) 14%, transparent);
+  }
+}
+
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      /* Lit length = the part of the step above the reading line (60vh). */
+      .course-lit {
+        animation: course-draw linear both;
+        animation-timeline: --course-step;
+        animation-range: cover 40vh cover calc(100% - 60vh);
+      }
+      /* The waypoint lights as the step's top reaches the reading line. */
+      .course-waypoint {
+        animation: course-light linear both;
+        animation-timeline: --course-step;
+        animation-range: cover 40vh cover calc(40vh + 1.5rem);
+      }
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .course-lit,
+  .course-waypoint {
+    animation: none;
+  }
+  .course-waypoint {
+    forced-color-adjust: none;
+    color: CanvasText;
+    background: Canvas;
+    box-shadow: none;
+  }
+  .course-lit {
+    background: CanvasText;
+  }
+  .course-track {
+    background: none;
+  }
+}
+
+@media print {
+  .course-lit,
+  .course-waypoint {
+    animation: none;
+  }
+}

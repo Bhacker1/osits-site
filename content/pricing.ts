@@ -1,0 +1,168 @@
+/**
+ * Single source for prices: home rate card, /pricing, Offer schema, the
+ * lead form's budget chips, and the package finder. Numbers are the
+ * owner's published prices — never invent new ones here.
+ */
+
+export type TierId = "essentials" | "professional" | "custom";
+
+export type Tier = {
+  id: TierId;
+  name: string;
+  fromPrice: number;
+  priceLabel: string;
+  forWhom: string;
+  goodFor: string;
+  timeline: string;
+  support: string;
+  inclusions: string[];
+  recommended?: boolean;
+};
+
+export const tiers: Tier[] = [
+  {
+    id: "essentials",
+    name: "Essentials",
+    fromPrice: 1499,
+    priceLabel: "$1,499",
+    forWhom: "For a small business that needs a clean, fast site.",
+    goodFor: "Restaurants, trades and service businesses that need a proper site.",
+    timeline: "Typically 2–3 weeks",
+    support: "30 days of support after launch",
+    inclusions: [
+      "Up to 5 custom pages",
+      "Mobile-first design",
+      "Contact form and map",
+      "Local SEO and schema markup",
+      "Fast edge hosting, set up for you",
+      "30 days of support after launch",
+    ],
+  },
+  {
+    id: "professional",
+    name: "Professional",
+    fromPrice: 3499,
+    priceLabel: "$3,499",
+    forWhom: "For a business that wants to edit its own site and take bookings or payments.",
+    goodFor: "Businesses that take bookings or want to edit their own site.",
+    timeline: "Typically 4–6 weeks",
+    support: "90 days of support after launch",
+    recommended: true,
+    inclusions: [
+      "Up to 15 pages",
+      "Edit it yourself with a content editor (Sanity or Payload)",
+      "Booking, payments or email-automation integration",
+      "Custom motion",
+      "Full SEO and AI-search optimization",
+      "Analytics and a monthly report",
+      "90 days of support after launch",
+    ],
+  },
+  {
+    id: "custom",
+    name: "Custom",
+    fromPrice: 9500,
+    priceLabel: "$9,500",
+    forWhom: "For when the website is the business: web apps, online stores and multi-site setups.",
+    goodFor: "Online stores, member logins, dashboards and anything app-like.",
+    timeline: "Typically 8+ weeks",
+    support: "12 months of priority support",
+    inclusions: [
+      "Web apps and e-commerce",
+      // Owner-sourced: the previous site's FAQ said Professional and Custom
+      // builds come with the content editor. Whether Custom includes
+      // everything else in Professional is on OWNER-CHECKLIST.md.
+      "Edit it yourself with a content editor (Sanity or Payload)",
+      "Multi-site setups",
+      "Logins, accounts and dashboards",
+      "Payments (Stripe, Square or custom)",
+      "A staging site and automated deploys (CI/CD)",
+      "12 months of priority support",
+    ],
+  },
+];
+
+export const ongoing = {
+  carePlanFrom: 199,
+  carePlanLabel: "$199/month",
+  hostingLabel: "$0–20/month",
+  /** Care-plan inclusions: owner has not supplied these yet — render nothing while empty. */
+  carePlanInclusions: [] as string[],
+} as const;
+
+export const guarantees = [
+  {
+    id: "mockup",
+    title: "A free call and a real mockup first.",
+    body: "A 30-minute call and a real mockup of your homepage before you sign anything. If you don’t love it, walk away.",
+  },
+  {
+    id: "fixed",
+    title: "Fixed fee, in writing.",
+    body: "A flat fee with every line item, signed before work starts. No surprise change orders.",
+  },
+  {
+    id: "satisfaction",
+    title: "30-day satisfaction guarantee.",
+    // Wording spelled out for the owner to confirm (OWNER-CHECKLIST.md):
+    // who asks, by when, what is refunded, and where its amount is written.
+    body: "If, within 30 days of launch, you tell me your new site isn’t materially better than what you had, I refund the final milestone. Its amount is in your proposal.",
+  },
+] as const;
+
+/** "$1,499" → "$1,500": budget ranges read in round hundreds. */
+function roughly(price: number): string {
+  return `$${(Math.round(price / 100) * 100).toLocaleString("en-US")}`;
+}
+
+function roughlyFrom(id: TierId): string {
+  const tier = tiers.find((t) => t.id === id);
+  if (!tier) throw new Error(`content/pricing.ts: missing tier "${id}"`);
+  return roughly(tier.fromPrice);
+}
+
+const essentialsFrom = roughlyFrom("essentials");
+const professionalFrom = roughlyFrom("professional");
+const customFrom = roughlyFrom("custom");
+
+/**
+ * Lead-form budget chips, mapped to tiers so ?plan= can preselect one. The
+ * ranges run from one package's starting price to the next, so every budget
+ * from Essentials up has an option (no gaps). "About" on the first: the
+ * prices are rounded to the nearest hundred ($1,499 reads as $1,500). The
+ * values are the tier ids: the forms, lib/lead-fields.ts and ?plan= depend
+ * on them.
+ */
+export const budgetOptions = [
+  { value: "essentials", label: `About ${essentialsFrom}–${professionalFrom} (Essentials)` },
+  { value: "professional", label: `${professionalFrom}–${customFrom} (Professional)` },
+  { value: "custom", label: `${customFrom} and up (Custom)` },
+  { value: "unsure", label: "Not sure yet" },
+] as const;
+
+export const timelineOptions = [
+  { value: "asap", label: "As soon as possible" },
+  { value: "1-3", label: "In 1–3 months" },
+  { value: "3-6", label: "In 3–6 months" },
+  { value: "exploring", label: "Just exploring" },
+] as const;
+
+export const industryOptions = [
+  { value: "restaurant", label: "Restaurant or hospitality" },
+  { value: "marine", label: "Marina, charter or marine" },
+  { value: "wellness", label: "Health and wellness" },
+  { value: "trades", label: "Trades or contractor" },
+  { value: "professional", label: "Professional services" },
+  { value: "retail", label: "Shop or e-commerce" },
+  { value: "other", label: "Something else" },
+] as const;
+
+/**
+ * A line-item estimate builder is deliberately not built: the owner has not
+ * published a rate card. Keep this null until he does.
+ */
+export const RATE_CARD = null;
+
+export function tierById(id: string | undefined | null): Tier | undefined {
+  return tiers.find((t) => t.id === id);
+}

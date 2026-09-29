@@ -1,0 +1,216 @@
+/*
+ * /work and the case studies: work cards, build notes, art-directed
+ * screenshots, the site-map tree.
+ * Route-local; tokens and the shared card behaviour ([data-card] lift,
+ * frame brightening, screenshot peek) come from globals.css.
+ *
+ * Contrast: the card cue is --link (sound on harbor 8.61 / saybrook on salt
+ * 6.72). The lamp light and the tree connectors are decorative: the card's
+ * frame and the list nesting carry the meaning.
+ */
+
+/* ------------------------------------------------------------ work card */
+.card {
+  position: relative;
+}
+
+/* Stretched link: the title is the card's single tab stop, and the whole
+   card is clickable through its ::after. */
+.link {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.16em;
+  text-decoration-color: transparent;
+  transition: text-decoration-color var(--dur-quick) ease;
+}
+.link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: var(--radius-card);
+}
+.card:hover .link {
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+}
+/* Keyboard focus rings the whole card, not just the title text. */
+.link:focus-visible {
+  outline: none;
+  text-decoration-color: currentColor;
+}
+.link:focus-visible::after {
+  outline: 2px solid var(--focus);
+  outline-offset: 6px;
+}
+
+/* "Read the case study →": a visual cue only; the title link is the target. */
+.cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--link);
+  font-size: var(--text-small);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.cue svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+
+/* The top edge "lights": one lamp glint travels left to right when the card
+   is hovered or focused (concept-A §3.3 #3). Hidden at rest. */
+.light {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: var(--radius-card);
+  right: var(--radius-card);
+  height: 1px;
+  pointer-events: none;
+  opacity: 0;
+  background-image: linear-gradient(90deg, transparent, var(--color-lamp) 50%, transparent);
+  background-size: 40% 100%;
+  background-repeat: no-repeat;
+  background-position: -80% 0;
+}
+
+@keyframes card-light {
+  from {
+    opacity: 1;
+    background-position: -80% 0;
+  }
+  to {
+    opacity: 1;
+    background-position: 180% 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cue svg {
+    transition: translate var(--dur-quick) var(--ease-out);
+  }
+  .card:is(:hover, :focus-within) .cue svg {
+    translate: 2px 0;
+  }
+  .card:is(:hover, :focus-within) .light {
+    animation: card-light 600ms var(--ease-lamp) 1 both;
+  }
+}
+
+/* ------------------------------------------------------- site-map tree */
+.tree {
+  --tree-line: color-mix(in srgb, var(--edge) 55%, transparent);
+  font-size: var(--text-body);
+  line-height: 1.6;
+}
+.tree > li {
+  break-inside: avoid;
+  padding-block: 0.3rem;
+  color: var(--fg);
+  font-weight: 560;
+}
+.branch {
+  margin: 0.2rem 0 0 0.3rem;
+}
+.branch > li {
+  position: relative;
+  padding: 0.2rem 0 0.2rem 1.25rem;
+  color: var(--fg-muted);
+  font-weight: 400;
+}
+/* Rail down the branch, ending at the last item's tick. */
+.branch > li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--tree-line);
+}
+.branch > li:last-child::before {
+  bottom: auto;
+  height: calc(0.2rem + 0.8em);
+}
+/* Tick into each item, at the middle of its first line. */
+.branch > li::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: calc(0.2rem + 0.8em);
+  width: 0.8rem;
+  height: 1px;
+  background: var(--tree-line);
+}
+
+/* ------------------------------------------------------- build notes */
+/* Each cell draws its own 1px hairline as an outline: neighbours' outlines
+   land on the same pixels in the 1px grid gap, and the outer ones sit under
+   the panel's border (clipped by its overflow). A row with an empty slot
+   just ends, instead of showing the hairline colour behind it. */
+.noteCell {
+  background: var(--canvas);
+  outline: 1px solid var(--hairline);
+}
+.noteList > dd + dd {
+  margin-top: 0.375rem;
+}
+/* From lg up a list runs on one line, "a · b · c", so it doesn't make every
+   cell in its row tall. Each item wraps as a unit (inline-block), and the
+   separator leads the next item, so a wrapped line starts "· Motion" instead
+   of the previous line ending on a dangling "·". The separator is decoration
+   (empty alt text where supported); a real space sits between the <dd>s. */
+@media (width >= 64rem) {
+  .noteList > dd {
+    display: inline-block;
+  }
+  .noteList > dd + dd {
+    margin-top: 0;
+  }
+  .noteList > dd + dd::before {
+    content: "·\a0";
+    content: "·\a0" / "";
+    color: var(--fg-subtle);
+  }
+}
+
+/* ------------------------------------------- art-directed screenshots */
+/* WorkShot with shot.mobile: phones get the phone capture cropped to
+   --shot-aspect-phone, wider screens the desktop capture at --shot-aspect.
+   Same breakpoint as the <source media> in WorkShot.tsx. The <img> fills
+   the box; fit and the top anchor come from .screenshot-viewport img. */
+.artPicture {
+  position: relative;
+  display: block;
+  aspect-ratio: var(--shot-aspect);
+}
+@media not all and (min-width: 40rem) {
+  .artPicture {
+    aspect-ratio: var(--shot-aspect-phone);
+  }
+}
+.artPicture > img {
+  position: absolute;
+  inset: 0;
+}
+
+/* ------------------------------------------------ forced colours */
+@media (forced-colors: active) {
+  .link:focus-visible::after {
+    outline-color: Highlight;
+  }
+  .light {
+    display: none;
+  }
+  .branch > li::before,
+  .branch > li::after {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+  .noteCell {
+    outline-color: CanvasText;
+  }
+}

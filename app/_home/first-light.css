@@ -1,0 +1,505 @@
+/*
+ * FIRST LIGHT — the home hero (concept-A §3.2, SPEC §2 / §4.1).
+ *
+ * The scene is the mark at harbor scale: an O on the left of a horizon line
+ * that runs from the O's centre to a beacon on the right. About 0.3s after
+ * load the beacon's beam rises out of it, turns across the headline at a
+ * constant rate (a lighthouse turns; it doesn't ease), and fades out before
+ * it reaches the horizon. It then returns as a faint, still shaft pointing
+ * up into the sky from the beacon, clear of the text. Once. CSS only; the
+ * FirstLightDone island only marks it played so client-side returns to /
+ * show the resting scene.
+ *
+ * Layout
+ *   The horizon is IN FLOW: .fl-band sits directly under the CTAs and the
+ *   availability line, so the beacon's position relative to the copy is
+ *   fixed by the markup rather than by a percentage of the hero's height
+ *   (a % horizon lands inside the copy on short or tall screens). Slack
+ *   height goes below the line, into the water. The O's left edge sits on
+ *   the content's left edge, 18px (1.125rem) below the availability line at
+ *   every tier; below 640px the beacon sits 0.5rem inside the right edge.
+ *
+ * The beam starts at the beacon (review V4)
+ *   - The beam is a box whose left-middle is the beacon, rotated around it.
+ *     CSS rotate: 180deg points left, 270deg points straight up. Its own
+ *     distance mask only softens the first 2.5rem, so the light rises out of
+ *     the beacon's glow.
+ *   - .fl-occlude, a still (never rotating) wrapper, hides the beam in one
+ *     rectangle: left of --fl-occ-x and below --fl-occ-h, i.e. behind the
+ *     CTA stack and the availability line, as if they stood in front of the
+ *     light; and everything below the horizon (the trust row). 1rem soft
+ *     edges, all outside the boxes they protect.
+ *   - Below 36rem the CTAs stack at min(100% − 3.5rem, 24rem) (never under
+ *     their 18.75rem natural width) and the availability line stacks on two
+ *     lines, which leaves a clear lane above the beacon for the beam to rise
+ *     through. From 36rem the CTAs are a row that ends well left of it.
+ *   - Measured (scratchpad/home/geometry.py lays the copy out with the real
+ *     font metrics and simulates the whole sweep at 320–2560px, "open" and
+ *     "auto" availability copy): 0.00% lamp on the CTAs, the availability
+ *     line and the trust row at every width, and 0.00% on the headline at
+ *     rest. The lane opens with the width, because the lamp CTA needs its
+ *     full 18.75rem: from the CTA's edge to the beacon it is 20px at 360,
+ *     35px at 375 and 48px from 390. Below ~350px there is none, and the
+ *     lowest ~13.5rem of the shaft passes behind the CTA stack.
+ *   - --fl-to is where the beam has faded out; the wedge (±8°) stays above
+ *     the horizon.
+ *   - The text band (--fl-text-delay/-stagger) is timed so its midpoint
+ *     passes each headline line when the beam's axis does.
+ *   - Beam tiers: < 480 · 480 · 640 · 820 · 1024 · 1280 (capped from ~1680);
+ *     the CTA/status stacking switches at 36rem.
+ *
+ * Contrast: the only colours the headline passes through are moonlight,
+ * filament and lamp (≥ 15:1 on abyss). The beam peaks at 16% lamp; fog text
+ * under it stays ≥ 6.5:1, sound (the byline's phone link) ≥ 6.2:1
+ * (concept-A §3.2). Nothing starts invisible: before the band runs, each
+ * line shows its moonlight colour through the clip.
+ */
+
+/* Same layer order as globals.css, so this file can never reorder layers. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* ---------------------------------------------------------------- hero */
+  .fl-hero {
+    /* Tier xs (< 480px). Values per tier are tuned together; see header. */
+    --fl-line: 2.875rem; /* horizon: distance below the availability line */
+    --fl-row: 6.375rem; /* horizon band height before it grows into the water */
+    --fl-ring-d: 3.5rem;
+    --fl-ring-x: calc(var(--gutter) + var(--fl-ring-d) / 2); /* O's left edge on the content edge */
+    --fl-beacon-x: calc(100% - var(--gutter) - 0.5rem);
+    --fl-lane: 3.5rem; /* kept clear above the beacon by the stacked CTAs */
+    /* The occluder: the CTA stack's right edge (same formula as .fl-ctas),
+       and a height that covers two CTA rows + a two-line status line. */
+    --fl-occ-x: calc(
+      var(--gutter) + min(100% - 2 * var(--gutter), max(18.75rem, min(100% - 2 * var(--gutter) - var(--fl-lane), 24rem)))
+    );
+    --fl-occ-h: calc(var(--fl-line) + 10.625rem);
+    --fl-occ-soft: 1rem;
+    --fl-beam-len: 300vw;
+    --fl-beam-gap: 0.25rem;
+    --fl-beam-fade: 2.25rem;
+    --fl-beam-mid: 60%;
+    --fl-beam-mid-a: 0.7;
+    --fl-from: 302deg;
+    --fl-to: 224deg;
+    --fl-rest: 280deg;
+    --fl-text-delay: 1.64s;
+    --fl-text-stagger: 0.18s;
+
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    display: flex;
+    flex-direction: column;
+    min-block-size: min(100svh, 920px);
+    /* Pulled up under the sticky header (which starts clear over the hero). */
+    margin-block-start: calc(-1 * var(--header-h));
+    padding-block-start: clamp(6rem, 4.5rem + 6.6667vw, 10.5rem);
+    border-bottom: 1px solid var(--color-hairline-night);
+    background-color: var(--color-abyss);
+  }
+  @media (min-width: 480px) {
+    .fl-hero {
+      --fl-beam-len: 260vw;
+      --fl-from: 300deg;
+      --fl-to: 216deg;
+      --fl-text-delay: 1.78s;
+      --fl-text-stagger: 0.25s;
+    }
+  }
+  /* The CTAs become a row (≤ 442px): the occluder covers the first 30rem of
+     the content column, up to the top of one CTA row. */
+  @media (min-width: 36rem) {
+    .fl-hero {
+      --fl-occ-x: calc(max(var(--gutter), (100% - 75rem) / 2) + 30rem);
+      --fl-occ-h: calc(var(--fl-line) + 5.625rem);
+    }
+  }
+  @media (min-width: 640px) {
+    .fl-hero {
+      --fl-line: 3.375rem;
+      --fl-row: 7.125rem;
+      --fl-ring-d: 4.5rem;
+      --fl-beacon-x: 90%;
+      --fl-beam-len: 180vw;
+      --fl-beam-mid: 55%;
+      --fl-beam-mid-a: 0.65;
+      --fl-from: 296deg;
+      --fl-to: 208deg;
+      --fl-text-delay: 1.74s;
+      --fl-text-stagger: 0.32s;
+    }
+  }
+  @media (min-width: 820px) {
+    .fl-hero {
+      --fl-beam-len: 160vw;
+      --fl-from: 292deg;
+      --fl-to: 203deg;
+      --fl-rest: 270deg;
+      --fl-text-delay: 1.88s;
+      --fl-text-stagger: 0.27s;
+    }
+  }
+  @media (min-width: 1024px) {
+    .fl-hero {
+      --fl-line: 3.625rem;
+      --fl-row: 7.625rem;
+      --fl-ring-d: 5rem;
+      /* The O stays on the content column's left edge; from ~1680px the
+         beacon stays with the column too instead of drifting to the screen
+         edge, so the geometry (and timing) above 1680px is the same. */
+      --fl-ring-x: calc(max(var(--gutter), (100% - 75rem) / 2) + var(--fl-ring-d) / 2);
+      --fl-beacon-x: min(88%, calc(50% + 40rem));
+      --fl-beam-len: 115vw;
+      --fl-beam-mid: 45%;
+      --fl-beam-mid-a: 0.55;
+      --fl-from: 288deg;
+      --fl-to: 201deg;
+      --fl-rest: 256deg;
+      --fl-text-delay: 1.96s;
+      --fl-text-stagger: 0.25s;
+    }
+  }
+  @media (min-width: 1280px) {
+    .fl-hero {
+      --fl-beam-len: min(112vw, 118rem);
+      --fl-from: 285deg;
+      --fl-to: 196deg;
+      --fl-rest: 250deg;
+      --fl-text-delay: 1.98s;
+      --fl-text-stagger: 0.22s;
+    }
+  }
+
+  /* --------------------------------------------------- CTAs and status */
+  /* Below 36rem: stacked pills that stop short of the beacon's lane. */
+  .fl-ctas {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    inline-size: min(100%, max(18.75rem, min(100% - var(--fl-lane), 24rem)));
+  }
+  @media (min-width: 36rem) {
+    .fl-ctas {
+      flex-direction: row;
+      flex-wrap: wrap;
+      inline-size: auto;
+    }
+  }
+  /* Below 36rem the availability line (AvailabilityLine: dot · label ·
+     separator · reply) stacks: "● Taking new projects" over "Replies within
+     24 hours", aligned under the label, so it ends well left of the lane.
+     The reply is the span after .availability-sep (only rendered when open);
+     8px dot + the line's 0.625rem column gap = the indent. */
+  @media (width < 36rem) {
+    .fl-status .availability-sep {
+      display: none;
+    }
+    .fl-status .availability-sep + span {
+      flex-basis: 100%;
+      padding-inline-start: calc(8px + 0.625rem);
+    }
+  }
+
+  /* ------------------------------------------------------------ headline */
+  .fl-h1 {
+    display: flex;
+    flex-direction: column;
+    max-inline-size: 12em;
+  }
+  /* A little paint room around each line so background-clip:text never
+     clips italic overhangs or descenders while the band runs (no layout
+     change: the padding is cancelled by the margin; flex items' margins
+     don't collapse, so the cancellation is exact). */
+  .fl-h1 :is(.fl-plain, .fl-lit) {
+    display: block;
+    padding: 0.08em 0.16em 0.14em 0.04em;
+    margin: -0.08em -0.16em -0.14em -0.04em;
+  }
+  .fl-h1 .fl-plain {
+    color: var(--color-moonlight);
+  }
+  .fl-h1 .fl-lit {
+    color: var(--color-lamp);
+  }
+
+  /* --------------------------------------------------------- the band */
+  .fl-band {
+    position: relative;
+    flex: 1 0 var(--fl-row);
+    min-block-size: var(--fl-row);
+  }
+  /* Origin of the scene: a zero-height box on the horizon line. z-index -1
+     puts everything in it behind the copy (the hero is the stacking
+     context), and it is clipped by the hero. */
+  .fl-scene {
+    position: absolute;
+    inset-inline: 0;
+    top: var(--fl-line);
+    block-size: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .fl-scene > * {
+    position: absolute;
+    display: block;
+  }
+  /* The sky brightens toward the horizon; the water below is a step darker. */
+  .fl-sky {
+    inset-inline: 0;
+    bottom: 0;
+    block-size: min(72svh, 44rem);
+    background: linear-gradient(180deg, rgb(7 17 31 / 0) 0%, rgb(7 17 31 / 0.85) 45%, #0b1b2e 100%);
+  }
+  .fl-water {
+    inset-inline: 0;
+    top: 0;
+    block-size: 100svh;
+    background: linear-gradient(180deg, var(--color-night-water) 0%, var(--color-abyss) 55%);
+  }
+  .fl-horizon {
+    left: var(--fl-ring-x);
+    right: calc(100% - var(--fl-beacon-x));
+    top: 0;
+    block-size: 1px;
+    background: linear-gradient(90deg, rgb(167 184 203 / 0.14), rgb(167 184 203 / 0.34));
+  }
+  .fl-ring {
+    left: var(--fl-ring-x);
+    top: 0.5px;
+    inline-size: var(--fl-ring-d);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border: 1px solid rgb(167 184 203 / 0.26);
+    border-radius: 50%;
+  }
+  .fl-beacon {
+    left: var(--fl-beacon-x);
+    top: 0.5px;
+    inline-size: 8px;
+    block-size: 8px;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: var(--color-filament);
+    box-shadow: var(--shadow-beacon);
+  }
+  .fl-reflection {
+    left: var(--fl-beacon-x);
+    top: 8px;
+    inline-size: 2px;
+    /* Ends above the trust row. */
+    block-size: calc(var(--fl-row) - var(--fl-line) - 1.25rem);
+    translate: -50% 0;
+    background: linear-gradient(180deg, rgb(255 230 168 / 0.34), rgb(255 230 168 / 0));
+  }
+
+  /* The occluder: still, full width, from the horizon up (taller than any
+     hero). Its mask shows the beam only above --fl-occ-h OR right of
+     --fl-occ-x (two layers, composited "add" = union), so the beam passes
+     behind the CTA stack and the status line, and nothing of it reaches
+     below the horizon. Static, so it is rasterised once. */
+  .fl-occlude {
+    inset-inline: 0;
+    bottom: 0;
+    block-size: 100rem;
+    -webkit-mask-image:
+      linear-gradient(0deg, transparent var(--fl-occ-h), #000 calc(var(--fl-occ-h) + var(--fl-occ-soft))),
+      linear-gradient(90deg, transparent var(--fl-occ-x), #000 calc(var(--fl-occ-x) + var(--fl-occ-soft)));
+    mask-image:
+      linear-gradient(0deg, transparent var(--fl-occ-h), #000 calc(var(--fl-occ-h) + var(--fl-occ-soft))),
+      linear-gradient(90deg, transparent var(--fl-occ-x), #000 calc(var(--fl-occ-x) + var(--fl-occ-soft)));
+  }
+
+  /* The beam: a long box whose left-middle is the beacon, rotated about it.
+     A 16° soft wedge (conic, peak 16% lamp on its axis), fading with
+     distance; only its first 2.5rem is softened, so it rises out of the
+     beacon's glow. Resting state = reduced motion = the state after the
+     sweep. */
+  .fl-beam {
+    position: absolute;
+    display: block;
+    left: var(--fl-beacon-x);
+    top: calc(100% + 0.5px); /* the occluder's bottom edge is the horizon */
+    inline-size: var(--fl-beam-len);
+    block-size: calc(var(--fl-beam-len) * 0.29);
+    translate: 0 -50%;
+    transform-origin: 0 50%;
+    rotate: var(--fl-rest);
+    opacity: 0.3;
+    background: conic-gradient(
+      from 82deg at 0 50%,
+      rgb(255 230 168 / 0) 0deg,
+      rgb(255 230 168 / 0.16) 8deg,
+      rgb(255 230 168 / 0) 16deg,
+      rgb(255 230 168 / 0) 360deg
+    );
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      transparent var(--fl-beam-gap),
+      #000 calc(var(--fl-beam-gap) + var(--fl-beam-fade)),
+      rgb(0 0 0 / var(--fl-beam-mid-a)) var(--fl-beam-mid),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      90deg,
+      transparent var(--fl-beam-gap),
+      #000 calc(var(--fl-beam-gap) + var(--fl-beam-fade)),
+      rgb(0 0 0 / var(--fl-beam-mid-a)) var(--fl-beam-mid),
+      transparent 100%
+    );
+  }
+
+  /* ------------------------------------------------------------ trust */
+  /* The horizon is the only line above the trust row; a hairline closes the
+     hero below it (concept-A §5.1). */
+  .fl-trust {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fl-trust > li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    padding: 0.25rem 1rem 1.25rem 0;
+  }
+  .fl-trust > li:nth-child(even) {
+    padding-inline: 1rem 0;
+    border-inline-start: 1px solid var(--color-hairline-night);
+  }
+  .fl-trust > li:nth-child(n + 3) {
+    padding-block-start: 1.125rem;
+    border-top: 1px solid var(--color-hairline-night);
+  }
+  @media (min-width: 1024px) {
+    .fl-trust {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .fl-trust > li,
+    .fl-trust > li:nth-child(even),
+    .fl-trust > li:nth-child(n + 3) {
+      padding: 0.25rem 1.5rem 0.25rem;
+      border-top: 0;
+      border-inline-start: 1px solid var(--color-hairline-night);
+    }
+    .fl-trust > li:first-child {
+      padding-inline-start: 0;
+      border-inline-start: 0;
+    }
+  }
+  .fl-trust svg {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    flex: none;
+    color: var(--color-fog);
+  }
+}
+
+/* ---------------------------------------------------------------- motion */
+@keyframes fl-turn {
+  0% {
+    rotate: var(--fl-from);
+  }
+  74% {
+    rotate: var(--fl-to);
+  }
+  75%,
+  100% {
+    rotate: var(--fl-rest);
+  }
+}
+@keyframes fl-glow {
+  0% {
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); /* --ease-out */
+  }
+  12% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.4, 0, 1, 1);
+  }
+  74%,
+  75% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0.3;
+  }
+}
+/* The filament band moves top → bottom through each line, like the beam. */
+@keyframes fl-text {
+  to {
+    background-position: 0 0;
+  }
+}
+
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    .fl-beam {
+      animation:
+        fl-turn 3.2s linear 0.3s 1 both,
+        fl-glow 3.2s linear 0.3s 1 both;
+    }
+    /* Played once this visit: returning to / shows the resting scene. */
+    :root[data-first-light="done"] .fl-beam {
+      animation: none;
+    }
+
+    @supports (background-clip: text) or (-webkit-background-clip: text) {
+      :root:not([data-first-light="done"]) .fl-h1 :is(.fl-plain, .fl-lit) {
+        /* [to] top third · filament band · [from] bottom third; starts on [from] */
+        background-image: linear-gradient(
+          180deg,
+          var(--fl-c-to) 0 34%,
+          var(--color-filament) 46% 54%,
+          var(--fl-c-from) 66% 100%
+        );
+        background-size: 100% 300%;
+        background-position: 0 100%;
+        background-repeat: no-repeat;
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        animation: fl-text 0.7s var(--ease-in-out) var(--fl-line-delay) 1 forwards;
+      }
+      .fl-h1 .fl-plain {
+        --fl-c-from: var(--color-moonlight);
+        --fl-c-to: var(--color-moonlight);
+        --fl-line-delay: var(--fl-text-delay);
+      }
+      .fl-h1 .fl-lit {
+        --fl-c-from: var(--color-moonlight);
+        --fl-c-to: var(--color-lamp);
+        --fl-line-delay: calc(var(--fl-text-delay) + var(--fl-text-stagger));
+      }
+    }
+  }
+}
+
+/* ----------------------------------------------------- forced colors, print */
+@media (forced-colors: active) {
+  .fl-scene {
+    display: none;
+  }
+  .fl-h1 :is(.fl-plain, .fl-lit) {
+    background: none;
+    -webkit-text-fill-color: currentColor;
+    color: CanvasText;
+    animation: none;
+  }
+  .fl-trust,
+  .fl-trust > li {
+    border-color: CanvasText;
+  }
+}
+@media print {
+  .fl-scene {
+    display: none;
+  }
+  .fl-hero {
+    min-block-size: 0;
+    margin-block-start: 0;
+    padding-block-start: 2rem;
+  }
+}

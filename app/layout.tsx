@@ -1,151 +1,86 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Fraunces } from "next/font/google";
 import "./globals.css";
-import { ScrollProvider } from "./_components/scroll-provider";
-import { ScrollMorph } from "./_components/scroll-morph";
-import { SITE_URL } from "../lib/site-url";
+import { fontVariables } from "./fonts";
+import { SITE_URL, absoluteUrl } from "../lib/site-url";
+import { graph, org, person, website } from "../lib/schema";
+import { DEFAULT_OG_IMAGE } from "../lib/metadata";
+import { owner, site } from "../content/site";
+import { tiers } from "../content/pricing";
+import { meta } from "../content/meta";
+import { SiteHeader } from "../components/site/SiteHeader";
+import { SiteFooter } from "../components/site/SiteFooter";
+import { JsonLd } from "../components/ui/JsonLd";
 
-const inter = Inter({
-  variable: "--font-sans",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const jetbrains = JetBrains_Mono({
-  variable: "--font-mono",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const fraunces = Fraunces({
-  variable: "--font-serif",
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  style: ["normal", "italic"],
-  display: "swap",
-});
-
-const SITE_NAME = "Old Saybrook IT Solutions";
-const SHORT_NAME = "Old Saybrook IT";
-const TAGLINE = "AI-Native Web Development for Local Business";
-// 140 chars — safely under Google's ~160 truncation point.
-const DESCRIPTION =
-  "Enterprise-grade websites for Connecticut shoreline businesses. AI-native, fixed-fee — built by Old Saybrook IT Solutions LLC.";
+const HOME_TITLE = `Web Design in ${site.town}, ${site.stateAbbr} | ${site.name}`;
+// concept-A §4.4 (149 chars).
+const DESCRIPTION = `Fast, easy-to-find websites for Connecticut shoreline businesses, designed and built by ${owner.name}. Fixed prices from ${tiers[0]!.priceLabel}, and you own the code.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    // 62 chars — fits Google's title limit.
-    default: `${SHORT_NAME} — ${TAGLINE}`,
-    template: `%s · ${SHORT_NAME}`,
+    default: HOME_TITLE,
+    template: `%s · ${site.shortName}`,
   },
   description: DESCRIPTION,
-  applicationName: SITE_NAME,
-  authors: [{ name: "Beni Misenti", url: SITE_URL }],
-  creator: "Beni Misenti",
-  publisher: SITE_NAME,
-  keywords: [
-    "web design Old Saybrook",
-    "Connecticut web developer",
-    "AI-assisted web development",
-    "Next.js development agency",
-    "shoreline Connecticut websites",
-    "small business website design CT",
-    "Old Saybrook IT Solutions",
-  ],
-  category: "technology",
-  alternates: { canonical: "/" },
+  applicationName: site.name,
+  authors: [{ name: owner.name, url: absoluteUrl("/about") }],
+  creator: owner.name,
+  publisher: site.legalName,
+  // No canonical or og:url here on purpose: they would be inherited by any
+  // route that forgets to set its own. Pages use lib/metadata.ts → pageMetadata().
   openGraph: {
     type: "website",
-    locale: "en_US",
-    url: SITE_URL,
-    siteName: SITE_NAME,
-    title: `${SHORT_NAME} — ${TAGLINE}`,
+    locale: meta.locale,
+    siteName: site.name,
+    title: HOME_TITLE,
     description: DESCRIPTION,
-    // /opengraph-image is auto-generated from app/opengraph-image.tsx
+    images: [DEFAULT_OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${SHORT_NAME} — ${TAGLINE}`,
+    title: HOME_TITLE,
     description: DESCRIPTION,
+    images: [DEFAULT_OG_IMAGE],
   },
   robots: {
     index: true,
     follow: true,
     googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
   },
-  formatDetection: { telephone: true, email: true, address: false },
+  // Numbers are linked explicitly; stop iOS from guessing (prices, test counts).
+  formatDetection: { telephone: false, email: false, address: false },
 };
+
+/**
+ * Every route re-renders at most once a day (on the first request after 24h),
+ * so things computed at render time stay current without a redeploy: the
+ * footer's © year, and the availability line in "auto" mode (the home and
+ * contact pages revalidate every 6h themselves; the lowest value wins).
+ * Must be a literal for Next to read it.
+ */
+export const revalidate = 86400;
 
 export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#ffffff" },
-  ],
+  themeColor: "#050D18",
+  colorScheme: "dark",
 };
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": ["ProfessionalService", "LocalBusiness"],
-  name: SITE_NAME,
-  legalName: "Old Saybrook IT Solutions LLC",
-  description: DESCRIPTION,
-  url: SITE_URL,
-  telephone: "+1-860-510-8692",
-  email: "beni@oldsaybrookitsolutions.com",
-  priceRange: "$$",
-  founder: { "@type": "Person", name: "Beni Misenti" },
-  areaServed: [
-    { "@type": "City", name: "Old Saybrook" },
-    { "@type": "AdministrativeArea", name: "Connecticut" },
-    { "@type": "Country", name: "United States" },
-  ],
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: "Old Saybrook",
-    addressRegion: "CT",
-    addressCountry: "US",
-  },
-  knowsAbout: [
-    "Next.js",
-    "React",
-    "TypeScript",
-    "AI-assisted software engineering",
-    "Web performance",
-    "SEO",
-    "E-commerce",
-  ],
-  makesOffer: [
-    {
-      "@type": "Offer",
-      itemOffered: {
-        "@type": "Service",
-        name: "Custom Website Development",
-        description: "Custom marketing websites for local businesses and brands.",
-      },
-    },
-  ],
-};
-
-export default function RootLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en"
-      className={`${inter.variable} ${jetbrains.variable} ${fraunces.variable} antialiased`}
-    >
-      <body className="min-h-screen bg-white text-ink-900 font-sans">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
-        <ScrollProvider>
-          <ScrollMorph />
+    <html lang="en" className={fontVariables}>
+      <body className="night">
+        <a href="#main" className="skip-link">
+          Skip to content
+        </a>
+        <SiteHeader />
+        {/* No tabIndex: the skip link's native #main jump moves the keyboard
+            starting point on its own, and a focusable <main> would take focus
+            on every click inside it. */}
+        <main id="main">
           {children}
-        </ScrollProvider>
+        </main>
+        <SiteFooter />
+        <JsonLd data={graph(org(), website(), person())} />
       </body>
     </html>
   );

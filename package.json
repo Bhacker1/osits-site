@@ -1,12 +1,17 @@
 {
-  "name": "beni-portfolio",
+  "name": "osits-site",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/honesty-check.mjs",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "honesty": "node scripts/honesty-check.mjs",
+    "postbuild": "node scripts/check-build.mjs",
+    "indexnow": "node scripts/indexnow.mjs"
   },
   "dependencies": {
     "framer-motion": "^12.38.0",

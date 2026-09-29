@@ -1,0 +1,745 @@
+/*
+ * Home page sections below the hero (the hero lives in first-light.css).
+ * Route-local; tokens and shared behaviour ([data-card] lift, frame
+ * brightening, screenshot peek, data-reveal) come from globals.css.
+ *
+ * Contrast notes (WCAG relative luminance)
+ *   card cue / links: sound on harbor 8.61 · saybrook on salt 6.72
+ *   callout glyph, card glint, waypoints (unlit), lamp edge: decorative
+ *   waypoint lit: saybrook on salt 6.72 (non-text ≥ 3:1)
+ *   "Recommended": ink on lamp 14.6
+ *   daybreak caption: moonlight on abyss@.78 over the brightest sky ≥ 9:1;
+ *     fog on the same ≥ 5.4:1
+ *   emergency: port text on abyss 7.73; port outline on abyss 7.73
+ *   dusk afterglow (.hf-dusk): its brightest pixel is at the section's top
+ *     edge, in the padding above any text (fog on it 6.68, mist 4.62); where
+ *     the text column starts it adds ≤ 3.2% warm light (fog ≥ 7.35, plain
+ *     dusk 8.45); the dl's mist labels sit on plain dusk (5.84)
+ */
+
+/* Same layer order as globals.css, so this file can never reorder layers. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* ------------------------------------------------------------ work */
+  .hm-card {
+    position: relative;
+  }
+  /* Stretched link: the title is the card's single tab stop; the whole card
+     is clickable through its ::after. */
+  .hm-card-link {
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.16em;
+    text-decoration-color: transparent;
+    transition: text-decoration-color var(--dur-quick) ease;
+  }
+  .hm-card-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: var(--radius-card);
+  }
+  .hm-card:hover .hm-card-link {
+    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  }
+  .hm-card-link:focus-visible {
+    outline: none;
+    text-decoration-color: currentColor;
+  }
+  .hm-card-link:focus-visible::after {
+    outline: 2px solid var(--focus);
+    outline-offset: 6px;
+  }
+  /* "Read the case study →": a visual cue; the title link is the target. */
+  .hm-cue {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--link);
+    font-size: var(--text-small);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .hm-cue svg {
+    inline-size: 1rem;
+    block-size: 1rem;
+    flex: none;
+  }
+
+  /* The frame's top edge lights once on hover/focus (concept-A §3.3 #3). */
+  .hm-glint {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: var(--radius-card);
+    right: var(--radius-card);
+    block-size: 1px;
+    pointer-events: none;
+    opacity: 0;
+    background-image: linear-gradient(90deg, transparent, var(--color-lamp) 50%, transparent);
+    background-size: 40% 100%;
+    background-repeat: no-repeat;
+    background-position: -80% 0;
+  }
+
+  /* WHW: the homepage with the services page overlapping its lower right. */
+  .hm-whw-media {
+    position: relative;
+  }
+  .hm-whw-inset {
+    display: none;
+  }
+  @media (min-width: 640px) {
+    /* Reserve ~75% of the inset's height below the homepage, so the inset
+       overlaps only the empty band under the client's hero (never her
+       portrait or her booking button). Inset height ≈ 42% × 10/16 of the
+       width + the 28px bar; % padding resolves against the width. */
+    .hm-whw-media {
+      padding-block-end: calc(0.75 * (26.25% + 28px));
+    }
+    .hm-whw-inset {
+      display: block;
+      position: absolute;
+      z-index: 1;
+      right: -0.75rem;
+      bottom: 0;
+      inline-size: 42%;
+      border-radius: var(--radius-card);
+      box-shadow:
+        0 0 0 6px var(--canvas),
+        0 28px 56px -24px rgb(0 0 0 / 0.75);
+    }
+  }
+  @media (min-width: 1024px) {
+    .hm-whw-inset {
+      right: -1.5rem;
+    }
+  }
+
+  /* Tidemark callout row (SPEC §4.2). */
+  .hm-callout {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1rem 1rem;
+    align-items: start;
+    padding-block: 1.5rem;
+    border-block: 1px solid var(--hairline);
+  }
+  .hm-callout-glyph {
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    margin-block-start: 0.5rem;
+    color: var(--lit);
+  }
+  .hm-callout-cta {
+    grid-column: 2;
+    justify-self: start;
+  }
+  @media (min-width: 768px) {
+    .hm-callout {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      column-gap: 1.25rem;
+      padding-block: 1.75rem;
+    }
+    .hm-callout-glyph {
+      align-self: start;
+      margin-block-start: 0.55rem;
+    }
+    .hm-callout-cta {
+      grid-column: 3;
+      margin-inline-start: 1.5rem;
+    }
+  }
+
+  /* -------------------------------------------------------- daybreak */
+  .hd-band {
+    position: relative;
+    margin: 0;
+  }
+  .hd-photo {
+    position: relative;
+    overflow: hidden;
+    block-size: max(280px, 72vw);
+    background: var(--color-channel);
+  }
+  @media (min-width: 768px) {
+    .hd-photo {
+      block-size: clamp(320px, 46vw, 620px);
+    }
+  }
+  /* Night "brightens into" the day photo: harbor → transparent over the top 30%. */
+  .hd-fade {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    block-size: 30%;
+    background: linear-gradient(180deg, var(--color-harbor), rgb(10 23 38 / 0));
+    pointer-events: none;
+  }
+  .hd-credit {
+    position: absolute;
+    right: var(--gutter);
+    bottom: 0.75rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius-chip);
+    background: rgb(5 13 24 / 0.7);
+    color: var(--color-moonlight);
+  }
+  .hd-caption-wrap {
+    padding-block: 1.75rem 2.25rem;
+  }
+  .hd-line {
+    margin-block-start: 0.75rem;
+    color: var(--color-moonlight);
+    font-family: var(--font-italic);
+    font-style: italic;
+    font-weight: 400;
+    font-synthesis: none;
+    font-size: var(--text-h3);
+    line-height: 1.22;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  @media (min-width: 768px) {
+    .hd-caption-wrap {
+      position: absolute;
+      inset-inline: 0;
+      bottom: clamp(1.5rem, 3vw, 2.5rem);
+      padding-block: 0;
+      pointer-events: none;
+    }
+    .hd-caption {
+      max-inline-size: 36rem;
+      padding: 1.5rem 1.75rem 1.625rem;
+      border-radius: var(--radius-card);
+      background: rgb(5 13 24 / 0.78);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+      pointer-events: auto;
+    }
+  }
+
+  /* Text only (no photo, see Daybreak.tsx): the caption stays in flow at
+     every width, as a quiet line between two night sections. */
+  .hd-band--text .hd-caption-wrap {
+    position: static;
+    padding-block: 0 clamp(2.5rem, 2rem + 2.2222vw, 4rem);
+  }
+  .hd-band--text .hd-caption {
+    max-inline-size: 38rem;
+    padding: 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  /* ---------------------------------------------- how it works: course */
+  /* Below 1024px the course runs down the left, one segment per step (from
+     its waypoint to just above the next one); from 1024px it runs across,
+     one line from the first waypoint to the last. A dashed "planned" track
+     sits under the solid lit line (dashed = not yet sailed, as on the
+     concept frames). */
+  .hw-course {
+    --wp: 11px;
+    --wp-top: 0.1875rem;
+    --gap: 2.25rem;
+    --pad: 2.25rem;
+    position: relative;
+    display: grid;
+    gap: var(--gap);
+    padding-inline-start: var(--pad);
+    list-style: none;
+    view-timeline: --hw-course block;
+  }
+  .hw-step {
+    position: relative;
+    max-inline-size: 34rem;
+    view-timeline: --hw-step block;
+  }
+  .hw-step:not(:last-child)::before,
+  .hw-step:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: calc(var(--wp) / 2 - 0.5px - var(--pad));
+    top: calc(var(--wp-top) + var(--wp) + 5px);
+    bottom: calc(5px - var(--gap) - var(--wp-top));
+    inline-size: 1px;
+    pointer-events: none;
+  }
+  .hw-step::before {
+    background: repeating-linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--edge) 70%, transparent) 0 3px,
+      transparent 3px 7px
+    );
+  }
+  .hw-step::after {
+    background: var(--lit);
+    transform-origin: 50% 0;
+  }
+  /* Waypoint: a ring with a dot (concept-A §2.8), centred on the course. */
+  .hw-waypoint {
+    position: absolute;
+    left: calc(-1 * var(--pad));
+    top: var(--wp-top);
+    inline-size: var(--wp);
+    block-size: var(--wp);
+    border: 1.5px solid currentColor;
+    border-radius: 999px;
+    background: var(--canvas);
+    color: var(--lit);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--lit) 12%, transparent);
+  }
+  .hw-waypoint::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    inline-size: 3px;
+    block-size: 3px;
+    border-radius: 999px;
+    background: currentColor;
+  }
+  @media (min-width: 1024px) {
+    .hw-course {
+      --gap: 2rem;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      padding-inline-start: 0;
+      padding-block-start: 2.5rem;
+    }
+    .hw-step:not(:last-child)::before,
+    .hw-step:not(:last-child)::after {
+      display: none;
+    }
+    /* From the first waypoint's centre to the last one's. */
+    .hw-course::before,
+    .hw-course::after {
+      content: "";
+      position: absolute;
+      top: calc(var(--wp) / 2 - 0.5px);
+      left: calc(var(--wp) / 2);
+      right: calc((100% - 4 * var(--gap)) / 5 - var(--wp) / 2);
+      block-size: 1px;
+      pointer-events: none;
+    }
+    .hw-course::before {
+      background: repeating-linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--edge) 70%, transparent) 0 3px,
+        transparent 3px 7px
+      );
+    }
+    .hw-course::after {
+      background: var(--lit);
+      transform-origin: 0 50%;
+    }
+    .hw-waypoint {
+      left: 0;
+      top: -2.5rem;
+    }
+  }
+  .hw-support {
+    padding-inline-start: 1rem;
+    border-inline-start: 2px solid var(--hairline);
+  }
+
+  /* ----------------------------------------------- promises you can check */
+  .hw-promise-head {
+    display: none;
+  }
+  .hw-promises {
+    border-top: 1px solid var(--hairline);
+  }
+  .hw-promise {
+    display: grid;
+    gap: 0.875rem;
+    padding-block: 1.5rem;
+    border-bottom: 1px solid var(--hairline);
+  }
+  @media (min-width: 768px) {
+    .hw-promise-head,
+    .hw-promise {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.35fr) minmax(0, 1.35fr);
+      column-gap: 2rem;
+    }
+    .hw-promise-head {
+      display: grid;
+      padding-block-end: 0.75rem;
+      color: var(--fg-subtle);
+      font-size: var(--text-label);
+      line-height: var(--text-label--line-height);
+      letter-spacing: var(--text-label--letter-spacing);
+      font-weight: 560;
+      font-stretch: 80%;
+      text-transform: uppercase;
+    }
+    /* The column head says it on wide screens; the per-cell label stays for
+       screen readers. */
+    .hw-cell-label {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+  }
+  @media (max-width: 767px) {
+    .hw-cell-label {
+      margin-block-end: 0.375rem;
+    }
+  }
+
+  /* ------------------------------------------------------ rate card */
+  .hp-card {
+    display: grid;
+    overflow: hidden;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    box-shadow: var(--shadow-card-day);
+  }
+  .hp-tier {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem;
+  }
+  .hp-tier + .hp-tier {
+    border-top: 1px solid var(--hairline);
+  }
+  .hp-tier-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    margin-block-start: 1.5rem;
+    padding-block-start: 1.5rem;
+    border-top: 1px solid var(--hairline);
+  }
+  .hp-tier-cta {
+    margin-block-start: auto;
+    padding-block-start: 2rem;
+  }
+  @media (min-width: 640px) {
+    .hp-tier {
+      padding: 2rem;
+    }
+  }
+  @media (min-width: 768px) and (max-width: 1023px) {
+    /* Stacked, each package spread over two inner columns. */
+    .hp-tier {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
+      column-gap: 2.5rem;
+    }
+    .hp-tier-head {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .hp-tier-list {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      margin-block-start: 0.25rem;
+      padding-block-start: 0;
+      border-top: 0;
+    }
+    .hp-tier-cta {
+      grid-column: 1;
+      grid-row: 2;
+      align-self: end;
+    }
+  }
+  @media (min-width: 1024px) {
+    .hp-card {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .hp-tier + .hp-tier {
+      border-top: 0;
+      border-inline-start: 1px solid var(--hairline);
+    }
+  }
+  /* The three columns share their rows, so a longer "for whom" line in one
+     package no longer pushes its timeline, list and CTA below the others':
+     name · price · for whom · timeline · included · CTA. The head's
+     children join the tier's subgrid (display: contents on a plain div).
+     Without subgrid each column simply stacks, as below 1024px. */
+  @supports (grid-template-rows: subgrid) {
+    @media (min-width: 1024px) {
+      .hp-card {
+        grid-template-rows: repeat(6, auto);
+      }
+      .hp-tier {
+        display: grid;
+        grid-row: span 6;
+        grid-template-rows: subgrid;
+        row-gap: 0;
+      }
+      .hp-tier-head {
+        display: contents;
+      }
+    }
+  }
+  /* The recommended package: a 2px lamp top edge and a warm wash. */
+  .hp-tier-lit {
+    background-image: linear-gradient(180deg, rgb(255 230 168 / 0.3), rgb(255 230 168 / 0) 10rem);
+  }
+  .hp-tier-lit::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    block-size: 2px;
+    background: var(--color-lamp);
+    pointer-events: none;
+  }
+  .hp-reco {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 1.75rem;
+    padding: 0.25rem 0.625rem;
+    border-radius: var(--radius-chip);
+    background: var(--color-lamp);
+    color: var(--color-ink);
+    font-size: var(--text-label);
+    line-height: 1.2;
+    letter-spacing: var(--text-label--letter-spacing);
+    font-weight: 560;
+    font-stretch: 80%;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  /* --------------------------------------------------------- founder */
+  /* Dusk, not night (concept-A §1: night → day → dusk → night). Where the
+     day sections end, a warm horizon line (brightest above the sunset
+     portrait) and a faint afterglow over a sky one step lighter than dusk,
+     settling to plain dusk within 14rem. No motion. */
+  .hf-dusk {
+    background-image:
+      linear-gradient(
+        90deg,
+        rgb(255 214 170 / 0),
+        rgb(255 214 170 / 0.34) 22%,
+        rgb(255 230 168 / 0.12) 62%,
+        rgb(255 230 168 / 0)
+      ),
+      radial-gradient(90% 55% at 22% 0%, rgb(255 196 140 / 0.07), rgb(255 196 140 / 0) 70%),
+      linear-gradient(180deg, #142438 0, var(--color-dusk) 14rem);
+    background-size:
+      100% 1px,
+      100% 100%,
+      100% 100%;
+    background-repeat: no-repeat;
+  }
+  .hf-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 1px solid var(--hairline);
+  }
+  .hf-facts > div {
+    padding: 1rem 1rem 1rem 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .hf-facts > div:nth-child(even) {
+    padding-inline: 1rem 0;
+    border-inline-start: 1px solid var(--hairline);
+  }
+
+  /* --------------------------------------------------------- contact */
+  /* The light that's on: a steady lamp beacon (no motion), or an unlit ring
+     when availability is paused. */
+  .hc-beacon {
+    display: inline-block;
+    vertical-align: 0.12em;
+    margin-inline-start: 0.4em;
+    inline-size: 10px;
+    block-size: 10px;
+    border-radius: 999px;
+    border: 1.5px solid var(--fg-muted);
+  }
+  .hc-beacon[data-lit] {
+    border: 0;
+    background: var(--color-filament);
+    box-shadow: var(--shadow-beacon);
+  }
+  .hc-next {
+    display: grid;
+    gap: 0.875rem;
+    list-style: none;
+  }
+  /* Numbered with the site's one list marker ("01", list-num). */
+  .hc-next > li {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    align-items: baseline;
+    color: var(--fg-muted);
+  }
+  .hc-emergency {
+    padding: 1.5rem;
+    border: 1px solid color-mix(in srgb, var(--color-port) 70%, transparent);
+    border-radius: var(--radius-card);
+    background: color-mix(in srgb, var(--color-port) 5%, transparent);
+  }
+  .hc-emergency-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: 44px;
+    margin-block-start: 0.5rem;
+    color: var(--color-port);
+    font-weight: 600;
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+    text-decoration-color: color-mix(in srgb, var(--color-port) 45%, transparent);
+    transition: text-decoration-color var(--dur-quick) ease;
+  }
+  .hc-emergency-link:hover {
+    text-decoration-color: currentColor;
+    text-decoration-thickness: 2px;
+  }
+  .hc-emergency-link svg {
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+}
+
+/* ---------------------------------------------------------------- motion */
+@keyframes hm-glint {
+  from {
+    opacity: 1;
+    background-position: -80% 0;
+  }
+  to {
+    opacity: 1;
+    background-position: 180% 0;
+  }
+}
+@keyframes hw-draw-x {
+  from {
+    scale: 0 1;
+  }
+  to {
+    scale: 1 1;
+  }
+}
+@keyframes hw-draw-y {
+  from {
+    scale: 1 0;
+  }
+  to {
+    scale: 1 1;
+  }
+}
+@keyframes hw-light {
+  from {
+    color: var(--edge);
+    box-shadow: 0 0 0 4px transparent;
+  }
+  to {
+    color: var(--lit);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--lit) 12%, transparent);
+  }
+}
+
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    .hm-cue svg,
+    .hc-emergency-link svg {
+      transition: translate var(--dur-quick) var(--ease-out);
+    }
+    .hm-card:is(:hover, :focus-within) .hm-cue svg,
+    .hc-emergency-link:hover svg {
+      translate: 2px 0;
+    }
+    .hm-card:is(:hover, :focus-within) .hm-glint {
+      animation: hm-glint 600ms var(--ease-lamp) 1 both;
+    }
+
+    /* The course draws as it rises into view; each waypoint lights as the
+       line reaches it. Static (fully drawn, all lit) everywhere else. */
+    @supports (animation-timeline: view()) {
+      /* Each segment's lit length = the part of its step above a reading
+         line at 60vh. */
+      .hw-step::after {
+        animation: hw-draw-y linear both;
+        animation-timeline: --hw-step;
+        animation-range: cover 40vh cover calc(100% - 60vh);
+      }
+      .hw-waypoint {
+        animation: hw-light linear both;
+        animation-timeline: --hw-step;
+        animation-range: cover 40vh cover calc(40vh + 1.5rem);
+      }
+      @media (min-width: 1024px) {
+        .hw-course::after {
+          animation: hw-draw-x linear both;
+          animation-timeline: --hw-course;
+          animation-range: cover 15% cover 45%;
+        }
+        .hw-waypoint {
+          animation-timeline: --hw-course;
+          animation-range: cover calc(15% + var(--i) * 7.5%) cover calc(17% + var(--i) * 7.5%);
+        }
+      }
+    }
+  }
+}
+
+/* ------------------------------------------------- forced colors, print */
+@media (forced-colors: active) {
+  .hm-glint,
+  .hd-fade {
+    display: none;
+  }
+  .hm-card-link:focus-visible::after {
+    outline-color: Highlight;
+  }
+  .hw-course::after,
+  .hw-step::after,
+  .hw-waypoint {
+    animation: none;
+  }
+  .hw-course::after,
+  .hw-step::after {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+  .hw-course::before,
+  .hw-step::before {
+    background: none;
+  }
+  .hw-waypoint {
+    forced-color-adjust: none;
+    color: CanvasText;
+    background: Canvas;
+    box-shadow: none;
+  }
+  .hf-dusk {
+    background-image: none;
+  }
+  .hp-tier-lit::before,
+  .hc-beacon[data-lit] {
+    forced-color-adjust: none;
+    background: CanvasText;
+    box-shadow: none;
+  }
+  .hp-reco,
+  .hc-emergency {
+    border: 1px solid CanvasText;
+  }
+}
+@media print {
+  .hd-band,
+  .hm-glint {
+    display: none;
+  }
+}

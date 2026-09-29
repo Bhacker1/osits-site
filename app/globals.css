@@ -1,353 +1,1039 @@
+/*
+ * Night Harbor — design system tokens and base styles.
+ *
+ * Structure
+ *   1. @theme: raw palette, type scale, radii, shadows, easing, spacing
+ *   2. semantic layer: .night / .day (+ .tone-*) set --fg, --edge, …;
+ *      @theme inline maps them to utilities (text-fg, border-edge, bg-surface…)
+ *   3. base: document, typography, focus, selection, skip link
+ *   4. components: buttons, tags, frames, header, menu, footer, details, dialogs…
+ *   5. motion: every animation lives inside
+ *      @media (prefers-reduced-motion: no-preference). There is no global
+ *      !important kill switch; under `reduce` nothing is declared.
+ *   6. forced colors + print
+ *
+ * Contrast ratios (WCAG relative luminance, computed for this file):
+ *   text on night surfaces — see concept-A §2.2; every text token ≥ 4.5:1 on
+ *   abyss / harbor / channel / dusk (mist on channel is the floor at 5.42).
+ *   New pairs introduced here are noted inline next to their rule.
+ */
+
 @import "tailwindcss";
 
-@theme {
-  /* Coastal blue — muted Connecticut shoreline palette */
-  --color-brand-50:  #eff3f6;
-  --color-brand-100: #d8e1ea;
-  --color-brand-200: #b3c4d3;
-  --color-brand-300: #8aa3b8;
-  --color-brand-400: #61809a;
-  --color-brand-500: #426481;
-  --color-brand-600: #2c4d6a;
-  --color-brand-700: #1f3d57;
-  --color-brand-800: #182f44;
-  --color-brand-900: #122334;
-  --color-brand-950: #0a1825;
+/* ------------------------------------------------------------------ 1. theme */
+/* `static`: every token is emitted as a CSS variable even if no utility uses
+   it yet, so page-level CSS (e.g. the hero scene) can rely on var(--color-*). */
+@theme static {
+  /* Only brand colours exist. Tailwind's default palette is removed on
+     purpose so nothing off-brand can creep in. */
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-black: #000000;
 
-  --color-ink-0:   #ffffff;
-  --color-ink-25:  #fafbfc;
-  --color-ink-50:  #f6f7f9;
-  --color-ink-100: #eceef2;
-  --color-ink-150: #e1e4ea;
-  --color-ink-200: #d3d7df;
-  --color-ink-300: #b1b6c2;
-  --color-ink-400: #878d9b;
-  --color-ink-500: #5e6473;
-  --color-ink-600: #444a59;
-  --color-ink-700: #2f3441;
-  --color-ink-800: #1d212c;
-  --color-ink-900: #0d1019;
-  --color-ink-950: #06070d;
+  /* night */
+  --color-abyss: #050d18;
+  --color-harbor: #0a1726;
+  --color-channel: #112338;
+  --color-dusk: #0f1c2e;
+  --color-night-water: #081424;
+  --color-hairline-night: #1c3350; /* decorative dividers only */
+  --color-edge-night: #5e7c9e; /* UI boundaries: 4.50 abyss · 4.17 harbor · 3.67 channel · 3.96 dusk */
+  --color-moonlight: #edf2f7;
+  --color-fog: #a7b8cb;
+  --color-mist: #8499b0;
+  --color-sound: #7db9ec;
+  --color-lamp: #ffe6a8;
+  --color-filament: #fff7e3;
+  /* Sea-glass starboard (SPEC §1 override: desaturated, NOT a CTA colour).
+     #6FD3A6 on abyss = 10.72:1 and abyss on #6FD3A6 = 10.72:1 (both ≥ 7:1).
+     On harbor 9.92 · channel 8.74 · dusk 9.42. Used only for: availability
+     "open" dot, success check, "selected" check. */
+  --color-starboard: #6fd3a6;
+  --color-starboard-deep: #067a4c; /* day: 5.01 salt · 5.39 sail */
+  --color-port: #ff7b72; /* 7.73 abyss · 7.16 harbor · 6.30 channel */
+  --color-port-fill: #c4302b; /* white text 5.52 · vs abyss 3.53 (non-text) */
+  --color-port-fill-hover: #a82620; /* white text 7.09 */
+  --color-port-deep: #b42318; /* day: 6.11 salt · 6.57 sail */
+  --color-error-night: #ff9b94; /* 7.85 channel · 8.91 harbor · 9.62 abyss */
 
-  --font-sans: var(--font-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: var(--font-mono), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --font-display: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-editorial: var(--font-serif), "Iowan Old Style", "Apple Garamond", Garamond, Georgia, serif;
+  /* day */
+  --color-salt: #f4f7fa;
+  --color-sail: #ffffff;
+  --color-shoal: #e7edf3;
+  --color-hairline-day: #d5dee8;
+  --color-edge-day: #6b8097; /* 3.79 salt · 4.07 sail · 3.45 shoal */
+  --color-ink: #0a1726;
+  --color-ink-hover: #15304d; /* white on it 13.45; vs salt 12.51 */
+  --color-slate: #3a4f66;
+  --color-tideline: #52677e;
+  --color-saybrook: #1c5a8f;
 
-  --radius-card: 12px;
-  --radius-card-lg: 16px;
-  --radius-card-xl: 20px;
+  /* type families (next/font variables, see app/fonts.ts) */
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-italic: var(--font-fraunces), "Iowan Old Style", "Palatino Linotype", Georgia, serif;
 
-  --shadow-hairline: 0 0 0 1px rgb(13 16 25 / 0.06);
-  --shadow-card: 0 1px 0 rgb(13 16 25 / 0.04), 0 1px 2px rgb(13 16 25 / 0.04);
-  --shadow-lift: 0 1px 0 rgb(13 16 25 / 0.04), 0 6px 14px -4px rgb(13 16 25 / 0.08), 0 2px 4px rgb(13 16 25 / 0.04);
-  --shadow-glow: 0 0 0 1px rgb(37 72 240 / 0.10), 0 14px 40px -16px rgb(37 72 240 / 0.32);
+  /* Fluid type scale, 360px → 1440px viewport. Default Tailwind sizes are
+     kept for demos, but text-xs is raised to the 13px floor. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.35;
 
-  --ease-product: cubic-bezier(0.32, 0.72, 0, 1);
+  --text-display-xl: clamp(2.5rem, 1.9444rem + 2.4691vw, 4.5rem); /* 40 → 72 cap */
+  --text-display-xl--line-height: 1.02;
+  --text-display-xl--letter-spacing: -0.03em;
+  --text-display-l: clamp(2.125rem, 1.5833rem + 2.4074vw, 3.75rem); /* 34 → 60 */
+  --text-display-l--line-height: 1.05;
+  --text-display-l--letter-spacing: -0.026em;
+  --text-h2: clamp(1.75rem, 1.4167rem + 1.4815vw, 2.75rem); /* 28 → 44 */
+  --text-h2--line-height: 1.08;
+  --text-h2--letter-spacing: -0.022em;
+  --text-h3: clamp(1.3125rem, 1.1667rem + 0.6481vw, 1.75rem); /* 21 → 28 */
+  --text-h3--line-height: 1.2;
+  --text-h3--letter-spacing: -0.012em;
+  --text-h4: clamp(1.1875rem, 1.1458rem + 0.1852vw, 1.3125rem); /* 19 → 21 */
+  --text-h4--line-height: 1.3;
+  --text-h4--letter-spacing: -0.008em;
+  --text-lead: clamp(1.125rem, 1.0625rem + 0.2778vw, 1.3125rem); /* 18 → 21 */
+  --text-lead--line-height: 1.55;
+  --text-lead--letter-spacing: -0.006em;
+  --text-body-l: clamp(1.125rem, 1.1042rem + 0.0926vw, 1.1875rem); /* 18 → 19 */
+  --text-body-l--line-height: 1.6;
+  --text-body: clamp(1.0625rem, 1.0451rem + 0.0772vw, 1.125rem); /* 17 floor → 18 */
+  --text-body--line-height: 1.6;
+  --text-body--letter-spacing: -0.003em;
+  --text-small: 0.9375rem; /* 15, captions and meta */
+  --text-small--line-height: 1.5;
+  --text-label: 0.8125rem; /* 13 fixed — the floor; nothing is smaller */
+  --text-label--line-height: 1.3;
+  --text-label--letter-spacing: 0.08em;
+  --text-price: clamp(2.25rem, 1.9167rem + 1.4815vw, 3.25rem); /* 36 → 52 */
+  --text-price--line-height: 1;
+  --text-price--letter-spacing: -0.03em;
+
+  /* radii (CTAs are pills: rounded-full) */
+  --radius-chip: 6px;
+  --radius-control: 10px;
+  --radius-card: 14px;
+  --radius-media: 20px;
+
+  /* light-sourced shadows, used sparingly */
+  --shadow-card-day: 0 1px 2px rgb(10 23 38 / 0.06), 0 8px 24px -12px rgb(10 23 38 / 0.12);
+  --shadow-lift-night: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 12px 32px -16px rgb(0 0 0 / 0.6);
+  --shadow-lamp: 0 8px 28px -10px rgb(255 230 168 / 0.45);
+  --shadow-beacon: 0 0 0 4px rgb(255 230 168 / 0.12), 0 0 24px 6px rgb(255 230 168 / 0.35);
+
+  /* motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-lamp: cubic-bezier(0.45, 0.05, 0.25, 1);
 
-  --animate-marquee: marquee 38s linear infinite;
-  --animate-shimmer: shimmer 2.6s linear infinite;
-  --animate-pulse-dot: pulse-dot 2.4s ease-out infinite;
-  --animate-float: float 7s ease-in-out infinite;
+  /* rhythm (use as py-section, mb-stack, gap-stack…). The owner's scale
+     (commit fc2b44a, "Reduce section density": py-10 sm:py-14). Where a
+     hairline divides two sections, split the space around the rule with
+     pb-section-tight above it and pt-section-tight below, instead of stacking
+     a full pb-section + pt-section (see components/README.md §2). */
+  --spacing-section: clamp(2.5rem, 2.0833rem + 1.8519vw, 3.75rem); /* 40 → 60 */
+  --spacing-section-tight: clamp(2rem, 1.75rem + 1.1111vw, 2.75rem); /* 32 → 44 */
+  --spacing-stack: clamp(2rem, 1.6667rem + 1.4815vw, 3rem); /* 32 → 48: header → content */
+  --spacing-gutter: var(--gutter);
+  --spacing-header: var(--header-h);
 }
 
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
-}
-@keyframes shimmer {
-  from { background-position: 200% 0; }
-  to   { background-position: -200% 0; }
-}
-@keyframes pulse-dot {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50%      { opacity: 0.4; transform: scale(0.92); }
-}
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(-6px); }
-}
-
-:root {
-  color-scheme: light;
-  --grid-line: rgb(13 16 25 / 0.05);
-  --dot: rgb(13 16 25 / 0.08);
+/* ---------------------------------------------------- 2. semantic layer */
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-link: var(--link);
+  --color-edge: var(--edge);
+  --color-hairline: var(--hairline);
+  --color-focus: var(--focus);
+  --color-lit: var(--lit);
+  --color-go: var(--go);
+  --color-stop: var(--stop);
+  --color-error: var(--error);
 }
 
-html, body { background: #ffffff; color: var(--color-ink-900); }
-/* Anchor scroll is handled by the JS RAF in ScrollProvider for
-   controlled duration. Native scroll-behavior:smooth would fight it. */
-html { scroll-behavior: auto; }
-
-body {
-  font-family: var(--font-sans);
-  font-feature-settings: "ss01", "cv01", "cv11";
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-  letter-spacing: -0.005em;
-}
-
-::selection { background: var(--color-brand-200); color: var(--color-brand-950); }
-
-/* Typography helpers -------------------------------------------------- */
-
-.font-display {
-  font-family: var(--font-display);
-  letter-spacing: -0.028em;
-  font-feature-settings: "ss01", "cv01", "cv11";
-}
-
-.font-editorial {
-  font-family: var(--font-editorial);
-  letter-spacing: -0.012em;
-  font-feature-settings: "liga", "dlig", "calt";
-}
-
-/* Ken-Burns slow zoom for hero photography */
-@keyframes ken-burns {
-  0%   { transform: scale(1.04) translate3d(0, 0, 0); }
-  50%  { transform: scale(1.10) translate3d(-0.4%, -0.6%, 0); }
-  100% { transform: scale(1.04) translate3d(0, 0, 0); }
-}
-.ken-burns {
-  animation: ken-burns 22s ease-in-out infinite;
-  transform-origin: 55% 45%;
-  will-change: transform;
-}
-
-.text-display-1 { font-size: clamp(2.25rem, 5.8vw, 4.5rem); line-height: 1.04; letter-spacing: -0.028em; font-weight: 600; }
-.text-display-2 { font-size: clamp(1.75rem, 3.6vw, 2.75rem); line-height: 1.08; letter-spacing: -0.024em; font-weight: 600; }
-.text-display-3 { font-size: clamp(1.5rem, 2.6vw, 2.125rem); line-height: 1.12; letter-spacing: -0.02em; font-weight: 600; }
-
-/* Backgrounds + masks ------------------------------------------------- */
-
-.bg-grid {
-  background-image:
-    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: 48px 48px;
-}
-
-.bg-dots {
-  background-image: radial-gradient(circle at 1px 1px, var(--dot) 1px, transparent 0);
-  background-size: 20px 20px;
-}
-
-.mask-radial-fade {
-  -webkit-mask-image: radial-gradient(ellipse at center, black 35%, transparent 78%);
-          mask-image: radial-gradient(ellipse at center, black 35%, transparent 78%);
-}
-
-.mask-bottom-fade {
-  -webkit-mask-image: linear-gradient(to bottom, black 55%, transparent);
-          mask-image: linear-gradient(to bottom, black 55%, transparent);
-}
-
-/* Gradient + glass ---------------------------------------------------- */
-
-.text-brand-accent {
-  color: var(--color-brand-700);
-}
-
-/* Editorial emphasis — coastal blue, slightly heavier weight, for mid-size text where italic serif is hard to read */
-.text-emphasis {
-  color: var(--color-brand-700);
-  font-weight: 500;
-}
-
-.gradient-text {
-  background: linear-gradient(180deg, var(--color-ink-900) 0%, var(--color-ink-700) 100%);
-  -webkit-background-clip: text;
-          background-clip: text;
-  -webkit-text-fill-color: transparent;
-          color: transparent;
-}
-
-.gradient-brand {
-  background: linear-gradient(135deg, var(--color-brand-600) 0%, var(--color-brand-400) 100%);
-  -webkit-background-clip: text;
-          background-clip: text;
-  -webkit-text-fill-color: transparent;
-          color: transparent;
-}
-
-.glass {
-  background: rgb(255 255 255 / 0.72);
-  -webkit-backdrop-filter: saturate(180%) blur(12px);
-          backdrop-filter: saturate(180%) blur(12px);
-  border: 1px solid rgb(13 16 25 / 0.06);
-}
-
-.glass-strong {
-  background: rgb(255 255 255 / 0.86);
-  -webkit-backdrop-filter: saturate(180%) blur(16px);
-          backdrop-filter: saturate(180%) blur(16px);
-  border: 1px solid rgb(13 16 25 / 0.08);
-}
-
-/* Hairline border that survives bg gradient changes */
-.hairline { box-shadow: inset 0 0 0 1px rgb(13 16 25 / 0.07); }
-.hairline-soft { box-shadow: inset 0 0 0 1px rgb(13 16 25 / 0.05); }
-
-/* Linear-style card with a thin top accent line */
-.card-accent {
-  position: relative;
-}
-.card-accent::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--color-brand-500), transparent);
-  opacity: 0;
-  transition: opacity 0.35s var(--ease-product);
-}
-.card-accent:hover::before { opacity: 0.7; }
-
-/* Subtle spotlight for hero / dark surfaces */
-.spotlight {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(60% 50% at 50% 0%, rgba(58, 102, 255, 0.18) 0%, transparent 70%),
-    radial-gradient(35% 30% at 50% 100%, rgba(58, 102, 255, 0.10) 0%, transparent 70%);
-}
-
-.divider {
-  height: 1px;
-  background: linear-gradient(to right, transparent, rgb(13 16 25 / 0.10), transparent);
-}
-
-/* Buttons / inputs ---------------------------------------------------- */
-
-.btn-ring {
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.4),
-    inset 0 0 0 1px rgb(13 16 25 / 0.12),
-    0 1px 2px rgb(13 16 25 / 0.04);
-}
-
-.btn-press {
-  transition: transform 120ms var(--ease-product), background 160ms var(--ease-product), color 160ms var(--ease-product), box-shadow 160ms var(--ease-product);
-}
-.btn-press:active { transform: translateY(0.5px) scale(0.995); }
-
-/* ── Linear-grade dark surface utilities ─────────────────── */
-
-.aurora-dark {
-  position: absolute;
-  inset: -30%;
-  filter: blur(110px);
-  pointer-events: none;
-  background:
-    radial-gradient(38% 48% at 18% 22%, rgb(99 102 241 / 0.55) 0%, transparent 60%),
-    radial-gradient(34% 44% at 78% 18%, rgb(56 189 248 / 0.42) 0%, transparent 60%),
-    radial-gradient(42% 50% at 32% 78%, rgb(168 85 247 / 0.40) 0%, transparent 60%),
-    radial-gradient(46% 54% at 82% 82%, rgb(20 184 166 / 0.32) 0%, transparent 60%);
-  animation: aurora-drift 26s ease-in-out infinite;
-}
-
-@keyframes aurora-drift {
-  0%, 100% { transform: translate3d(0,0,0) scale(1); opacity: 0.95; }
-  33%      { transform: translate3d(2%, -2.5%, 0) scale(1.05); opacity: 1; }
-  66%      { transform: translate3d(-2%, 2%, 0) scale(1.03); opacity: 0.9; }
-}
-
-.noise {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.05;
-  mix-blend-mode: overlay;
-  background-image:
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-}
-
-.bg-grid-dark {
-  background-image:
-    linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px);
-  background-size: 56px 56px;
-}
-
-.hairline-dark { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08); }
-.hairline-dark-strong { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14); }
-
-.nav-glass-dark {
-  background: rgba(14, 14, 18, 0.65);
-  -webkit-backdrop-filter: saturate(180%) blur(18px);
-          backdrop-filter: saturate(180%) blur(18px);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 12px 28px -12px rgba(0, 0, 0, 0.5);
-}
-
-/* Glow CTA — Linear-style gradient halo */
-.glow-cta {
-  position: relative;
-  isolation: isolate;
-}
-.glow-cta::before {
-  content: "";
-  position: absolute;
-  inset: -3px;
-  border-radius: inherit;
-  background: linear-gradient(135deg, rgba(99,102,241,0.65), rgba(56,189,248,0.55), rgba(168,85,247,0.60));
-  filter: blur(14px);
-  opacity: 0.55;
-  z-index: -1;
-  transition: opacity 0.5s var(--ease-product);
-}
-.glow-cta:hover::before { opacity: 0.95; }
-
-/* Conic gradient border — for premium card edges */
-.gradient-border {
-  position: relative;
-}
-.gradient-border::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(135deg,
-    rgba(255,255,255,0.18) 0%,
-    rgba(255,255,255,0.04) 30%,
-    rgba(99,102,241,0.32) 70%,
-    rgba(255,255,255,0.18) 100%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-          mask-composite: exclude;
-  pointer-events: none;
-}
-
-/* Marquee logos / labels */
-.bg-soft-grid {
-  background-image:
-    linear-gradient(to right, rgb(15 23 42 / 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(15 23 42 / 0.04) 1px, transparent 1px);
-  background-size: 48px 48px;
-}
-
-/* Marketing nav hides cleanly when the demo modal is open */
-.marketing-nav {
-  transition: transform 380ms var(--ease-product),
-              opacity 320ms var(--ease-product),
-              padding 300ms var(--ease-product);
-}
-body.demo-open .marketing-nav {
-  transform: translateY(-110%);
-  opacity: 0;
-  pointer-events: none;
-}
-
-/* Reduced motion ------------------------------------------------------ */
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-    scroll-behavior: auto !important;
+@layer base {
+  :root {
+    --gutter: 1rem;
+    --header-h: 56px;
+    --dur-instant: 100ms;
+    --dur-quick: 160ms;
+    --dur-base: 240ms;
+    --dur-slow: 480ms;
+    /* Header beacon brightens when First Light comes to rest (home only). */
+    --beacon-sync-delay: 3.3s;
   }
+  @media (min-width: 640px) {
+    :root { --gutter: 1.5rem; }
+  }
+  @media (min-width: 1024px) {
+    :root { --gutter: 2rem; --header-h: 64px; }
+  }
+
+  /* Night: the default. Sections are art-directed, never switched by
+     prefers-color-scheme. */
+  .night {
+    color-scheme: dark;
+    --canvas: var(--color-harbor);
+    --surface: var(--color-channel);
+    --surface-raised: var(--color-channel);
+    --fg: var(--color-moonlight);
+    --fg-muted: var(--color-fog);
+    --fg-subtle: var(--color-mist);
+    --link: var(--color-sound);
+    --edge: var(--color-edge-night);
+    --hairline: var(--color-hairline-night);
+    /* SPEC §1: moonlight ring, 3px offset, so it reads around lamp pills too
+       (ring vs abyss 17.31, vs harbor 16.03 — the gap shows the canvas). */
+    --focus: var(--color-moonlight);
+    --lit: var(--color-lamp);
+    --go: var(--color-starboard);
+    --stop: var(--color-port);
+    --error: var(--color-error-night);
+    --primary-bg: var(--color-lamp); /* abyss text on lamp 15.91 */
+    --primary-fg: var(--color-abyss);
+    --primary-bg-hover: var(--color-filament); /* abyss text on filament 18.26 */
+    --primary-glow: var(--shadow-lamp);
+    --selection: rgb(255 230 168 / 0.3);
+    color: var(--fg);
+  }
+  .day {
+    color-scheme: light;
+    --canvas: var(--color-salt);
+    --surface: var(--color-sail);
+    --surface-raised: var(--color-shoal);
+    --fg: var(--color-ink); /* 16.79 salt · 18.05 sail · 15.30 shoal */
+    --fg-muted: var(--color-slate); /* 7.84 · 8.43 · 7.15 */
+    --fg-subtle: var(--color-tideline); /* 5.43 · 5.83 · 4.95 */
+    --link: var(--color-saybrook); /* 6.72 · 7.22 · 6.12 */
+    --edge: var(--color-edge-day);
+    --hairline: var(--color-hairline-day);
+    --focus: var(--color-saybrook); /* ring 6.72 salt · 7.22 sail */
+    --lit: var(--color-saybrook);
+    --go: var(--color-starboard-deep);
+    --stop: var(--color-port-deep);
+    --error: var(--color-port-deep);
+    --primary-bg: var(--color-ink); /* white text 18.05 */
+    --primary-fg: var(--color-white);
+    --primary-bg-hover: var(--color-ink-hover); /* white text 13.45 */
+    --primary-glow: 0 8px 24px -12px rgb(10 23 38 / 0.45);
+    --selection: rgb(28 90 143 / 0.18);
+    color: var(--fg);
+  }
+
+  /* Surface tones. Cards (bg-surface) are always one step lighter than the
+     canvas on night, and white on day. */
+  .tone-abyss { --canvas: var(--color-abyss); --surface: var(--color-harbor); background-color: var(--canvas); }
+  .tone-night { --canvas: var(--color-harbor); --surface: var(--color-channel); background-color: var(--canvas); }
+  .tone-dusk { --canvas: var(--color-dusk); --surface: var(--color-channel); background-color: var(--canvas); }
+  .tone-day { --canvas: var(--color-salt); --surface: var(--color-sail); background-color: var(--canvas); }
+
+  /* Adjacent full-width surfaces overlap by 1px. Section heights are
+     fractional (clamp() padding, 1.6 line-heights), and where two
+     anti-aliased edges meet mid-pixel the abyss body shows through as a
+     grey rule (25% abyss over salt at DPR 1). With the overlap, each edge
+     pixel lands on a solid neighbour instead. Scoped to the page's
+     top-level surfaces (main's children, or its wrapper's children) so
+     cards and panels that carry a tone class are never moved. */
+  :where(main, main > div) > :is(.tone-abyss, .tone-night, .tone-dusk, .tone-day) + :is(.tone-abyss, .tone-night, .tone-dusk, .tone-day) {
+    margin-block-start: -1px;
+  }
+
+  /* ------------------------------------------------------------ 3. base */
+  html {
+    color-scheme: dark;
+    background-color: var(--color-abyss);
+    scroll-padding-top: calc(var(--header-h) + 1rem);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  html:has(dialog[open]:modal) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+  body {
+    min-height: 100dvh;
+    background-color: var(--color-abyss);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    letter-spacing: var(--text-body--letter-spacing);
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  h1, h2, h3, h4 {
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  p, li, dd, dt, figcaption, blockquote, td, th, label, legend {
+    text-wrap: pretty;
+  }
+  ::selection { background-color: var(--selection, rgb(255 230 168 / 0.3)); }
+
+  :focus-visible {
+    outline: 2px solid var(--focus, var(--color-moonlight));
+    outline-offset: 3px;
+  }
+  /* <main> has no tabindex: the skip link's native #main jump already moves
+     the keyboard starting point, and a focusable <main> would take focus on
+     every click inside it (the next Tab then jumped back to the top). */
+
+  /* Native form controls inherit the page's type. */
+  button, input, select, textarea { font: inherit; letter-spacing: inherit; }
+  button:not(:disabled), [role="button"]:not([aria-disabled="true"]) { cursor: pointer; }
+
+  summary { cursor: pointer; }
+}
+
+/* ------------------------------------------------------------ utilities */
+/* Chart label: condensed (wdth 80), uppercase, tabular. 13px floor. */
+@utility label {
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  letter-spacing: var(--text-label--letter-spacing);
+  font-weight: 560;
+  font-stretch: 80%;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+/* Numbered lists: one style site-wide. "01", "02"… (listNumber() in
+   components/ui/format.ts) as a chart label, tabular, in fog / slate.
+   It sets the colour itself: don't add a text colour class. Mark it
+   aria-hidden inside an <ol>, which already numbers items for AT. */
+@utility list-num {
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  letter-spacing: var(--text-label--letter-spacing);
+  font-weight: 560;
+  font-stretch: 80%;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg-muted);
+}
+@utility container-site {
+  width: 100%;
+  max-width: calc(75rem + 2 * var(--gutter)); /* 1200px of content */
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+@utility container-narrow {
+  width: 100%;
+  max-width: calc(48rem + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+@utility container-wide {
+  width: 100%;
+  max-width: calc(90rem + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+@utility measure {
+  max-width: 68ch;
+}
+@utility lede {
+  font-size: var(--text-lead);
+  line-height: var(--text-lead--line-height);
+  letter-spacing: var(--text-lead--letter-spacing);
+  color: var(--fg-muted);
+  max-width: 34em;
+}
+@utility lit {
+  font-family: var(--font-italic);
+  font-style: italic;
+  font-weight: 400;
+  font-synthesis: none;
+  font-optical-sizing: auto;
+  letter-spacing: -0.01em;
+  color: var(--lit);
+}
+
+/* ------------------------------------------------------- 4. components */
+@layer components {
+  /* Skip link: first focusable element, visible on focus. */
+  .skip-link {
+    position: fixed;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 100;
+    translate: 0 -200%;
+    padding: 0.625rem 1.125rem;
+    border-radius: 999px;
+    background: var(--color-lamp); /* abyss text on lamp 15.91 */
+    color: var(--color-abyss);
+    font-weight: 600;
+    font-size: var(--text-small);
+  }
+  .skip-link:focus-visible,
+  .skip-link:focus {
+    translate: 0 0;
+    outline: 2px solid var(--color-moonlight);
+    outline-offset: 3px;
+  }
+
+  /* Text links: underline lights from edge to currentColor, 1 → 2px. */
+  .link {
+    color: var(--link);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+    text-decoration-color: color-mix(in srgb, var(--edge) 80%, transparent);
+    transition:
+      text-decoration-color var(--dur-quick) ease,
+      text-decoration-thickness var(--dur-quick) ease,
+      color var(--dur-quick) ease;
+  }
+  .link:hover {
+    text-decoration-color: currentColor;
+    text-decoration-thickness: 2px;
+  }
+  .link:focus-visible { border-radius: 2px; }
+  .link-quiet {
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+    text-decoration-color: transparent;
+    transition: text-decoration-color var(--dur-quick) ease, color var(--dur-quick) ease;
+  }
+  .link-quiet:hover { text-decoration-color: currentColor; }
+  /* A link that stands on its own ("The full process →", a live-site URL):
+     at least 24px tall, the site's tap-target floor. Set by TextLink for
+     arrow and external links; inline links inside sentences stay inline. */
+  /* Standalone links (not mid-sentence) meet the 24px target rule. Inline
+     block, not flex: when the text wraps, the arrow stays after the last
+     word instead of floating at the far edge of the box. */
+  .link-standalone {
+    display: inline-block;
+    min-block-size: 24px;
+  }
+  .link-icon {
+    display: inline-block;
+    width: 0.9em;
+    height: 0.9em;
+    margin-inline-start: 0.2em;
+    vertical-align: -0.08em;
+  }
+
+  /* ------------------------------------------------------------ buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-block-size: 44px;
+    padding-inline: 1.25rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.005em;
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
+    user-select: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--dur-quick) ease,
+      border-color var(--dur-quick) ease,
+      color var(--dur-quick) ease,
+      box-shadow var(--dur-quick) ease;
+  }
+  .btn svg { flex: none; width: 1.125em; height: 1.125em; }
+  .btn-lg { min-block-size: 48px; padding-inline: 1.5rem; font-size: 1rem; }
+  .btn-block { display: flex; width: 100%; }
+  .btn-primary { background: var(--primary-bg); color: var(--primary-fg); }
+  .btn-primary:hover { background: var(--primary-bg-hover); box-shadow: var(--primary-glow); }
+  .btn-lamp { background: var(--color-lamp); color: var(--color-abyss); }
+  .btn-lamp:hover { background: var(--color-filament); box-shadow: var(--shadow-lamp); }
+  .btn-ink { background: var(--color-ink); color: var(--color-white); }
+  .btn-ink:hover { background: var(--color-ink-hover); box-shadow: 0 8px 24px -12px rgb(10 23 38 / 0.45); }
+  .btn-ghost { border-color: var(--edge); color: var(--fg); }
+  .btn-ghost:hover {
+    border-color: var(--fg-muted);
+    /* moonlight on this tint over harbor 13.92; ink on it over salt 15.19 */
+    background: color-mix(in srgb, var(--fg) 6%, transparent);
+  }
+  .btn-port { background: var(--color-port-fill); color: var(--color-white); }
+  .btn-port:hover { background: var(--color-port-fill-hover); }
+  .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+
+  /* 44×44 icon button (call, menu, close) */
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    padding-inline: 0.625rem;
+    border: 1px solid var(--edge);
+    border-radius: 999px;
+    color: var(--fg);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    transition: border-color var(--dur-quick) ease, background-color var(--dur-quick) ease;
+  }
+  .icon-btn svg { width: 1.25rem; height: 1.25rem; flex: none; }
+  .icon-btn:hover { border-color: var(--fg-muted); background: color-mix(in srgb, var(--fg) 6%, transparent); }
+
+  /* ---------------------------------------------------------------- tags */
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-block-size: 1.75rem;
+    padding: 0.25rem 0.625rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-chip);
+    font-size: var(--text-label);
+    line-height: 1.2;
+    letter-spacing: var(--text-label--letter-spacing);
+    font-weight: 560;
+    font-stretch: 80%;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .tag-client { border-color: var(--edge); color: var(--fg); }
+  /* sound on 14% sound over channel 5.74 (worst night surface); saybrook on
+     12% saybrook over shoal 5.14 (worst day surface) */
+  .tag-product, .tag-info {
+    color: var(--link);
+    background: color-mix(in srgb, var(--link) 14%, transparent);
+  }
+  .day .tag-product, .day .tag-info { background: color-mix(in srgb, var(--link) 12%, transparent); }
+  /* lamp on 10% lamp over channel 9.95; day: saybrook on 12% tint 5.14+ */
+  .tag-concept {
+    color: var(--lit);
+    border-style: dashed;
+    border-color: color-mix(in srgb, var(--lit) 55%, transparent);
+    background: color-mix(in srgb, var(--lit) 10%, transparent);
+  }
+  .tag-personal { color: var(--fg-muted); border-style: dashed; border-color: var(--edge); }
+  /* port on 12% port over channel 5.28; port-deep on 10% over shoal 4.76 */
+  .tag-port { color: var(--stop); background: color-mix(in srgb, var(--stop) 12%, transparent); }
+  .day .tag-port { background: color-mix(in srgb, var(--stop) 10%, transparent); }
+  .kind-glyph { display: inline-block; flex: none; width: 0.625rem; height: 0.625rem; }
+
+  /* -------------------------------------------------------------- frames */
+  .frame {
+    position: relative;
+    border: 1px solid var(--edge);
+    overflow: hidden;
+    transition: border-color var(--dur-quick) ease;
+  }
+  .dashed-frame { position: relative; --frame-color: var(--edge); }
+  .dashed-frame-svg {
+    position: absolute;
+    inset: 0.5px;
+    width: calc(100% - 1px);
+    height: calc(100% - 1px);
+    overflow: visible;
+    pointer-events: none;
+    color: var(--frame-color);
+    transition: color var(--dur-quick) ease;
+  }
+  .dashed-frame-clip { overflow: hidden; }
+  /* Light up on hover / keyboard focus of the frame or its card. */
+  :is(.dashed-frame:hover, .dashed-frame:focus-within, [data-card]:hover .dashed-frame, [data-card]:focus-within .dashed-frame) {
+    --frame-color: var(--fg-muted);
+  }
+  :is(.frame:hover, .frame:focus-within, [data-card]:hover .frame, [data-card]:focus-within .frame) {
+    border-color: var(--fg-muted);
+  }
+
+  /* Browser bar: real URL as text, or "Concept · fictional" in lamp.
+     url fog on channel 7.84; day slate on shoal 7.15. No fake traffic lights. */
+  .browser-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    block-size: 28px;
+    padding-inline: 0.75rem;
+    background: var(--surface-raised);
+    border-bottom: 1px solid var(--hairline);
+    color: var(--fg-muted);
+    font-size: var(--text-label);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    overflow: hidden;
+  }
+  .browser-bar-url { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .browser-bar[data-concept] { color: var(--lit); } /* lamp on channel 12.97 */
+
+  .screenshot { margin: 0; }
+  .screenshot-viewport { position: relative; overflow: hidden; background: var(--surface-raised); }
+  .screenshot-viewport img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0%; }
+  .screenshot figcaption {
+    margin-top: 0.75rem;
+    color: var(--fg-muted);
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+  }
+  .screenshot-captured { color: var(--fg-subtle); font-variant-numeric: tabular-nums; }
+
+  /* ------------------------------------------------------ availability dot */
+  .beacon-dot {
+    display: inline-block;
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+  }
+  /* open: sea-glass 10.72 vs abyss / starboard-deep 5.01 vs salt (non-text) */
+  .beacon-dot[data-state="open"] { background: var(--go); box-shadow: 0 0 0 3px color-mix(in srgb, var(--go) 18%, transparent); }
+  /* paused: an unlit ring (fog on abyss 9.62, slate on salt 7.84) */
+  .beacon-dot[data-state="paused"] { border: 1.5px solid var(--fg-muted); background: transparent; }
+
+  .availability { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.625rem; row-gap: 0.25rem; color: var(--fg-muted); }
+  .availability-sep { color: var(--fg-subtle); }
+
+  /* ---------------------------------------------------------- page header */
+  .page-header { position: relative; isolation: isolate; }
+  /* Static horizon along the bottom edge, ending in a beacon (the mark's
+     line + beacon at page scale). Aligned to the content edges. */
+  .page-header-horizon {
+    position: absolute;
+    left: var(--gutter);
+    right: var(--gutter);
+    bottom: 0;
+    height: 1px;
+    pointer-events: none;
+  }
+  .page-header-rule {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--fg-muted) 8%, transparent), color-mix(in srgb, var(--fg-muted) 38%, transparent) 92%);
+  }
+  .page-header-beacon {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 7px;
+    height: 7px;
+    translate: 50% -50%;
+    border-radius: 999px;
+    background: var(--color-filament);
+    box-shadow: var(--shadow-beacon);
+  }
+  .day .page-header-beacon { background: var(--color-ink); box-shadow: 0 0 0 4px rgb(10 23 38 / 0.08); }
+
+  /* ------------------------------------------------------------- header */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    /* abyss @ .9 over salt: fog 7.70, moonlight 13.70 — stays legible over
+       day sections and bright screenshots. */
+    background-color: rgb(5 13 24 / 0.9);
+    border-bottom: 1px solid var(--color-hairline-night);
+    -webkit-backdrop-filter: blur(12px) saturate(1.2);
+    backdrop-filter: blur(12px) saturate(1.2);
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .site-header { background-color: var(--color-abyss); }
+  }
+  .site-header-row { display: flex; align-items: center; gap: 1rem; block-size: var(--header-h); }
+  .lockup-link { display: inline-flex; align-items: center; min-block-size: 44px; border-radius: 8px; color: var(--fg); }
+
+  .nav-links { display: flex; align-items: center; gap: 0.25rem; }
+  .nav-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding-inline: 0.75rem;
+    border-radius: 8px;
+    color: var(--fg-muted);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    transition: color var(--dur-quick) ease;
+  }
+  .nav-link:hover, .nav-link[aria-current] { color: var(--fg); }
+  /* The active link carries a 4px lamp beacon under it. */
+  .nav-link[aria-current]::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 5px;
+    width: 4px;
+    height: 4px;
+    translate: -50% 0;
+    border-radius: 999px;
+    background: var(--color-lamp);
+    box-shadow: 0 0 6px 1px rgb(255 230 168 / 0.45);
+  }
+  .header-phone {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: 44px;
+    padding-inline: 0.5rem;
+    border-radius: 8px;
+    color: var(--fg-muted);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    transition: color var(--dur-quick) ease;
+  }
+  .header-phone:hover { color: var(--fg); }
+  .header-phone svg { width: 1rem; height: 1rem; }
+
+  /* Header beacon hook (see components/README.md → "Header beacon sync"). */
+  .header-beacon, .header-beacon-glow { transform-box: fill-box; transform-origin: center; }
+  .header-beacon-glow { opacity: 0; }
+
+  /* --------------------------------------------------------- mobile menu */
+  .menu-sheet {
+    margin: 0 0 0 auto;
+    inset-block: 0;
+    inline-size: min(100%, 26rem);
+    max-inline-size: 100%;
+    block-size: 100dvh;
+    max-block-size: 100dvh;
+    padding: 0;
+    border: 0;
+    border-inline-start: 1px solid var(--color-hairline-night);
+    background: var(--color-abyss);
+    color: var(--fg);
+    overflow: hidden;
+  }
+  .menu-sheet::backdrop { background: rgb(2 6 12 / 0.72); }
+  .menu-panel { display: flex; flex-direction: column; block-size: 100%; overflow-y: auto; overscroll-behavior: contain; }
+  .menu-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: 56px;
+    border-bottom: 1px solid var(--color-hairline-night);
+    font-size: 1.5rem; /* 24px */
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--fg);
+  }
+  .menu-link[aria-current] { color: var(--lit); }
+
+  /* ------------------------------------------------------- shared dialog */
+  .ui-dialog {
+    padding: 0;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-card);
+    background: var(--canvas);
+    color: var(--fg);
+    inline-size: min(100% - 2rem, 40rem);
+    max-block-size: min(100dvh - 2rem, 52rem);
+    box-shadow: 0 24px 64px -24px rgb(0 0 0 / 0.7);
+    overflow: hidden;
+  }
+  .ui-dialog[data-size="sm"] { inline-size: min(100% - 2rem, 28rem); }
+  .ui-dialog[data-size="lg"] { inline-size: min(100% - 2rem, 60rem); }
+  .ui-dialog[data-size="full"] {
+    inline-size: 100%;
+    max-inline-size: 100%;
+    block-size: 100dvh;
+    max-block-size: 100dvh;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+  .ui-dialog::backdrop { background: rgb(2 6 12 / 0.72); }
+  .ui-dialog-inner { display: flex; flex-direction: column; max-block-size: inherit; block-size: 100%; }
+  .ui-dialog-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 0.75rem 0.75rem 1.25rem;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .ui-dialog-body { padding: 1.25rem; overflow-y: auto; overscroll-behavior: contain; flex: 1; }
+  .ui-dialog[data-size="full"] .ui-dialog-body { padding: 0; }
+
+  /* ------------------------------------------------------ details/summary */
+  .details { border-bottom: 1px solid var(--hairline); }
+  .details-summary {
+    display: block;
+    min-block-size: 48px;
+    padding-block: 1rem;
+    list-style: none;
+    color: var(--fg);
+    font-weight: 600;
+    font-size: var(--text-body-l);
+    line-height: 1.4;
+    border-radius: 4px;
+  }
+  .details-row { display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; }
+  .details-summary::-webkit-details-marker { display: none; }
+  .details-summary::marker { content: ""; }
+  .details-summary:hover .details-chevron { color: var(--fg); }
+  .details-chevron {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--edge);
+    border-radius: 999px;
+    color: var(--fg-muted);
+    transition: color var(--dur-quick) ease, border-color var(--dur-quick) ease;
+  }
+  .details-chevron svg { width: 1rem; height: 1rem; }
+  .details[open] > .details-summary .details-chevron { rotate: 180deg; }
+  .details-body { padding-block-end: 1.25rem; color: var(--fg-muted); max-width: 68ch; }
+  .details-body > * + * { margin-top: 0.75em; }
+
+  /* ---------------------------------------------------------------- prose */
+  .prose-site { max-width: 68ch; color: var(--fg-muted); }
+  .prose-site > * + * { margin-top: 1em; }
+  .prose-site > :is(h2, h3) + * { margin-top: 0.6em; }
+  .prose-site h2 { margin-top: 2.25em; color: var(--fg); font-size: var(--text-h3); line-height: var(--text-h3--line-height); letter-spacing: var(--text-h3--letter-spacing); }
+  .prose-site h3 { margin-top: 1.75em; color: var(--fg); font-size: var(--text-h4); line-height: var(--text-h4--line-height); }
+  .prose-site strong { color: var(--fg); font-weight: 600; }
+  .prose-site a:not([class]) {
+    color: var(--link);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+    text-decoration-color: color-mix(in srgb, var(--edge) 80%, transparent);
+  }
+  .prose-site a:not([class]):hover { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
+  .prose-site ul, .prose-site ol { padding-inline-start: 1.25em; }
+  .prose-site ul { list-style: none; }
+  .prose-site ul > li { position: relative; }
+  .prose-site ul > li + li, .prose-site ol > li + li { margin-top: 0.5em; }
+  .prose-site ul > li::before {
+    content: "";
+    position: absolute;
+    left: -1.1em;
+    top: 0.72em;
+    width: 0.5em;
+    height: 1px;
+    background: var(--fg-subtle);
+  }
+  /* The site's one numbered-list style ("01", "02"… in label type), also for
+     prose lists. Browsers without ::marker content show "01." instead. */
+  .prose-site ol { list-style: decimal-leading-zero; padding-inline-start: 2.25em; }
+  .prose-site ol > li::marker {
+    content: counter(list-item, decimal-leading-zero) "  ";
+    color: var(--fg-subtle);
+    font-size: var(--text-label);
+    font-weight: 560;
+    font-stretch: 80%;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* -------------------------------------------------------------- footer */
+  .site-footer { border-top: 1px solid var(--color-hairline-night); }
+  .footer-link {
+    display: inline-flex;
+    /* Icons sit on the first line when a label wraps ("Website / emergency"),
+       not centred between the two lines. */
+    align-items: flex-start;
+    gap: 0.5rem;
+    min-block-size: 32px;
+    padding-block: max(0px, calc((32px - 1lh) / 2));
+    color: var(--fg-muted);
+    transition: color var(--dur-quick) ease;
+  }
+  .footer-link:hover { color: var(--fg); }
+  .footer-link svg { width: 1rem; height: 1rem; flex: none; margin-block-start: calc((1lh - 1rem) / 2); }
+
+  /* Perf readout: reserved height so the measured sentence never shifts
+     anything (it is also the last thing in the footer). */
+  .perf-line {
+    min-block-size: 4lh;
+    color: var(--fg-subtle);
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+  }
+  @media (min-width: 640px) { .perf-line { min-block-size: 3lh; } }
+  @media (min-width: 1024px) { .perf-line { min-block-size: 2lh; } }
+  .perf-line strong { color: var(--fg-muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .perf-panel dd { font-variant-numeric: tabular-nums; }
+}
+
+/* ------------------------------------------------------------ 5. motion */
+@keyframes reveal-rise { from { translate: 0 16px; } to { translate: 0 0; } }
+@keyframes reveal-media {
+  from { translate: 0 24px; opacity: 0.35; scale: 0.985; }
+  to { translate: 0 0; opacity: 1; scale: 1; }
+}
+/* Media that carries text: the block moves, only its picture fades. */
+@keyframes reveal-media-move {
+  from { translate: 0 24px; scale: 0.985; }
+  to { translate: 0 0; scale: 1; }
+}
+@keyframes reveal-fade { from { opacity: 0.35; } to { opacity: 1; } }
+@keyframes header-tint {
+  from {
+    background-color: rgb(5 13 24 / 0);
+    border-bottom-color: rgb(28 51 80 / 0);
+    -webkit-backdrop-filter: blur(0) saturate(1);
+    backdrop-filter: blur(0) saturate(1);
+  }
+  to {
+    background-color: rgb(5 13 24 / 0.9);
+    border-bottom-color: rgb(28 51 80 / 1);
+    -webkit-backdrop-filter: blur(12px) saturate(1.2);
+    backdrop-filter: blur(12px) saturate(1.2);
+  }
+}
+@keyframes beacon-sync {
+  0%, 100% { fill: var(--color-lamp); scale: 1; }
+  32% { fill: var(--color-filament); scale: 1.3; }
+}
+@keyframes beacon-glow {
+  0%, 100% { opacity: 0; scale: 0.6; }
+  32% { opacity: 0.55; scale: 1; }
+}
+
+/* Layered with the components so utilities can still override them. */
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+
+    /* Reveals: translate only for text; media may fade from 0.35 (never lower).
+       Never put data-reveal inside the first viewport of a page. */
+    @supports (animation-timeline: view()) {
+      [data-reveal] {
+        animation: reveal-rise linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 70%;
+      }
+      [data-reveal="media"] { animation-name: reveal-media; }
+      /* A media block with text in it (a browser bar with the URL or
+         "Concept · fictional", a caption, a capture date) must never dim that
+         text: the block only rises and scales, and just the picture inside it
+         (.screenshot-viewport, or a bare img) fades, on the block's own view
+         timeline so both stay in step. */
+      [data-reveal="media"]:has(.browser-bar, figcaption) {
+        animation-name: reveal-media-move;
+        view-timeline: --reveal-media block;
+      }
+      [data-reveal="media"]:has(.browser-bar, figcaption) :is(.screenshot-viewport, img:not(.screenshot-viewport img)) {
+        animation: reveal-fade linear both;
+        animation-timeline: --reveal-media;
+        animation-range: entry 0% entry 70%;
+      }
+    }
+
+    /* Header: clear over a night hero, tinting within the first 80px of scroll.
+       Only where a page opts in; the solid header is the fallback everywhere. */
+    @supports (animation-timeline: scroll()) {
+      html:has([data-page="home"], [data-header="clear"]) .site-header {
+        animation: header-tint linear both;
+        animation-timeline: scroll(root block);
+        animation-range: 0 80px;
+      }
+    }
+
+    /* Header beacon sync: brightens once when First Light comes to rest.
+       Runs while the home page is shown and before it is marked done, and keeps
+       the same declaration once done so it is never cut off mid-glow. */
+    :root:is(:not([data-first-light="done"]):has([data-page="home"]), [data-first-light="done"]) .header-beacon {
+      animation: beacon-sync 1.1s var(--ease-out) var(--beacon-sync-delay) 1 both;
+    }
+    :root:is(:not([data-first-light="done"]):has([data-page="home"]), [data-first-light="done"]) .header-beacon-glow {
+      animation: beacon-glow 1.1s var(--ease-out) var(--beacon-sync-delay) 1 both;
+    }
+
+    /* Buttons: arrow nudges 2px, press scales .98. */
+    .btn { transition-property: background-color, border-color, color, box-shadow, scale; }
+    .btn-arrow { transition: translate var(--dur-quick) var(--ease-out); }
+    .btn:hover .btn-arrow { translate: 2px 0; }
+    .btn:active:not(:disabled):not([aria-disabled="true"]) { scale: 0.98; transition-duration: var(--dur-instant); }
+
+    /* Details: animate height where ::details-content + interpolate-size exist. */
+    .details-chevron { transition: rotate var(--dur-quick) var(--ease-out), color var(--dur-quick) ease, border-color var(--dur-quick) ease; }
+    @supports selector(::details-content) and (interpolate-size: allow-keywords) {
+      .details { interpolate-size: allow-keywords; }
+      .details::details-content {
+        block-size: 0;
+        overflow-y: clip;
+        transition:
+          block-size var(--dur-base) var(--ease-out),
+          content-visibility var(--dur-base) allow-discrete;
+      }
+      .details[open]::details-content { block-size: auto; }
+    }
+
+    /* Dialogs: fade + scale .98 → 1 on entry and exit, via @starting-style. */
+    .ui-dialog, .menu-sheet {
+      transition:
+        opacity var(--dur-base) var(--ease-out),
+        scale var(--dur-base) var(--ease-out),
+        translate var(--dur-base) var(--ease-out),
+        overlay var(--dur-base) allow-discrete,
+        display var(--dur-base) allow-discrete;
+    }
+    .ui-dialog:not([open]) { opacity: 0; scale: 0.98; }
+    .menu-sheet:not([open]) { opacity: 0; translate: 1.5rem 0; }
+    @starting-style {
+      .ui-dialog[open] { opacity: 0; scale: 0.98; }
+      .menu-sheet[open] { opacity: 0; translate: 1.5rem 0; }
+    }
+    .ui-dialog::backdrop, .menu-sheet::backdrop {
+      transition:
+        background-color var(--dur-base) ease,
+        overlay var(--dur-base) allow-discrete,
+        display var(--dur-base) allow-discrete;
+    }
+    .ui-dialog:not([open])::backdrop, .menu-sheet:not([open])::backdrop { background-color: rgb(2 6 12 / 0); }
+    @starting-style {
+      .ui-dialog[open]::backdrop, .menu-sheet[open]::backdrop { background-color: rgb(2 6 12 / 0); }
+    }
+
+    /* Work-card "peek": the screenshot pans down slowly on hover (fine pointers). */
+    @media (hover: hover) and (pointer: fine) {
+      [data-peek] .screenshot-viewport img { transition: object-position 4s var(--ease-in-out); }
+      :is([data-peek-host]:hover, [data-peek-host]:focus-within) [data-peek] .screenshot-viewport img,
+      [data-peek]:hover .screenshot-viewport img {
+        object-position: 50% 100%;
+      }
+    }
+
+    /* Cards lift 2px on hover/focus (work cards opt in with data-card). */
+    [data-card] { transition: translate var(--dur-base) var(--ease-out); }
+    [data-card]:is(:hover, :focus-within) { translate: 0 -2px; }
+  }
+}
+
+/* ------------------------------------------------- 6. forced colors, print */
+@media (forced-colors: active) {
+  :focus-visible { outline-color: Highlight; }
+  .btn, .icon-btn, .tag { border: 1px solid ButtonText; }
+  .beacon-dot { forced-color-adjust: none; background: CanvasText; border: 1px solid CanvasText; }
+  .beacon-dot[data-state="paused"] { background: Canvas; }
+  .mark-stroke { stroke: CanvasText; }
+  .mark-fill { fill: CanvasText; }
+  .page-header-beacon, .nav-link[aria-current]::after { forced-color-adjust: none; background: CanvasText; box-shadow: none; }
+  .dashed-frame-svg { color: CanvasText; }
+  .header-beacon-glow { display: none; }
+  .site-header { backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+
+@media print {
+  .site-header, .menu-sheet, .skip-link, .perf-line, [data-print="hide"] { display: none; }
+  html, body { background: #fff; color: #000; }
+  .night, .day, .tone-abyss, .tone-night, .tone-dusk, .tone-day {
+    --fg: #000;
+    --fg-muted: #222;
+    --fg-subtle: #444;
+    --link: #000;
+    --edge: #888;
+    --hairline: #ccc;
+    --lit: #000;
+    background: #fff;
+    color: #000;
+  }
+  .prose-site a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.85em; }
+  [data-reveal], [data-reveal] :is(.screenshot-viewport, img) { animation: none; translate: none; scale: none; opacity: 1; }
 }
