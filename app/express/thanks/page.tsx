@@ -9,7 +9,8 @@ import { replyWindow } from "@/components/forms/copy";
 /**
  * Where Stripe Checkout sends a buyer after paying for Express
  * (success_url in lib/stripe.ts). It asks Stripe whether the session in the
- * URL was paid, so a hand-typed URL never shows a receipt-like page.
+ * URL was completed, so a hand-typed URL never shows a receipt-like page.
+ * A bank debit completes before it is paid, so that case says "processing".
  * Linked from nowhere, noindex, and rendered per request.
  */
 export const metadata = pageMetadata({
@@ -32,7 +33,7 @@ export default async function ExpressThanksPage({
     </TextLink>
   );
 
-  if (!session?.paid) {
+  if (!session?.complete) {
     return (
       <PageHeader
         label="Checkout"
@@ -60,13 +61,17 @@ export default async function ExpressThanksPage({
       label={
         <span className="inline-flex items-center gap-3">
           <SuccessCheck className="size-7" />
-          Payment received
+          {session.paid ? "Payment received" : "Order received"}
         </span>
       }
       title={session.business ? `Thanks. ${session.business}’s site is next.` : "Thanks. Your site is next."}
       lede={
         <>
-          {express.name}, {express.priceLabel}, paid. I&rsquo;ll get in touch
+          {express.name}, {express.priceLabel}
+          {session.paid
+            ? ", paid."
+            : ". Your bank payment is processing; it can take a few business days to clear."}{" "}
+          I&rsquo;ll get in touch
           {session.email ? (
             <>
               {" "}

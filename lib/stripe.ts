@@ -93,7 +93,11 @@ export async function createExpressCheckout(origin: string): Promise<string> {
   return url;
 }
 
-export type PaidSession = { paid: boolean; email: string | null; business: string | null };
+/**
+ * paid: the money is in. complete-but-not-paid: checkout finished with a
+ * delayed method (a US bank debit takes a few business days to clear).
+ */
+export type PaidSession = { paid: boolean; complete: boolean; email: string | null; business: string | null };
 
 /** The /express/thanks page's check: was this session actually paid? null if unknown. */
 export async function getExpressSession(id: string): Promise<PaidSession | null> {
@@ -105,6 +109,7 @@ export async function getExpressSession(id: string): Promise<PaidSession | null>
     const fields = (s.custom_fields as { key: string; text?: { value?: string | null } }[] | undefined) ?? [];
     return {
       paid: s.payment_status === "paid",
+      complete: s.status === "complete",
       email: details?.email ?? null,
       business: fields.find((f) => f.key === "business")?.text?.value ?? null,
     };
