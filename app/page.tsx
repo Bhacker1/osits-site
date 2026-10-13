@@ -1,5 +1,5 @@
 import { owner, site } from "@/content/site";
-import { tiers } from "@/content/pricing";
+import { express, tiers } from "@/content/pricing";
 import { pageMetadata } from "@/lib/metadata";
 import { graph, webPage } from "@/lib/schema";
 import { JsonLd } from "@/components/ui";
@@ -17,7 +17,9 @@ import "./_home/home.css";
    re-render every 6 hours so it can never go stale. Must be a literal. */
 export const revalidate = 21600;
 
-const floor = [...tiers].sort((a, b) => a.fromPrice - b.fromPrice)[0]!;
+const packagesFloor = [...tiers].sort((a, b) => a.fromPrice - b.fromPrice)[0]!;
+// Express ($500) is the lowest fixed price, as the hero says.
+const floor = express.price < packagesFloor.fromPrice ? { priceLabel: express.priceLabel } : packagesFloor;
 
 // concept-A §4.4 (58 / 149 characters).
 const TITLE = `Web Design in ${site.town}, ${site.stateAbbr} | ${site.name}`;

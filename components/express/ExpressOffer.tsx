@@ -9,10 +9,12 @@ import { ExpressBuyButton } from "./ExpressBuyButton";
  * The Express offer: the one thing on the site you can buy outright. A night
  * card on the day pricing sections, so it stands apart from the three
  * "from" packages (which start with a call): lamp top edge, "Buy online"
- * chip, flat price, and a Buy button that goes straight to Stripe Checkout.
+ * chip, flat price, and a Buy button that goes straight to Stripe Checkout,
+ * then "or" and a link to /contact for bigger projects.
  *
- * Rendered on /pricing (above the rate card, with id="express", which is
- * Stripe's cancel_url target) and on the home page's pricing section.
+ * Rendered with id="express" on /pricing (above the rate card; Stripe's
+ * cancel_url target) and on the home page's pricing section (the hero's
+ * "What's included" link).
  *
  * checkoutReady() is read at build time, so the button only appears in a
  * deployment that has STRIPE_SECRET_KEY. Without it, the CTA is the usual
@@ -52,7 +54,17 @@ export function ExpressOffer({ id, titleId }: { id?: string; titleId: string }) 
             the price; from lg it is placed in the third column. */}
         <div className="flex flex-col gap-4 sm:max-w-[24rem] lg:col-span-3 lg:col-start-10 lg:row-start-1 lg:max-w-none lg:justify-end">
           {ready ? (
-            <ExpressBuyButton label={`Buy now, ${express.priceLabel}`} phone={site.phone} />
+            <>
+              <ExpressBuyButton label={`Buy now, ${express.priceLabel}`} phone={site.phone} />
+              <p className="flex items-center gap-3 text-small text-fg-muted">
+                <span aria-hidden="true" className="h-px flex-1 bg-hairline" />
+                or
+                <span aria-hidden="true" className="h-px flex-1 bg-hairline" />
+              </p>
+              <LinkButton href="/contact" variant="ghost" size="lg" block arrow>
+                Bigger project? Let&rsquo;s talk
+              </LinkButton>
+            </>
           ) : (
             <LinkButton href="/contact" variant="lamp" size="lg" block arrow>
               Start with a free call

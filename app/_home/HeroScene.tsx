@@ -1,9 +1,11 @@
 import Image from "next/image";
 import portrait from "@/public/img/beni-portrait-2.jpg";
 import { owner, serviceArea, site } from "@/content/site";
-import { tiers } from "@/content/pricing";
+import { express, tiers } from "@/content/pricing";
+import { checkoutReady } from "@/lib/stripe";
+import { ExpressBuyButton } from "@/components/express/ExpressBuyButton";
 import { meta } from "@/content/meta";
-import { AvailabilityLine, Label, LinkButton, Lit, toneClass } from "@/components/ui";
+import { AvailabilityLine, Label, LinkButton, Lit, TextLink, toneClass } from "@/components/ui";
 import { FilePen, KeyRound, ShieldCheck, UserRound, type LucideIcon } from "@/components/ui/icons";
 import { FirstLightDone } from "./FirstLightDone";
 import "./first-light.css";
@@ -17,8 +19,13 @@ const LIT_LINE = site.tagline.slice(cut + 2);
 
 const floor = [...tiers].sort((a, b) => a.fromPrice - b.fromPrice)[0]!;
 
-// SPEC §4.1 (includes the price floor).
-const SUB = `I design and build fast websites that are easy to find and easy to update, for businesses on ${serviceArea.inPerson}. Fixed prices from ${floor.priceLabel}, a real mockup of your homepage before you sign, and you own every line of code.`;
+// SPEC §4.1 (includes the price floor). Express is now the floor; the
+// mockup promise belongs to the bigger projects, so it moved to EXPRESS_NOTE.
+const SUB = `I design and build fast websites that are easy to find and easy to update, for businesses on ${serviceArea.inPerson}. Fixed prices from ${express.price < floor.fromPrice ? express.priceLabel : floor.priceLabel}, and you own every line of code.`;
+
+// Under the hero's Express / bigger-project buttons.
+const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+const EXPRESS_NOTE = `${express.name} is one finished page${express.timeline ? `, ${lowerFirst(express.timeline)}` : ""}. Bigger projects start with a free call and a real mockup of your homepage.`;
 
 // concept-A §5.1. Insurance is an owner-stated claim (content/site.ts → claims.insured).
 const TRUST: { icon: LucideIcon; title: string; text: string }[] = [
@@ -78,14 +85,38 @@ export function HeroScene() {
           </p>
         </div>
 
-        <div className="fl-ctas mt-7 lg:mt-8">
-          <LinkButton href="/contact" variant="lamp" size="lg" arrow className="w-full min-[36rem]:w-auto">
-            Get a free homepage mockup
-          </LinkButton>
-          <LinkButton href="/pricing" variant="ghost" size="lg" className="w-full min-[36rem]:w-auto">
-            See pricing
-          </LinkButton>
-        </div>
+        {/* With checkout on: buy Express, or start a bigger project. The note
+            takes its own row (basis-full) under the two buttons. Without a
+            Stripe key: the free mockup and pricing, as before. */}
+        {checkoutReady() ? (
+          <div className="fl-ctas mt-7 items-start lg:mt-8">
+            <ExpressBuyButton
+              label={`Buy a ${express.priceLabel} site`}
+              phone={site.phone}
+              className="w-full min-[36rem]:w-auto"
+            />
+            <span className="self-center text-small text-fg-muted min-[36rem]:mt-3 min-[36rem]:self-start">or</span>
+            <LinkButton href="/contact" variant="ghost" size="lg" arrow className="w-full min-[36rem]:w-auto">
+              Start a bigger project
+            </LinkButton>
+            {/* The cap is on the span: on the p it would shrink the flex basis
+                and pull the note up beside the buttons. */}
+            <p className="basis-full text-small text-fg-muted">
+              <span className="block min-[36rem]:max-w-[30rem]">
+                {EXPRESS_NOTE} <TextLink href="#express">What&rsquo;s included</TextLink>
+              </span>
+            </p>
+          </div>
+        ) : (
+          <div className="fl-ctas mt-7 lg:mt-8">
+            <LinkButton href="/contact" variant="lamp" size="lg" arrow className="w-full min-[36rem]:w-auto">
+              Get a free homepage mockup
+            </LinkButton>
+            <LinkButton href="/pricing" variant="ghost" size="lg" className="w-full min-[36rem]:w-auto">
+              See pricing
+            </LinkButton>
+          </div>
+        )}
 
         <AvailabilityLine className="fl-status mt-5" />
       </div>

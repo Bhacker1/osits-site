@@ -34,7 +34,7 @@ export function PricingSection() {
         </div>
 
         <div className="mt-stack">
-          <ExpressOffer titleId="home-express-title" />
+          <ExpressOffer id="express" titleId="home-express-title" />
         </div>
 
         <div className="hp-card mt-8" data-reveal="">
