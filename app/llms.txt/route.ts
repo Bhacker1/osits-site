@@ -1,6 +1,6 @@
 import { SITE_URL } from "../../lib/site-url";
 import { owner, serviceArea, site } from "../../content/site";
-import { ongoing, tiers } from "../../content/pricing";
+import { express, ongoing, tiers } from "../../content/pricing";
 import { visibleWork } from "../../content/work";
 import { facts, listTowns, localFaq, questionCount, questions, summary } from "../../content/local";
 
@@ -47,12 +47,12 @@ function body(): string {
     "## Probably not a fit",
     "",
     `- Someone who wants to build the site themselves: a website builder costs less up front.`,
-    `- A budget below ${essentials!.priceLabel}.`,
+    `- A budget below ${express.priceLabel}, or a site of more than one page on a budget below ${essentials!.priceLabel}.`,
     "",
     "## Pages",
     "",
     `- [Web design in ${site.town}, ${site.stateAbbr}](${url("/web-design-old-saybrook-ct")}): prices, the towns served in person, questions to ask any web designer, and a local FAQ.`,
-    `- [Pricing](${url("/pricing")}): ${essentials!.name} from ${essentials!.priceLabel}, ${professional!.name} from ${professional!.priceLabel}, ${custom!.name} from ${custom!.priceLabel}; care plans from ${ongoing.carePlanLabel}.`,
+    `- [Pricing](${url("/pricing")}): ${express.name}, a finished one-page site, ${express.priceLabel} flat and bought online${express.timeline ? ` (${express.timeline.charAt(0).toLowerCase()}${express.timeline.slice(1)})` : ""}; ${essentials!.name} from ${essentials!.priceLabel}, ${professional!.name} from ${professional!.priceLabel}, ${custom!.name} from ${custom!.priceLabel}; care plans from ${ongoing.carePlanLabel}.`,
     `- [How it works](${url("/process")}): a free call, a real homepage mockup before you sign, a fixed-fee proposal, build, launch and handover.`,
     `- [Work](${url("/work")}): ${workLine}.`,
     `- [About](${url("/about")}): ${owner.name}, founder of ${site.legalName}.`,

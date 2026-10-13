@@ -82,6 +82,35 @@ export const tiers: Tier[] = [
   },
 ];
 
+/**
+ * Express: the one thing a visitor can buy online (Stripe Checkout, see
+ * lib/stripe.ts). A flat price paid up front, not a "from" price, so it is
+ * kept out of `tiers` and the package finder. Price, scope lines, refund
+ * line and the 24-hour turnaround confirmed by the owner 2026-10-13
+ * (OWNER-CHECKLIST.md §5). Set `timeline` to null to drop the promise; the
+ * card then renders no turnaround.
+ */
+export const express = {
+  id: "express",
+  name: "Express",
+  price: 500,
+  priceLabel: "$500",
+  forWhom: "A finished website for simple or urgent projects. One page, a flat price, paid online.",
+  timeline: "Live within 24 hours of getting your content" as string | null,
+  inclusions: [
+    "One page, designed and built for your business",
+    "Written from the text, logo and photos you send",
+    "Mobile-first and fast",
+    "Tap-to-call, email and directions",
+    "Set up on hosting in your name",
+    "You own the code",
+  ],
+  notIncluded: "More pages, a content editor, bookings or payments start at Essentials.",
+  refund: "Before I start, I check your project fits. If it doesn’t, I refund you in full.",
+  /** What the card statement and the Stripe product say. */
+  checkoutName: "Express website (one page)",
+} as const;
+
 export const ongoing = {
   carePlanFrom: 199,
   carePlanLabel: "$199/month",

@@ -2,7 +2,7 @@ import "server-only";
 
 /**
  * Shared hardening for the form Server Actions (app/contact/actions.ts,
- * app/emergency/actions.ts). Everything here is best-effort and
+ * app/emergency/actions.ts, app/express/actions.ts). Everything here is best-effort and
  * dependency-free:
  *
  *  - rate limiting is per serverless instance (an in-memory Map that is
@@ -26,6 +26,8 @@ type RateLimit = { bucket: string; capacity: number; refillPerMinute: number };
 export const CONTACT_LIMIT: RateLimit = { bucket: "contact", capacity: 5, refillPerMinute: 0.5 };
 /** Emergency form: 3 per hour per IP. */
 export const EMERGENCY_LIMIT: RateLimit = { bucket: "emergency", capacity: 3, refillPerMinute: 0.05 };
+/** Express "Buy" button: 5 Stripe Checkout sessions per 10 minutes per IP. */
+export const CHECKOUT_LIMIT: RateLimit = { bucket: "checkout", capacity: 5, refillPerMinute: 0.5 };
 
 type Bucket = { tokens: number; updated: number; capacity: number; refillPerMinute: number };
 const buckets = new Map<string, Bucket>();

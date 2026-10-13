@@ -171,3 +171,46 @@ say about you. The code is done; these steps are yours, roughly in this order.
 - [ ] **Discord webhooks.** Confirm `DISCORD_BOOKING_WEBHOOK_URL` (and optionally
       `DISCORD_EMERGENCY_WEBHOOK_URL`) are set in the Vercel project. In
       production the forms show an email fallback if they're missing.
+
+## 5. Express ($500, bought online with Stripe)
+
+Express is the only thing on the site anyone can pay for online. It shows on
+/pricing (above the packages, at `/pricing#express`) and in the home page's
+pricing section. Everything about it lives in `express` in
+`content/pricing.ts`; the Stripe code is `lib/stripe.ts` and
+`app/express/actions.ts`.
+
+- [ ] **Turn checkout on.** (`STRIPE_SECRET_KEY` added in Vercel 2026-10-13.) Without a key, the card shows with a "Start with a
+      free call" button and nothing can be bought.
+      1. Stripe Dashboard → Developers → API keys. Start with the **test**
+         secret key (`sk_test_…`).
+      2. Vercel → osits-site → Settings → Environment Variables → add
+         `STRIPE_SECRET_KEY` for Production (and Preview if you want), then
+         **redeploy**: the pages read the key at build time.
+      3. On the live site, press "Buy now, $500" and pay with card
+         `4242 4242 4242 4242`, any future date, any CVC. You should land on
+         /express/thanks with "Payment received".
+      4. Swap the key for the **live** one (`sk_live_…`) and redeploy.
+      Paste the key into Vercel yourself. Don't send it in a chat or an
+      email, and never commit it.
+- [ ] **Get told when someone buys.** Stripe → Settings → Personal details /
+      Communication preferences: turn on email for **successful payments**.
+      The buyer's email, phone, business name and current site are on the
+      payment in the Stripe Dashboard. Also turn on customer email receipts
+      (Settings → Customer emails → Successful payments).
+- [x] **Confirm what $500 buys.** (Confirmed as written, 2026-10-13.) Change
+      anything here if it stops being what you deliver:
+      - One page, designed and built for your business
+      - Written from the text, logo and photos you send
+      - Mobile-first and fast
+      - Tap-to-call, email and directions
+      - Set up on hosting in your name
+      - You own the code
+      - "More pages, a content editor, bookings or payments start at Essentials."
+- [x] **The refund promise.** (Confirmed 2026-10-13.) The card says: "Before I start, I check your
+      project fits. If it doesn't, I refund you in full." Refund from the
+      Stripe Dashboard (Payments → the payment → Refund).
+- [x] **A turnaround for "urgent".** (You chose 24 hours, 2026-10-13.) The
+      card says "Live within 24 hours of getting your content". If you can't
+      keep that (busy week, school, a big job), set `express.timeline` in
+      `content/pricing.ts` to a longer time, or to `null` to drop it, and push.

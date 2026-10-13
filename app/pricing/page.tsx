@@ -1,10 +1,12 @@
 import { Check, FilePen, Handshake, KeyRound, PanelsTopLeft, Phone, type LucideIcon } from "@/components/ui/icons";
-import { guarantees, ongoing, tierById, tiers, type TierId } from "@/content/pricing";
+import { express, guarantees, ongoing, tierById, tiers, type TierId } from "@/content/pricing";
 import { moneyFaq } from "@/content/faq";
 import { callInvite, handover, promises, steps } from "@/content/process";
 import { site } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbList, graph, offerCatalog, webPage } from "@/lib/schema";
+import { checkoutReady } from "@/lib/stripe";
+import { ExpressOffer } from "@/components/express/ExpressOffer";
 import {
   CtaBand,
   Details,
@@ -96,7 +98,7 @@ const OTHER_WAYS = [
 const PATH = "/pricing";
 const TITLE = `Website pricing, fixed fee from ${essentials.priceLabel}`;
 // concept-A §4.4
-const DESCRIPTION = `Essentials from ${essentials.priceLabel}, Professional from ${professional.priceLabel}, Custom from ${custom.priceLabel}. Fixed fees agreed in advance, care plans from ${perMonth(ongoing.carePlanLabel)}, and no lock-in.`;
+const DESCRIPTION = `${express.name}, a finished one-page site, ${express.priceLabel} flat. Essentials from ${essentials.priceLabel}, Professional from ${professional.priceLabel}, Custom from ${custom.priceLabel}. Fixed fees agreed in advance, care plans from ${perMonth(ongoing.carePlanLabel)}, and no lock-in.`;
 
 export const metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, path: PATH, ogImage: null });
 
@@ -121,7 +123,7 @@ export default function PricingPage() {
             Plain prices. <Lit size="display">Fixed fees.</Lit>
           </>
         }
-        lede="Every project is a fixed fee, line-itemed and signed before work starts. These are starting points; your proposal shows exactly what’s included for your business."
+        lede={`${express.name} is a flat ${express.priceLabel}${checkoutReady() ? " you can buy right here" : ""}. Every other project is a fixed fee, line-itemed and signed before work starts. Those prices are starting points; your proposal shows exactly what’s included for your business.`}
       />
 
       {/* ------------------------------------------------------- packages */}
@@ -131,7 +133,10 @@ export default function PricingPage() {
         <h2 id="packages-title" className="sr-only">
           Packages
         </h2>
-        <RateCard />
+        <ExpressOffer id="express" titleId="express-title" />
+        <div className="mt-8">
+          <RateCard />
+        </div>
 
         {/* Top rule only: the finder section below brings its own. */}
         <div className="mt-10 border-t border-hairline pt-6 lg:pt-7">

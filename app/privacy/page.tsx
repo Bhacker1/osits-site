@@ -8,10 +8,10 @@ const PATH = "/privacy";
 const TITLE = "Privacy";
 // concept-A §4.4, minus the retention period (not sourced yet: OWNER sets it).
 const DESCRIPTION =
-  "What the contact and emergency forms collect, where it goes, and how to have it deleted. No analytics, no cookies, no third-party scripts.";
+  "What the forms and online checkout collect, where it goes, and how to have it deleted. No analytics, no cookies, no third-party scripts.";
 
 /** Bump when this page's substance changes (not on every copy edit elsewhere). */
-const UPDATED_ON = "2026-09-23";
+const UPDATED_ON = "2026-10-13";
 
 export const metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, path: PATH });
 
@@ -59,8 +59,21 @@ const ROWS: { id: string; title: string; body: ReactNode }[] = [
     title: "Selling or sharing",
     body: (
       <p>
-        None. I don&rsquo;t sell your details or share them with anyone else. Two services handle them on the way to
-        me: Vercel, which hosts this site, and Discord, where the message arrives.
+        None. I don&rsquo;t sell your details or share them with anyone else. Two services handle form messages on
+        the way to me: Vercel, which hosts this site, and Discord, where the message arrives. Stripe handles
+        payments.
+      </p>
+    ),
+  },
+  {
+    id: "payments",
+    title: "Paying online",
+    body: (
+      <p>
+        If you buy Express, you pay on Stripe&rsquo;s checkout page, not on this site. Stripe takes your card details,
+        email, phone number and business name, and shows me the order so I can build your site. I never see your full
+        card number. <TextLink href="https://stripe.com/privacy" standalone={false}>Stripe&rsquo;s privacy policy</TextLink> covers what
+        Stripe keeps.
       </p>
     ),
   },

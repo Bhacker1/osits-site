@@ -1,4 +1,6 @@
-import { ongoing, tiers } from "@/content/pricing";
+import { express, ongoing, tiers } from "@/content/pricing";
+import { checkoutReady } from "@/lib/stripe";
+import { ExpressOffer } from "@/components/express/ExpressOffer";
 import { Heading, Label, Lede, LinkButton, Section, TextLink, cx } from "@/components/ui";
 import { Check, Timer } from "@/components/ui/icons";
 
@@ -25,11 +27,17 @@ export function PricingSection() {
             Plain prices. Fixed fees.
           </Heading>
           <Lede className="mt-5">
-            These are starting prices. Your proposal lists every line item, and you sign it before any work starts.
+            {express.name} is a flat {express.priceLabel}
+            {checkoutReady() ? ", bought online" : ""}. The packages are starting prices: your proposal lists every
+            line item, and you sign it before any work starts.
           </Lede>
         </div>
 
-        <div className="hp-card mt-stack" data-reveal="">
+        <div className="mt-stack">
+          <ExpressOffer titleId="home-express-title" />
+        </div>
+
+        <div className="hp-card mt-8" data-reveal="">
           {tiers.map((tier) => {
             const titleId = `home-tier-${tier.id}`;
             return (

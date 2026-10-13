@@ -12,7 +12,7 @@
 import { absoluteUrl, SITE_URL } from "./site-url";
 import { owner, serviceArea, site } from "../content/site";
 import { summary } from "../content/local";
-import { ongoing, tiers, type Tier } from "../content/pricing";
+import { express, ongoing, tiers, type Tier } from "../content/pricing";
 import { meta } from "../content/meta";
 import { DEFAULT_OG_IMAGE } from "./metadata";
 
@@ -164,7 +164,7 @@ export function breadcrumbList(items: { name: string; path: string }[]): JsonLdN
   };
 }
 
-/** /pricing — the three packages and the care plan, from content/pricing.ts. */
+/** /pricing — Express, the three packages and the care plan, from content/pricing.ts. */
 export function offerCatalog(list: readonly Tier[] = tiers): JsonLdNode {
   const offers: JsonLdNode[] = list.map((t) => ({
     "@type": "Offer",
@@ -184,6 +184,20 @@ export function offerCatalog(list: readonly Tier[] = tiers): JsonLdNode {
       areaServed: { "@type": "AdministrativeArea", name: site.state },
     },
   }));
+  // Express is a flat price, so it gets `price`, not a minimum.
+  offers.unshift({
+    "@type": "Offer",
+    name: express.name,
+    url: absoluteUrl(`/pricing#${express.id}`),
+    price: express.price,
+    priceCurrency: "USD",
+    itemOffered: {
+      "@type": "Service",
+      name: express.checkoutName,
+      description: express.forWhom,
+      provider: ref(ORG_ID),
+    },
+  });
   offers.push({
     "@type": "Offer",
     name: "Care plan",

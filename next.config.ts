@@ -25,7 +25,9 @@ const csp = [
   `frame-src 'self'${vercelLive}`,
   "object-src 'none'",
   "base-uri 'self'",
-  "form-action 'self'",
+  // Stripe Checkout: a no-JS post to the Express Buy button gets a 303 to
+  // Stripe's hosted page, and form-action also governs that redirect.
+  "form-action 'self' https://checkout.stripe.com",
   "frame-ancestors 'none'",
   ...(onVercel ? ["upgrade-insecure-requests"] : []),
 ].join("; ");
