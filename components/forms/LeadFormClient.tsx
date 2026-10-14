@@ -4,6 +4,7 @@ import { Suspense, useActionState, useEffect, type RefObject } from "react";
 import { useSearchParams } from "next/navigation";
 import { submitLead } from "../../app/contact/actions";
 import { budgetOptions, industryOptions, timelineOptions } from "../../content/pricing";
+import { foundViaOptions } from "../../content/found-via";
 import { FIELD_CAPS, isOption, optionLabel, type Option } from "../../lib/lead-fields";
 import { LEAD_FIELDS, initialLeadState, leadSpec } from "../../lib/form-specs/lead";
 import { LifeBuoy } from "../ui/icons";
@@ -12,6 +13,7 @@ import { cx } from "../ui/cx";
 import { listNumber } from "../ui/format";
 import { ChoiceChips } from "./ChoiceChips";
 import { EmailSuggestion } from "./EmailSuggestion";
+import { EntryField } from "./EntryField";
 import { ErrorSummary } from "./ErrorSummary";
 import { Field } from "./Field";
 import { Honeypot, RenderedAt } from "./Honeypot";
@@ -102,6 +104,7 @@ export function LeadFormClient({
           ["Name", v.name],
           ["Email", v.email],
           ["Phone", v.phone],
+          ["How you found me", optionLabel(foundViaOptions, v.found)],
         ],
       })
     : undefined;
@@ -116,6 +119,7 @@ export function LeadFormClient({
     >
       <RenderedAt />
       <Honeypot idPrefix={idPrefix} />
+      <EntryField />
       <Suspense fallback={null}>
         <PrefillFromQuery formRef={form.formRef} />
       </Suspense>
@@ -263,6 +267,15 @@ export function LeadFormClient({
               hint="Only if you’d rather I call."
               defaultValue={v.phone}
               error={e.phone}
+            />
+            <ChoiceChips
+              idBase={id("found")}
+              name="found"
+              legend="How did you find me?"
+              hint="It tells me which of my listings are worth keeping."
+              options={foundViaOptions}
+              defaultValue={v.found}
+              error={e.found}
             />
           </div>
         </fieldset>

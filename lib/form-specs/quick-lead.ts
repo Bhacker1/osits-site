@@ -1,10 +1,13 @@
+import { foundViaOptions } from "../../content/found-via";
 import {
   FIELD_CAPS,
   email,
   idleState,
+  isOption,
   maxLength,
   message,
   name,
+  oneOf,
   optional,
   validateFields,
   type FormSpec,
@@ -13,12 +16,13 @@ import {
 } from "../lead-fields";
 
 /**
- * The home page's quick form: name, email, business or website, message.
- * Imports nothing but the shared rules, so the home page's JavaScript
- * carries this form and no other.
+ * The home page's quick form: name, email, business or website, message,
+ * and an optional "How did you find me?". Imports nothing but the shared
+ * rules and those few options, so the home page's JavaScript carries this
+ * form and no other.
  */
 
-export const QUICK_LEAD_FIELDS = ["name", "email", "business", "message"] as const;
+export const QUICK_LEAD_FIELDS = ["name", "email", "business", "message", "found"] as const;
 export type QuickLeadField = (typeof QUICK_LEAD_FIELDS)[number];
 
 export const quickLeadSpec: FormSpec<QuickLeadField> = {
@@ -26,6 +30,7 @@ export const quickLeadSpec: FormSpec<QuickLeadField> = {
   email: { rule: email, lowercase: true },
   business: { rule: optional(maxLength(FIELD_CAPS.businessOrWebsite, "this")) },
   message: { rule: message, multiline: true },
+  found: { rule: optional(oneOf(foundViaOptions)) },
 };
 
 export type QuickLeadData = {
@@ -34,6 +39,8 @@ export type QuickLeadData = {
   /** “Your business or website”, free text. */
   business: string | null;
   message: string | null;
+  /** "How did you find me?" (optional). */
+  found: (typeof foundViaOptions)[number]["value"] | null;
 };
 
 export type QuickLeadState = FormState<QuickLeadField>;
@@ -51,6 +58,7 @@ export function validateQuickLead(
       email: values.email!,
       business: values.business ?? null,
       message: values.message ?? null,
+      found: values.found && isOption(foundViaOptions, values.found) ? values.found : null,
     },
   };
 }

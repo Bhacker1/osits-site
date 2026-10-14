@@ -10,6 +10,7 @@ import { meta } from "../content/meta";
 import { SiteHeader } from "../components/site/SiteHeader";
 import { SiteFooter } from "../components/site/SiteFooter";
 import { JsonLd } from "../components/ui/JsonLd";
+import { EntryNote } from "../components/site/EntryNote";
 
 const HOME_TITLE = `Web Design in ${site.town}, ${site.stateAbbr} | ${site.name}`;
 // concept-A §4.4 (149 chars).
@@ -81,6 +82,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </main>
         <SiteFooter />
         <JsonLd data={graph(org(), website(), person())} />
+        <EntryNote />
       </body>
     </html>
   );

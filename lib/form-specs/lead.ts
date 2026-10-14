@@ -1,4 +1,5 @@
 import { budgetOptions, industryOptions, timelineOptions } from "../../content/pricing";
+import { foundViaOptions } from "../../content/found-via";
 import {
   FIELD_CAPS,
   chain,
@@ -25,6 +26,7 @@ import {
 type Budget = (typeof budgetOptions)[number]["value"];
 type Timeline = (typeof timelineOptions)[number]["value"];
 type Industry = (typeof industryOptions)[number]["value"];
+export type FoundVia = (typeof foundViaOptions)[number]["value"];
 
 /** In the order the form shows them (the error summary follows it). */
 export const LEAD_FIELDS = [
@@ -37,6 +39,7 @@ export const LEAD_FIELDS = [
   "name",
   "email",
   "phone",
+  "found",
 ] as const;
 export type LeadField = (typeof LEAD_FIELDS)[number];
 
@@ -55,6 +58,7 @@ export const leadSpec: FormSpec<LeadField> = {
   name: { rule: name },
   email: { rule: email, lowercase: true },
   phone: { rule: optional(phone) },
+  found: { rule: optional(oneOf(foundViaOptions)) },
 };
 
 export type LeadData = {
@@ -67,6 +71,8 @@ export type LeadData = {
   name: string;
   email: string;
   phone: string | null;
+  /** "How did you find me?" (optional). */
+  found: FoundVia | null;
 };
 
 export type LeadState = FormState<LeadField>;
@@ -90,6 +96,7 @@ export function validateLead(values: Partial<Record<LeadField, string>>): Valida
       name: values.name!,
       email: values.email!,
       phone: values.phone ?? null,
+      found: pick(foundViaOptions, values.found),
     },
   };
 }

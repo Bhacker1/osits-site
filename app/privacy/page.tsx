@@ -11,7 +11,7 @@ const DESCRIPTION =
   "What the forms and online checkout collect, where it goes, and how to have it deleted. No analytics, no cookies, no third-party scripts.";
 
 /** Bump when this page's substance changes (not on every copy edit elsewhere). */
-const UPDATED_ON = "2026-10-13";
+const UPDATED_ON = "2026-10-14";
 
 export const metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, path: PATH });
 
@@ -20,6 +20,12 @@ export const metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, p
  * codebase on 2026-09-22: no next/script, no analytics packages, no cookie
  * reads or writes, and next.config.ts's CSP only allows this origin. Fonts
  * are self-hosted by next/font. If any of that changes, change this page.
+ *
+ * 2026-10-14: lib/visit-source.ts keeps one per-visit "link note" in
+ * sessionStorage (not a cookie): utm_source/medium/campaign, the referring
+ * host name only, the landing path and the date. It is read only by the lead
+ * forms' hidden field and sent only with a submitted form. The "collect" and
+ * "tracking" rows below describe exactly that; keep them in step.
  *
  * "Spam protection" was checked against lib/api-guard.ts on 2026-09-23: the
  * Server Actions read the IP from x-forwarded-for / x-real-ip only to key an
@@ -35,7 +41,8 @@ const ROWS: { id: string; title: string; body: ReactNode }[] = [
     body: (
       <p>
         Only what you type or choose in them: your name, email, phone number, business, website and message, plus any
-        answers you pick, like a budget or a timeline.
+        answers you pick, like a budget, a timeline or how you found me. Your message also carries one short line
+        about the link that brought you here (see Tracking below).
       </p>
     ),
   },
@@ -93,8 +100,12 @@ const ROWS: { id: string; title: string; body: ReactNode }[] = [
     title: "Tracking",
     body: (
       <p>
-        None. This site has no analytics, no cookies and no third-party scripts. The fonts are served from this site
-        too, so opening a page doesn&rsquo;t tell another company you were here. Like any web host, Vercel sees your IP
+        No analytics, no cookies and no third-party scripts. One small exception, so I can tell which of my listings
+        actually work: when you arrive, your browser makes a note, for this visit only, of what sent you and which page
+        you landed on. &ldquo;What sent you&rdquo; is just a site&rsquo;s name, like google.com (never the page you
+        were on), or the label on one of my own links, like a flyer&rsquo;s QR code. The note stays in this browser tab. Nothing reads it unless you send
+        me a form, and closing the tab deletes it. The fonts are served from this site too, so opening a page
+        doesn&rsquo;t tell another company you were here. Like any web host, Vercel sees your IP
         address when it sends you a page; this site doesn&rsquo;t record it.{" "}
         <TextLink href="/colophon" arrow>
           How this site is built
@@ -131,7 +142,7 @@ export default function PrivacyPage() {
         tone="day"
         label="Privacy"
         title="Privacy, in plain words."
-        lede="The short version: this site doesn’t track you. The only personal details it keeps are what you send me through a form."
+        lede="The short version: no analytics, no cookies, nothing that follows you around the web. The only personal details I get are what you send me through a form."
       />
 
       <Section tone="day" as="div" rhythm="none" className="pt-section-tight pb-section">

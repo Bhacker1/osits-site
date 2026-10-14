@@ -1,6 +1,8 @@
 import "server-only";
 import { site } from "../content/site";
 import { budgetOptions, industryOptions, timelineOptions } from "../content/pricing";
+import { foundViaOptions } from "../content/found-via";
+import { ENTRY_FIELD, describeEntry, parseEntry, type Entry } from "./visit-source";
 import { CONTACT_LIMIT, EMERGENCY_LIMIT, discordSafe, postToDiscord, rateLimit } from "./api-guard";
 import {
   ENHANCED_FIELD,
@@ -180,7 +182,20 @@ const SOURCE_LABEL: Record<Source, string> = {
 };
 const footer = (source: Source) => ({ text: `${site.customDomain} · ${SOURCE_LABEL[source]}` });
 
-function leadPayload(d: LeadData, source: Source = "contact-page"): DiscordPayload {
+/**
+ * Where the lead came from: what they picked under "How did you find me?",
+ * and the link note the browser kept for this visit (lib/visit-source.ts),
+ * shown literally in inline code. Both are left out when empty.
+ */
+function sourceFields(found: string | null, entry: Entry | null): EmbedField[] {
+  const out: EmbedField[] = [];
+  const picked = optionLabel(foundViaOptions, found);
+  if (picked) out.push(field("Found me via", picked, true));
+  if (entry) out.push(field("Arrived from", code(describeEntry(entry))));
+  return out;
+}
+
+function leadPayload(d: LeadData, entry: Entry | null, source: Source = "contact-page"): DiscordPayload {
   return finalize({
     content: `**New project inquiry** from ${userText(d.name)} · ${userText(d.business)}`,
     embeds: [
@@ -195,6 +210,7 @@ function leadPayload(d: LeadData, source: Source = "contact-page"): DiscordPaylo
           field("Business type", optionLabel(industryOptions, d.industry), true),
           field("Budget", optionLabel(budgetOptions, d.budget), true),
           field("Start", optionLabel(timelineOptions, d.timeline), true),
+          ...sourceFields(d.found, entry),
         ],
         footer: footer(source),
         timestamp: new Date().toISOString(),
@@ -204,7 +220,7 @@ function leadPayload(d: LeadData, source: Source = "contact-page"): DiscordPaylo
   });
 }
 
-function quickLeadPayload(d: QuickLeadData, source: Source = "home-page"): DiscordPayload {
+function quickLeadPayload(d: QuickLeadData, entry: Entry | null, source: Source = "home-page"): DiscordPayload {
   return finalize({
     content: `**New message** from ${userText(d.name)}${d.business ? ` · ${userText(d.business)}` : ""}`,
     embeds: [
@@ -215,6 +231,7 @@ function quickLeadPayload(d: QuickLeadData, source: Source = "home-page"): Disco
         fields: [
           field("Email", code(d.email)),
           field("Business or website", d.business && userText(d.business)),
+          ...sourceFields(d.found, entry),
         ],
         footer: footer(source),
         timestamp: new Date().toISOString(),
@@ -278,12 +295,12 @@ async function deliver(
   return delivered ? { ok: true, dryRun: false } : { ok: false, error: errors.failed };
 }
 
-function sendLead(d: LeadData, source: Source = "contact-page"): Promise<SendResult> {
-  return deliver(leadPayload(d, source), "booking", { unconfigured: UNCONFIGURED_CONTACT, failed: FAILED_CONTACT });
+function sendLead(d: LeadData, entry: Entry | null, source: Source = "contact-page"): Promise<SendResult> {
+  return deliver(leadPayload(d, entry, source), "booking", { unconfigured: UNCONFIGURED_CONTACT, failed: FAILED_CONTACT });
 }
 
-function sendQuickLead(d: QuickLeadData, source: Source = "home-page"): Promise<SendResult> {
-  return deliver(quickLeadPayload(d, source), "booking", { unconfigured: UNCONFIGURED_CONTACT, failed: FAILED_CONTACT });
+function sendQuickLead(d: QuickLeadData, entry: Entry | null, source: Source = "home-page"): Promise<SendResult> {
+  return deliver(quickLeadPayload(d, entry, source), "booking", { unconfigured: UNCONFIGURED_CONTACT, failed: FAILED_CONTACT });
 }
 
 function sendEmergency(d: EmergencyData, source: Source = "emergency-page"): Promise<SendResult> {
@@ -344,7 +361,7 @@ export async function processLead(formData: FormData, ip: string): Promise<Outco
   if (!result.ok) return { state: errorState(values, result.fieldErrors, null), redirectTo: null };
   if (!rateLimit(CONTACT_LIMIT, ip)) return { state: errorState(values, {}, LIMITED_CONTACT), redirectTo: null };
 
-  const sent = await sendLead(result.data, "contact-page");
+  const sent = await sendLead(result.data, parseEntry(get(ENTRY_FIELD)), "contact-page");
   if (!sent.ok) return { state: errorState(values, {}, sent.error), redirectTo: null };
   return success(enhanced, SENT_PATHS.lead, result.data);
 }
@@ -364,7 +381,7 @@ export async function processQuickLead(formData: FormData, ip: string): Promise<
   if (!result.ok) return { state: errorState(values, result.fieldErrors, null), redirectTo: null };
   if (!rateLimit(CONTACT_LIMIT, ip)) return { state: errorState(values, {}, LIMITED_CONTACT), redirectTo: null };
 
-  const sent = await sendQuickLead(result.data, "home-page");
+  const sent = await sendQuickLead(result.data, parseEntry(get(ENTRY_FIELD)), "home-page");
   if (!sent.ok) return { state: errorState(values, {}, sent.error), redirectTo: null };
   return success(enhanced, SENT_PATHS.lead, result.data);
 }

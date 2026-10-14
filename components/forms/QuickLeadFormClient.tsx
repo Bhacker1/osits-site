@@ -3,11 +3,14 @@
 import { useActionState } from "react";
 import { submitQuickLead } from "../../app/contact/actions";
 import { founder } from "../../content/brand";
-import { FIELD_CAPS } from "../../lib/lead-fields";
+import { foundViaOptions } from "../../content/found-via";
+import { FIELD_CAPS, optionLabel } from "../../lib/lead-fields";
 import { QUICK_LEAD_FIELDS, initialQuickLeadState, quickLeadSpec } from "../../lib/form-specs/quick-lead";
 import { TextLink } from "../ui/LinkButton";
 import { cx } from "../ui/cx";
+import { ChoiceChips } from "./ChoiceChips";
 import { EmailSuggestion } from "./EmailSuggestion";
+import { EntryField } from "./EntryField";
 import { ErrorSummary } from "./ErrorSummary";
 import { Field } from "./Field";
 import { Honeypot, RenderedAt } from "./Honeypot";
@@ -73,6 +76,7 @@ export function QuickLeadFormClient({
           ["Business or website", v.business],
           ["Name", v.name],
           ["Email", v.email],
+          ["How you found me", optionLabel(foundViaOptions, v.found)],
         ],
       })
     : undefined;
@@ -87,6 +91,7 @@ export function QuickLeadFormClient({
     >
       <RenderedAt />
       <Honeypot idPrefix={idPrefix} />
+      <EntryField />
 
       {form.summary ? (
         <ErrorSummary
@@ -144,6 +149,14 @@ export function QuickLeadFormClient({
           rows={4}
           defaultValue={v.message}
           error={e.message}
+        />
+        <ChoiceChips
+          idBase={id("found")}
+          name="found"
+          legend="How did you find me?"
+          options={foundViaOptions}
+          defaultValue={v.found}
+          error={e.found}
         />
       </div>
 
