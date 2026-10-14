@@ -126,8 +126,9 @@ say about you. The code is done; these steps are yours, roughly in this order.
       URL Inspection → Request indexing on `/` and `/web-design-old-saybrook-ct`.
 - [ ] **3. Bing Webmaster Tools** (this is ChatGPT's search index). Sign in, choose
       "Import from Google Search Console", and submit the sitemap there too.
-      Then run `npm run indexnow -- https://oldsaybrookitsolutions.com` after
-      every deploy: it tells Bing about changed pages within hours.
+      IndexNow (it tells Bing about changed pages within hours) now runs by
+      itself after every production deploy (`.github/workflows/indexnow.yml`),
+      and switches to your domain as soon as the domain serves the site.
 - [ ] **4. Google Business Profile.** business.google.com → add
       "Old Saybrook IT Solutions" (the exact name, no added keywords: stuffing
       the name gets profiles suspended). Service-area business, address hidden.

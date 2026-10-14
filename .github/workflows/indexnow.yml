@@ -1,0 +1,45 @@
+name: IndexNow
+
+# After every successful production deploy (Vercel reports each one to GitHub
+# as a deployment status), tell Bing and the other IndexNow engines that the
+# site's pages changed, so they recrawl within hours. It uses the custom
+# domain as soon as that serves the site, and the vercel.app address until
+# then. No secrets: the IndexNow key is public by design (public/<key>.txt).
+# Run it by hand from the Actions tab with "Run workflow".
+
+on:
+  deployment_status:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            public
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pick the live host
+        id: host
+        run: |
+          key=$(ls public | grep -E '^[0-9a-f]{32}\.txt$' | head -1)
+          served=$(curl -fsS --max-time 15 "https://oldsaybrookitsolutions.com/$key" 2>/dev/null || true)
+          if [ "$served" = "${key%.txt}" ]; then
+            echo "site=https://oldsaybrookitsolutions.com" >> "$GITHUB_OUTPUT"
+          else
+            echo "oldsaybrookitsolutions.com doesn't serve the site yet (the domain still forwards), so using the vercel.app address."
+            echo "site=https://osits-site.vercel.app" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Ping IndexNow
+        run: node scripts/indexnow.mjs "${{ steps.host.outputs.site }}"
