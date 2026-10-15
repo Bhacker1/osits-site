@@ -3,7 +3,7 @@ import { site } from "@/content/site";
 import { checkoutReady } from "@/lib/stripe";
 import { Check, ShieldCheck, Timer } from "@/components/ui/icons";
 import { LinkButton, cx, toneClass } from "@/components/ui";
-import { ExpressBuyButton } from "./ExpressBuyButton";
+import { BuyButton } from "@/components/checkout/BuyButton";
 
 /**
  * The Express offer: the one thing on the site you can buy outright. A night
@@ -55,13 +55,14 @@ export function ExpressOffer({ id, titleId }: { id?: string; titleId: string }) 
         <div className="flex flex-col gap-4 sm:max-w-[24rem] lg:col-span-3 lg:col-start-10 lg:row-start-1 lg:max-w-none lg:justify-end">
           {ready ? (
             <>
-              <ExpressBuyButton label={`Buy now, ${express.priceLabel}`} phone={site.phone} />
+              <BuyButton offer={express.id} label={`Buy now, ${express.priceLabel}`} phone={site.phone} />
               <p className="flex items-center gap-3 text-small text-fg-muted">
                 <span aria-hidden="true" className="h-px flex-1 bg-hairline" />
                 or
                 <span aria-hidden="true" className="h-px flex-1 bg-hairline" />
               </p>
-              <LinkButton href="/contact" variant="ghost" size="lg" block arrow>
+              {/* In the narrow lg column the label is wider than the button (1024–1279), so it wraps there. */}
+              <LinkButton href="/contact" variant="ghost" size="lg" block arrow className="lg:max-xl:whitespace-normal lg:max-xl:py-2.5 lg:max-xl:text-center">
                 Bigger project? Let&rsquo;s talk
               </LinkButton>
             </>

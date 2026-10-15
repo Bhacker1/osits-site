@@ -1,6 +1,8 @@
 import { SITE_URL } from "../../lib/site-url";
+import { checkoutReady } from "../../lib/stripe";
 import { owner, serviceArea, site } from "../../content/site";
-import { express, ongoing, tiers } from "../../content/pricing";
+import { adOffers, adTerms, express, ongoing, tiers } from "../../content/pricing";
+import { adFaq } from "../../content/ads";
 import { visibleWork } from "../../content/work";
 import { facts, listTowns, localFaq, questionCount, questions, summary } from "../../content/local";
 
@@ -15,6 +17,7 @@ export const dynamic = "force-static";
  * self-praise.
  */
 function body(): string {
+  const checkoutOn = checkoutReady();
   const url = (path: string) => `${SITE_URL}${path}`;
   const [essentials, professional, custom] = tiers;
   const shown = visibleWork();
@@ -53,6 +56,7 @@ function body(): string {
     "",
     `- [Web design in ${site.town}, ${site.stateAbbr}](${url("/web-design-old-saybrook-ct")}): prices, the towns served in person, questions to ask any web designer, and a local FAQ.`,
     `- [Pricing](${url("/pricing")}): ${express.name}, a finished one-page site, ${express.priceLabel} flat and bought online${express.timeline ? ` (${express.timeline.charAt(0).toLowerCase()}${express.timeline.slice(1)})` : ""}; ${essentials!.name} from ${essentials!.priceLabel}, ${professional!.name} from ${professional!.priceLabel}, ${custom!.name} from ${custom!.priceLabel}; care plans from ${ongoing.carePlanLabel}.`,
+    `- [Ads](${url("/ads")}): custom ads for small businesses, flat prices${checkoutOn ? " bought online" : ""}: ${adOffers.map((o) => `${o.name}, ${o.priceLabel} (${o.forWhom.replace(/\.$/, "")})`).join("; ")}. ${adTerms.timeline ? `${adTerms.timeline}. ` : ""}${adTerms.revisions}. ${adTerms.adSpend}`,
     `- [How it works](${url("/process")}): a free call, a real homepage mockup before you sign, a fixed-fee proposal, build, launch and handover.`,
     `- [Work](${url("/work")}): ${workLine}.`,
     `- [About](${url("/about")}): ${owner.name}, founder of ${site.legalName}.`,
@@ -62,6 +66,9 @@ function body(): string {
     `## ${questionCount.charAt(0).toUpperCase()}${questionCount.slice(1)} questions to ask any web designer`,
     "",
     ...questions.flatMap((item) => [`### ${item.q}`, "", `Why it matters: ${item.why}`, "", `${site.name}: ${item.mine}`, ""]),
+    "## Ad questions",
+    "",
+    ...adFaq.flatMap((f) => [`### ${f.q}`, "", f.a, ""]),
     "## FAQ",
     "",
     ...localFaq.flatMap((f) => [`### ${f.q}`, "", f.a, ""]),

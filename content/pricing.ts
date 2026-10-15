@@ -111,6 +111,64 @@ export const express = {
   checkoutName: "Express website (one page)",
 } as const;
 
+/**
+ * Ads: made-to-order ad creative, bought online like Express (Stripe
+ * Checkout) and shown on /ads. Flat prices paid up front. Prices, scope, the
+ * 3-day first cut and two rounds of changes chosen by the owner 2026-10-15
+ * (OWNER-CHECKLIST.md §6). The buyer runs the ads from their own accounts,
+ * so ad spend is never included.
+ */
+export const adOffers = [
+  {
+    id: "ad-static",
+    name: "Static ad set",
+    price: 150,
+    priceLabel: "$150",
+    forWhom: "One ad design for your business, sized for feeds, stories and link shares.",
+    inclusions: [
+      "One ad design, made for your business",
+      "Five sizes: 1080×1080, 1080×1350, 1080×1920, 1200×628 and 1200×1200",
+      "Written from the offer, logo and photos you send",
+      "PNG files, ready to post or run",
+    ],
+    checkoutName: "Static ad set (one design, five sizes)",
+  },
+  {
+    id: "ad-motion",
+    name: "Motion ad",
+    price: 450,
+    priceLabel: "$450",
+    forWhom: "A 15-second animated ad for Reels, Stories, TikTok and Shorts, with music made for it.",
+    inclusions: [
+      "A 15-second animated ad, vertical (1080×1920)",
+      "Original music and sound design, made for your ad",
+      "A cover image for the feed",
+      "Written from the offer, logo and photos you send",
+      "An MP4 file, ready to post or run",
+    ],
+    checkoutName: "Motion ad (15 seconds, vertical)",
+  },
+] as const;
+
+export type AdOffer = (typeof adOffers)[number];
+
+/** What both ad offers share. Set `timeline` to null to drop the promise. */
+export const adTerms = {
+  timeline: "First cut within 3 days of getting your content" as string | null,
+  revisions: "Two rounds of changes",
+  refund: "Before I start, I check your ad fits. If it doesn’t, I refund you in full.",
+  adSpend: "Ad spend isn’t included: you post or run the ad from your own accounts, and the platform bills you directly.",
+  bigger: "Longer, widescreen or multi-ad campaigns are quoted on a free call.",
+} as const;
+
+/** Everything Stripe Checkout can sell. `metadata[offer]` on a session is one of these ids. */
+export const buyable = [express, ...adOffers] as const;
+export type BuyableId = (typeof buyable)[number]["id"];
+
+export function buyableById(id: unknown): (typeof buyable)[number] | undefined {
+  return buyable.find((o) => o.id === id);
+}
+
 export const ongoing = {
   carePlanFrom: 199,
   carePlanLabel: "$199/month",

@@ -137,6 +137,7 @@ export const serviceArea = {
 export const nav = [
   { href: "/work", label: "Work" },
   { href: "/pricing", label: "Pricing" },
+  { href: "/ads", label: "Ads" },
   { href: "/process", label: "How it works" },
   { href: "/about", label: "About" },
 ] as const;

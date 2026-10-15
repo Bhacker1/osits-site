@@ -1,5 +1,5 @@
 import { Check, FilePen, Handshake, KeyRound, PanelsTopLeft, Phone, type LucideIcon } from "@/components/ui/icons";
-import { express, guarantees, ongoing, tierById, tiers, type TierId } from "@/content/pricing";
+import { adOffers, express, guarantees, ongoing, tierById, tiers, type TierId } from "@/content/pricing";
 import { moneyFaq } from "@/content/faq";
 import { callInvite, handover, promises, steps } from "@/content/process";
 import { site } from "@/content/site";
@@ -14,6 +14,7 @@ import {
   Heading,
   JsonLd,
   Label,
+  LinkButton,
   Lit,
   PageHeader,
   Section,
@@ -134,6 +135,25 @@ export default function PricingPage() {
           Packages
         </h2>
         <ExpressOffer id="express" titleId="express-title" />
+        {/* The ads are the other thing sold online; their own page is /ads. */}
+        <div className="mt-6 flex flex-col gap-4 rounded-card border border-hairline bg-surface p-5 shadow-card-day sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          <p className="text-fg">
+            <span className="font-semibold">Ads, {checkoutReady() ? "bought online" : "at flat prices"} too:</span>{" "}
+            {adOffers.map((o, i) => (
+              <span key={o.id} className="whitespace-nowrap">
+                {i > 0 ? (
+                  <span aria-hidden="true" className="mx-2 text-fg-muted">
+                    ·
+                  </span>
+                ) : null}
+                {o.name} <span className="font-semibold tabular-nums">{o.priceLabel}</span>
+              </span>
+            ))}
+          </p>
+          <LinkButton href="/ads" variant="ghost" arrow className="shrink-0 self-start sm:self-auto">
+            See the ads
+          </LinkButton>
+        </div>
         <div className="mt-8">
           <RateCard />
         </div>

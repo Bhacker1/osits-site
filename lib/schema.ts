@@ -12,7 +12,8 @@
 import { absoluteUrl, SITE_URL } from "./site-url";
 import { owner, serviceArea, site } from "../content/site";
 import { summary } from "../content/local";
-import { express, ongoing, tiers, type Tier } from "../content/pricing";
+import { adOffers, express, ongoing, tiers, type Tier } from "../content/pricing";
+import type { AdExample } from "../content/ads";
 import { meta } from "../content/meta";
 import { DEFAULT_OG_IMAGE } from "./metadata";
 
@@ -216,6 +217,48 @@ export function offerCatalog(list: readonly Tier[] = tiers): JsonLdNode {
     "@id": CATALOG_ID,
     name: "Website packages",
     itemListElement: offers,
+  };
+}
+
+/** The ads sold on /ads: flat prices, bought online. */
+export function adOfferCatalog(): JsonLdNode {
+  return {
+    "@type": "OfferCatalog",
+    "@id": absoluteUrl("/ads#catalog"),
+    name: "Ads",
+    itemListElement: adOffers.map((o) => ({
+      "@type": "Offer",
+      name: o.name,
+      url: absoluteUrl(`/ads#${o.id}`),
+      price: o.price,
+      priceCurrency: "USD",
+      itemOffered: {
+        "@type": "Service",
+        name: o.checkoutName,
+        description: o.forWhom,
+        serviceType: "Advertising design",
+        provider: ref(ORG_ID),
+      },
+    })),
+  };
+}
+
+/** An example ad shown on a page, with its file, poster and length. */
+export function videoObject(path: string, v: AdExample): JsonLdNode {
+  const pageUrl = absoluteUrl(path);
+  return {
+    "@type": "VideoObject",
+    "@id": `${pageUrl}#video-${v.slug}`,
+    name: `${v.title}, an ad for ${site.name}`,
+    description: v.idea,
+    contentUrl: absoluteUrl(v.src),
+    thumbnailUrl: absoluteUrl(v.poster),
+    uploadDate: v.created,
+    duration: `PT${v.duration}S`,
+    width: v.width,
+    height: v.height,
+    creator: ref(ORG_ID),
+    mainEntityOfPage: pageUrl,
   };
 }
 

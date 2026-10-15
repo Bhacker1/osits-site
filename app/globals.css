@@ -653,8 +653,12 @@
     color: var(--fg-muted);
     font-size: 0.9375rem;
     font-weight: 500;
+    white-space: nowrap;
     transition: color var(--dur-quick) ease;
   }
+  /* Five links, the phone and the CTA share one row from 1024px: tighter
+     link padding until there's room (measured: fits at 1024 with 0.5rem). */
+  @media (max-width: 79.99rem) { .nav-link { padding-inline: 0.5rem; } }
   .nav-link:hover, .nav-link[aria-current] { color: var(--fg); }
   /* The active link carries a 4px lamp beacon under it. */
   .nav-link[aria-current]::after {

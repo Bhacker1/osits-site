@@ -179,7 +179,7 @@ Express is the only thing on the site anyone can pay for online. It shows on
 /pricing (above the packages, at `/pricing#express`) and in the home page's
 pricing section. Everything about it lives in `express` in
 `content/pricing.ts`; the Stripe code is `lib/stripe.ts` and
-`app/express/actions.ts`.
+`app/_checkout/actions.ts` (shared with the ads, §6).
 
 - [ ] **Turn checkout on.** (`STRIPE_SECRET_KEY` added in Vercel 2026-10-13.) Without a key, the card shows with a "Start with a
       free call" button and nothing can be bought.
@@ -215,3 +215,42 @@ pricing section. Everything about it lives in `express` in
       card says "Live within 24 hours of getting your content". If you can't
       keep that (busy week, school, a big job), set `express.timeline` in
       `content/pricing.ts` to a longer time, or to `null` to drop it, and push.
+
+## 6. Ads ($150 static set, $450 motion ad, bought online with Stripe)
+
+The ads page is `/ads` (in the main nav, and linked from /pricing under
+Express). Both offers are bought online through the same Stripe key as
+Express: no new setup. Prices, inclusions and the shared lines live in
+`adOffers` and `adTerms` in `content/pricing.ts`; the example videos and the
+page's questions are in `content/ads.ts`. A paid buyer lands on /ads/thanks.
+
+- [x] **Prices and scope.** (You chose these, 2026-10-15.) Static ad set
+      $150: one design in five sizes (1080×1080, 1080×1350, 1080×1920,
+      1200×628, 1200×1200), PNG. Motion ad $450: 15 seconds, vertical
+      1080×1920, original music and sound design, a cover image, MP4.
+- [x] **Turnaround and changes.** (You chose these, 2026-10-15.) "First cut
+      within 3 days of getting your content" and "Two rounds of changes".
+      Set `adTerms.timeline` to null to drop the promise.
+- [ ] **Confirm the lines I wrote for you.** Change anything that isn't what
+      you deliver:
+      - The refund line: "Before I start, I check your ad fits. If it
+        doesn't, I refund you in full."
+      - "Ad spend isn't included: you post or run the ad from your own
+        accounts, and the platform bills you directly." (Google Ads and
+        TikTok Ads accounts are 18+, so the page never offers to run ads.)
+      - "The finished files are yours to post and run wherever you like, for
+        as long as you like. The music is made for your ad, so there's no
+        music license to renew." Only true while every font, photo and sound
+        in a client's ad is licensed for that: use the client's own photos,
+        OFL fonts and your own synthesized music.
+      - "What every motion ad gets": a hook in the first second that works
+        with the sound off, music timed to the picture, and platform safe
+        zones.
+- [ ] **The examples are your own ads, and they show your prices.** Straight
+      Answer, Shoreline and Horizon all say "from $1,499" etc. If you change
+      a price in `tiers`, re-render those ads or swap the examples. Shoreline
+      has no sound, so its player has no sound button and its caption doesn't
+      claim music.
+- [ ] **When an ad sells**, Stripe emails you like it does for Express. The
+      payment's description says which ad ("Static ad set (one design, five
+      sizes)" or "Motion ad (15 seconds, vertical)").

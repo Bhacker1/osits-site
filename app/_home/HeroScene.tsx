@@ -3,7 +3,7 @@ import portrait from "@/public/img/beni-portrait-2.jpg";
 import { owner, serviceArea, site } from "@/content/site";
 import { express, tiers } from "@/content/pricing";
 import { checkoutReady } from "@/lib/stripe";
-import { ExpressBuyButton } from "@/components/express/ExpressBuyButton";
+import { BuyButton } from "@/components/checkout/BuyButton";
 import { meta } from "@/content/meta";
 import { AvailabilityLine, Label, LinkButton, Lit, TextLink, toneClass } from "@/components/ui";
 import { FilePen, KeyRound, ShieldCheck, UserRound, type LucideIcon } from "@/components/ui/icons";
@@ -90,7 +90,8 @@ export function HeroScene() {
             Stripe key: the free mockup and pricing, as before. */}
         {checkoutReady() ? (
           <div className="fl-ctas mt-7 items-start lg:mt-8">
-            <ExpressBuyButton
+            <BuyButton
+              offer={express.id}
               label={`Buy a ${express.priceLabel} site`}
               phone={site.phone}
               className="w-full min-[36rem]:w-auto"

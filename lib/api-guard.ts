@@ -2,7 +2,7 @@ import "server-only";
 
 /**
  * Shared hardening for the form Server Actions (app/contact/actions.ts,
- * app/emergency/actions.ts, app/express/actions.ts). Everything here is best-effort and
+ * app/emergency/actions.ts, app/_checkout/actions.ts). Everything here is best-effort and
  * dependency-free:
  *
  *  - rate limiting is per serverless instance (an in-memory Map that is

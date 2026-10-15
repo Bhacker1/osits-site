@@ -10,7 +10,7 @@ export const meta = {
    * the sitemap does not claim every page changed on every request.
    * Bump it when you edit copy.
    */
-  contentUpdatedOn: "2026-09-29",
+  contentUpdatedOn: "2026-10-15",
   locale: "en_US",
   language: "en-US",
 } as const;

@@ -14,6 +14,7 @@ const STATIC_ROUTES = [
   "/web-design-old-saybrook-ct",
   "/work",
   "/pricing",
+  "/ads",
   "/process",
   "/about",
   "/contact",
