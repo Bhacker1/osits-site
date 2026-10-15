@@ -119,7 +119,7 @@
     }
   }
 
-  /* Tidemark callout row (SPEC §4.2). */
+  /* Concept-lab callout row (SPEC §4.2). */
   .hm-callout {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);

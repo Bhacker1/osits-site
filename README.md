@@ -1,6 +1,6 @@
 # Old Saybrook IT Solutions — Marketing Site
 
-Next.js 16 + Tailwind v4 + Framer Motion. Contact form posts to a Discord webhook.
+Next.js 16 + Tailwind v4 (three.js + React Three Fiber in the lab demos only). Contact form posts to a Discord webhook.
 
 ## Develop
 

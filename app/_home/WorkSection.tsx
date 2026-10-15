@@ -1,14 +1,12 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import whwHome from "@/app/_media/work/whole-health-wellness/home-desktop.jpg";
 import whwHomePhone from "@/app/_media/work/whole-health-wellness/home-mobile.jpg";
 import whwServices from "@/app/_media/work/whole-health-wellness/services-desktop.jpg";
-import decadeHome from "@/app/_media/work/the-decade/home-desktop.jpg";
-import { TidemarkPoster } from "@/app/lab/the-tidemark/_poster/TidemarkPoster";
+import { LanthornPoster } from "@/app/lab/the-lanthorn/_poster/Poster";
+import { BrinewoodPoster } from "@/app/lab/brinewood/_poster/Poster";
 import { KIND_LABEL, visibleWork, type WorkItem } from "@/content/work";
 import { buildFirst } from "@/content/process";
-import { tierById } from "@/content/pricing";
 import {
   BrowserBar,
   DashedFrame,
@@ -110,37 +108,16 @@ function WhwMedia({ item }: { item: WorkItem }) {
   );
 }
 
-function TidemarkMedia() {
+/** A concept: dashed frame, "Concept · fictional" bar, and a still of its live demo. */
+function ConceptMedia({ poster }: { poster: ReactNode }) {
   return (
     <div className="relative" data-reveal="media">
       <span className="hm-glint" aria-hidden="true" />
       <DashedFrame radius="card" innerClassName="bg-surface-raised">
         <BrowserBar concept />
-        {/* The frame and the bar already say "Concept · fictional". */}
-        <TidemarkPoster chip={false} />
+        {poster}
       </DashedFrame>
     </div>
-  );
-}
-
-/** A personal project: dashed frame (not client work) but its REAL url in the bar. */
-function DecadeMedia({ item }: { item: WorkItem }) {
-  return (
-    <figure className="screenshot relative" data-reveal="media">
-      <span className="hm-glint" aria-hidden="true" />
-      <DashedFrame radius="card" innerClassName="bg-surface-raised">
-        <BrowserBar url={item.externalUrl} />
-        <div className="screenshot-viewport" style={{ aspectRatio: "16/10" }}>
-          <Image
-            src={decadeHome}
-            alt="THE DECADE’s opening screen on desktop: the title in large type, with “DECADE” in a green-to-red gradient, above the line “How technology changed America, 2000 to 2010.”"
-            sizes="(min-width: 1280px) 580px, (min-width: 768px) 46vw, calc(100vw - 32px)"
-            quality={80}
-            placeholder="blur"
-          />
-        </div>
-      </DashedFrame>
-    </figure>
   );
 }
 
@@ -203,27 +180,27 @@ function BuildFirstCard({ wide, className }: { wide: boolean; className?: string
 
 /**
  * Work (night), concept-A §5.2 + SPEC §4.2. Every card says what it is:
- * solid frame = real work, dashed = concept or personal. When the client's
- * consent is not granted, visibleWork() drops the client card and the
- * layout switches to Tidemark feature · THE DECADE · build-first.
+ * solid frame = real work, dashed = concept. When the client's consent is
+ * not granted, visibleWork() drops the client card and the layout switches
+ * to Lanthorn feature · Brinewood · build-first.
  */
 export function WorkSection() {
   const items = visibleWork().filter((w) => w.showOnHome);
   const whw = items.find((w) => w.kind === "client");
-  const tidemark = items.find((w) => w.slug === "the-tidemark");
-  const decade = items.find((w) => w.slug === "the-decade");
-  const professional = tierById("professional");
+  const lanthorn = items.find((w) => w.slug === "the-lanthorn");
+  const brinewood = items.find((w) => w.slug === "brinewood");
 
   const lede = whw
-    ? "A client’s site, a concept I built to try an idea, and a personal project. Every piece says exactly what it is."
-    : "A concept I built to try an idea and a personal project. Every piece says exactly what it is.";
+    ? "A client’s site, and two working concepts for businesses I made up. Every piece says exactly what it is."
+    : "Two working concepts for businesses I made up. Every piece says exactly what it is.";
 
-  const tidemarkText = tidemark ? (
-    <CardText item={tidemark} tag="Concept · fictional restaurant" cue="See the concept" />
+  const lanthornMedia = <ConceptMedia poster={<LanthornPoster />} />;
+  const lanthornText = lanthorn ? (
+    <CardText item={lanthorn} tag="Concept · fictional inn" cue="Try the demo" />
   ) : null;
-  const decadeCard = decade ? (
-    <StackCard media={<DecadeMedia item={decade} />}>
-      <CardText item={decade} cue="About this project" />
+  const brinewoodCard = brinewood ? (
+    <StackCard media={<ConceptMedia poster={<BrinewoodPoster />} />}>
+      <CardText item={brinewood} tag="Concept · fictional store" cue="Try the demo" />
     </StackCard>
   ) : null;
 
@@ -243,37 +220,37 @@ export function WorkSection() {
             <FeatureCard className="md:col-span-2" media={<WhwMedia item={whw} />}>
               <CardText item={whw} cue="Read the case study" />
             </FeatureCard>
-            {tidemark ? <StackCard media={<TidemarkMedia />}>{tidemarkText}</StackCard> : null}
-            {decadeCard}
+            {lanthorn ? <StackCard media={lanthornMedia}>{lanthornText}</StackCard> : null}
+            {brinewoodCard}
             <BuildFirstCard wide className="md:col-span-2" />
           </>
         ) : (
           <>
-            {tidemark ? (
-              <FeatureCard className="md:col-span-2" media={<TidemarkMedia />}>
-                {tidemarkText}
+            {lanthorn ? (
+              <FeatureCard className="md:col-span-2" media={lanthornMedia}>
+                {lanthornText}
               </FeatureCard>
             ) : null}
-            {decadeCard}
+            {brinewoodCard}
             <BuildFirstCard wide={false} />
           </>
         )}
       </div>
 
-      {tidemark && professional ? (
+      {lanthorn && brinewood ? (
         <div className="hm-callout mt-14 lg:mt-16">
           <KindGlyph kind="concept" className="hm-callout-glyph" />
           <div className="min-w-0">
             <p className="text-body-l text-fg">
-              Here&rsquo;s what a finished {professional.name}{" "}site can look like &mdash; a working restaurant site
-              for a made-up restaurant. Click through the menu and book a table.
+              Both concepts are working sites you can use: walk through the inn in 3D and book a room, or build a
+              paddleboard and check out.
             </p>
             <p className="mt-1.5 text-small text-fg-muted">
               Your free mockup is something else: your own homepage, shown before you sign anything.
             </p>
           </div>
-          <LinkButton href={tidemark.href} variant="ghost" arrow className="hm-callout-cta">
-            Try the demo
+          <LinkButton href={lanthorn.href} variant="ghost" arrow className="hm-callout-cta">
+            Try the inn
           </LinkButton>
         </div>
       ) : null}

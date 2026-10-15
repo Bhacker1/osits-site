@@ -42,9 +42,9 @@ export const stack: StackItem[] = [
     href: "https://tailwindcss.com",
   },
   {
-    name: `Motion ${version("framer-motion", 1)}, only inside the Tidemark demo`,
-    role: "Everything else that moves here is plain CSS, and it holds still when your device asks for reduced motion.",
-    href: "https://motion.dev",
+    name: `three.js r${version("three").split(".")[1]} and React Three Fiber, only inside the concept-lab demos`,
+    role: "Real-time 3D for the lab demos, loaded only when you open one. Everything else that moves here is plain CSS, and it holds still when your device asks for reduced motion.",
+    href: "https://threejs.org",
   },
   {
     name: "Lucide icons",
@@ -82,11 +82,11 @@ export const budgets: Budget[] = [
   {
     measure: "Smallest text",
     target: "13 px",
-    // Checked 2026-09-23: the smallest size set anywhere, the Tidemark demo
-    // included, is 0.8125rem (labels, captions); text-small (notes, tables on
-    // a phone) is 15px; text-body is 17px at 360. The demo's copy is 15–16 px.
+    // Checked 2026-09-23 (site) and 2026-10-15 (the lab demos): the smallest
+    // size set anywhere is 0.8125rem (labels, captions); text-small (notes,
+    // tables on a phone) is 15px; text-body is 17px at 360.
     meaning:
-      "Nothing on the site is set smaller; labels and captions use it. On this site’s own pages, body text is 17 px or larger on a phone, and notes and tables are at least 15 px. The Tidemark demo uses its restaurant’s own type.",
+      "Nothing on the site is set smaller; labels and captions use it. On this site’s own pages, body text is 17 px or larger on a phone, and notes and tables are at least 15 px. The lab demos use their made-up businesses’ own type.",
   },
   {
     measure: "Tap targets",

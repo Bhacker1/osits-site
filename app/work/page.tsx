@@ -6,7 +6,8 @@ import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbList, graph, webPage, type JsonLdNode } from "@/lib/schema";
 import { CtaBand, JsonLd, Lit, PageHeader, Section } from "@/components/ui";
 import { ScreenshotFigure } from "@/components/ui/Screenshot";
-import { TidemarkPoster } from "../lab/the-tidemark/_poster/TidemarkPoster";
+import { LanthornPoster } from "../lab/the-lanthorn/_poster/Poster";
+import { BrinewoodPoster } from "../lab/brinewood/_poster/Poster";
 import { Shelf } from "./_components/Shelf";
 import { TextCard, WorkCard, type CardLayout } from "./_components/WorkCard";
 import { WorkLegend } from "./_components/WorkLegend";
@@ -24,8 +25,8 @@ const hasClients = clients.length > 0;
 
 // concept-A §4.4 (128 chars); drops the client site while none is shown.
 const DESCRIPTION = hasClients
-  ? "One client site, one product in development, and a lab of concepts and personal projects, each clearly labeled with the stack and what was built."
-  : "One product in development and a lab of concepts and personal projects, each clearly labeled with the stack and what was built.";
+  ? "One client site, one product in development, and a lab of working concepts for made-up businesses, each clearly labeled with the stack and what was built."
+  : "One product in development and a lab of working concepts for made-up businesses, each clearly labeled with the stack and what was built.";
 
 const LEDE = hasClients
   ? "Everything here says what it is: a client’s site, my own product, a concept I made to try an idea, or a personal project."
@@ -51,8 +52,14 @@ const SIZES = {
 const CUE: Record<string, string> = {
   "whole-health-wellness": "Read the case study",
   leadforge: "How it’s built",
-  "the-tidemark": "Try the demo",
-  "the-decade": "About this project",
+  "the-lanthorn": "Try the demo",
+  brinewood: "Try the demo",
+};
+
+/** What each concept is, on its tag. */
+const CONCEPT_TAG: Record<string, string> = {
+  "the-lanthorn": "Concept · fictional inn",
+  brinewood: "Concept · fictional store",
 };
 
 /** The first shelf on the page can sit in the first viewport: no reveals there. */
@@ -69,17 +76,18 @@ function media(item: WorkItem, layout: CardLayout, reveal: boolean): ReactNode {
     case "leadforge":
       // A crop of the store's headline only, so there is nothing below it to peek at.
       return <WorkShot shot={shots.leadforgeStoreCard} sizes={feature ? SIZES.feature : SIZES.half} reveal={reveal} />;
-    case "the-tidemark":
-      // The dashed frame and the bar already say "Concept · fictional": no chip in the poster.
+    // Concepts: the dashed frame and the bar already say "Concept · fictional".
+    case "the-lanthorn":
       return (
-        <ScreenshotFigure concept caption="The concept’s first screen, drawn in HTML and CSS." reveal={reveal}>
-          <TidemarkPoster chip={false} />
+        <ScreenshotFigure concept caption="A still from the live 3D demo." reveal={reveal}>
+          <LanthornPoster />
         </ScreenshotFigure>
       );
-    case "the-decade":
-      // A personal project: dashed frame, real address.
+    case "brinewood":
       return (
-        <WorkShot shot={shots.decadeHome} frame="dashed" sizes={feature ? SIZES.feature : SIZES.half} reveal={reveal} />
+        <ScreenshotFigure concept caption="A still from the live 3D demo." reveal={reveal}>
+          <BrinewoodPoster />
+        </ScreenshotFigure>
       );
     default:
       return null;
@@ -93,7 +101,7 @@ function Card({ item, layout = "stack", reveal }: { item: WorkItem; layout?: Car
       layout={layout}
       media={media(item, layout, reveal)}
       cue={CUE[item.slug] ?? "See the project"}
-      tag={item.slug === "the-tidemark" ? "Concept · fictional restaurant" : undefined}
+      tag={CONCEPT_TAG[item.slug]}
       status={item.status === "pre-launch" && item.slug === "leadforge" ? leadforge.status : undefined}
     />
   );
@@ -146,7 +154,7 @@ export default function WorkPage() {
               id="concept-lab"
               title="Concept lab"
               glyph="concept"
-              intro="Sites I build for businesses that don’t exist, or just for myself, to try an idea properly. None of these is client work."
+              intro="Working sites for businesses that don’t exist, built to try an idea properly. None of these is client work."
             >
               <Cards list={lab} layout="feature" reveal={firstShelf !== "concept-lab"} />
             </Shelf>

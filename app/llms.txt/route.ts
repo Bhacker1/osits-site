@@ -26,7 +26,7 @@ function body(): string {
   const workParts = [
     clients ? `${clients === 1 ? "one client case study" : `${clients} client case studies`}` : null,
     products ? `${products === 1 ? "one product I'm building" : `${products} products`}` : null,
-    "clearly labeled concepts and personal projects",
+    "working concept sites for made-up businesses, clearly labeled",
   ].filter(Boolean);
   const workLine = workParts.length > 1 ? `${workParts.slice(0, -1).join(", ")} and ${workParts.at(-1)}` : workParts[0];
 

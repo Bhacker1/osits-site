@@ -16,7 +16,7 @@
  * No dependencies; reads files as text.
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { dirname, extname, join, relative, sep } from "node:path";
+import { dirname, extname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -25,8 +25,6 @@ const EXTENSIONS = new Set([".ts", ".tsx", ".js", ".jsx", ".mjs", ".css", ".md"]
 const SKIP_DIRS = new Set(["node_modules", ".next", "_media", "_fonts"]);
 const AGE_MAX_DAYS = 330;
 
-/** Sample press for the fictional Tidemark restaurant is allowed there only. */
-const TIDEMARK_DEMO = ["app", "lab", "the-tidemark", "_demo"].join(sep) + sep;
 
 /**
  * Rules: { id, re, why, allowIn? } — allowIn: path prefixes where the rule is off.
@@ -50,9 +48,9 @@ const RULES = [
   { id: "history", re: /\bmost\s+projects\b/i, why: "implies a project history the studio does not have" },
   { id: "fake-names", re: /Mira Harrow|Jack Whitcomb|Eleanor Lane|Lullaby Marine|Harrow\s*(?:&|&amp;|and)\s*Lane/i, why: "a fabricated client/testimonial name from the old site" },
   { id: "fake-status", re: /\ball\s+systems\b|\bdemo\s*·\s*live\b|real owners\.\s*real results/i, why: "a fake status/proof line" },
-  { id: "fake-domain", re: /\bthetidemark\.com\b/i, why: "an invented domain (use the-tidemark.example)" },
+  { id: "fake-domain", re: /\b(?:the-?lanthorn|brinewood(?:-?boardworks)?)\.(?:com|net|org|co)\b/i, why: "a real-looking domain for a fictional business (use <slug>.example)" },
   { id: "compliance", re: /\bSOC\s*2\b|\bWCAG\s*2(?:\.\d)?\b/i, why: "a compliance/standard claim shown as a badge" },
-  { id: "press", re: /\bas\s+(?:seen|featured)\s+(?:in|on)\b|\bfeatured\s+in\b/i, why: "press claims", allowIn: [TIDEMARK_DEMO] },
+  { id: "press", re: /\bas\s+(?:seen|featured)\s+(?:in|on)\b|\bfeatured\s+in\b/i, why: "press claims" },
   // Puffery (concept-A §2.9)
   { id: "puffery", re: /\benterprise-(?![a-z])/i, why: "banned puffery (split across lines)" },
   { id: "puffery", re: /\benterprise[- ]grade\b|\bworld[- ]class\b|\bcutting[- ]edge\b|\bbest[- ]in[- ]class\b|\baward[- ]winning\b|\bpixel[- ]perfect\b|\bhand[- ]coded\b/i, why: "banned puffery" },
@@ -88,7 +86,7 @@ function isCommentLine(line) {
 
 /** SVG path data is full of numbers like 4.9 — skip those lines for the rating rule. */
 function isGeometryLine(line) {
-  return /\b(?:d|points|viewBox)=["{]/.test(line);
+  return /\b(?:d|points|viewBox)\s*[:=]\s*["{]/.test(line);
 }
 
 const failures = [];

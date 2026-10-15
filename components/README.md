@@ -131,7 +131,8 @@ The same tokens exist as `pt-/pb-/mt-/mb-section(-tight)`.
 
 ## 3. Rules for page agents
 
-1. **No framer-motion** outside `/lab/the-tidemark` (and only inside its `_demo/`).
+1. **No animation libraries** in site code. three.js / React Three Fiber live only inside a lab
+   concept's `_demo/` (`app/lab/<slug>/_demo/`), loaded lazily through `app/lab/_stage/LabStage`.
 2. **No text starts hidden.** Never `opacity: 0` on text, no `whileInView`, no JS reveals.
 3. **Reveals are CSS only:** `data-reveal` on a text block (translate 16px → 0) or
    `data-reveal="media"` on an image/figure. Media may fade from 0.35, **text never dims**: when
@@ -309,7 +310,7 @@ import whwHome from "@/app/_media/work/whole-health-wellness/home-desktop.jpg";
 
 {homeFaq.map((f) => <Details key={f.q} summary={f.q} name="faq"><p>{f.a}</p></Details>)}
 
-<Dialog title="The Tidemark" size="full" triggerLabel={<><Maximize2 aria-hidden /> Full screen</>}>…</Dialog>
+<Dialog title="Example" size="full" triggerLabel={<><Maximize2 aria-hidden /> Full screen</>}>…</Dialog>
 ```
 
 ### Site chrome — `components/site/` (used by `app/layout.tsx`; pages don't render these)
@@ -351,4 +352,4 @@ export const metadata = pageMetadata({
 ## 7. Legacy
 
 The old tokens (`ink-*`, `brand-*`, `font-editorial`, `font-display`) and `app/_components/` are
-gone; the Tidemark demo lives in `app/lab/the-tidemark/_demo/`.
+gone; the lab demos live in `app/lab/<slug>/_demo/`, framed by `app/lab/_stage/`.

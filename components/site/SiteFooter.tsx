@@ -83,7 +83,7 @@ export function SiteFooter() {
                 return (
                   <li key={item.slug}>
                     {/* aria-label: when "(concept)" wraps to its own line, Chrome drops
-                        the space from the computed name ("The Tidemark(concept)"). */}
+                        the space from the computed name ("The Lanthorn(concept)"). */}
                     <Link href={item.href} className="footer-link" aria-label={name}>
                       <span>
                         {item.title}{" "}

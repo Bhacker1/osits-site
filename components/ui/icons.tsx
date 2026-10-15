@@ -13,7 +13,7 @@ import { cx } from "./cx";
  * They work unchanged inside client components too.
  *
  * Only the icons the site uses are here (the fixed vocabulary in
- * components/README.md §3.6, plus the Tidemark demo's). To add one, copy its
+ * components/README.md §3.6). To add one, copy its
  * `__iconNode` from node_modules/lucide-react/dist/esm/icons/<name>.js
  * (without the `key` fields).
  *

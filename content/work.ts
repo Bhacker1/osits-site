@@ -112,31 +112,6 @@ export const work: WorkItem[] = [
     showOnHome: true,
   },
   {
-    slug: "the-tidemark",
-    kind: "concept",
-    title: "The Tidemark",
-    summary:
-      "A restaurant website you can click through: menu, reservations, hours and map. The restaurant is made up; the website works.",
-    meta: ["Concept", "Restaurant", "Next.js · React · Motion"],
-    href: "/lab/the-tidemark",
-    disclaimer:
-      "This is not a real restaurant. The Tidemark, its chef, menu and press quotes were invented for this demo, and the address and phone number are placeholders.",
-    showOnHome: true,
-  },
-  {
-    slug: "the-decade",
-    kind: "personal",
-    title: "THE DECADE",
-    summary: "An interactive scroll through technology from 2000 to 2010.",
-    meta: ["Personal project", "Vite · React 19 · GSAP"],
-    href: "/lab/the-decade",
-    externalUrl: "https://the-decade-2000s.vercel.app",
-    externalLabel: "the-decade-2000s.vercel.app",
-    disclaimer: "A personal project. Not affiliated with Apple or any company it mentions.",
-    status: "live",
-    showOnHome: true,
-  },
-  {
     slug: "the-lanthorn",
     kind: "concept",
     title: "The Lanthorn",
@@ -153,7 +128,7 @@ export const work: WorkItem[] = [
     kind: "concept",
     title: "Brinewood Boardworks",
     summary:
-      "A store where you design a wood paddleboard in real-time 3D, watch the price change as you build, and check out. The workshop is made up; the store works.",
+      "A store where you design a wooden paddleboard in real-time 3D, watch the price change, take it apart layer by layer, and check out. The workshop is made up; the store works.",
     meta: ["Concept", "Online store", "Next.js · React · three.js"],
     href: "/lab/brinewood",
     disclaimer:

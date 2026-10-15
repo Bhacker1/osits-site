@@ -6,7 +6,6 @@ import whwServicesDesktop from "@/app/_media/work/whole-health-wellness/services
 import whwTrainingDesktop from "@/app/_media/work/whole-health-wellness/training-desktop.jpg";
 import leadforgeStoreHeadline from "../_media/leadforge-store-headline.jpg";
 import leadforgeStoreHeadlineCard from "../_media/leadforge-store-headline-card.jpg";
-import decadeHomeDesktop from "@/app/_media/work/the-decade/home-desktop.jpg";
 
 /**
  * Every screenshot shown on /work and the case studies, with alt text that
@@ -47,7 +46,6 @@ const CAPTURED_ON = "2026-09-22";
 
 const whwItem = work.find((w) => w.slug === "whole-health-wellness");
 const whwUrl = whwItem?.externalUrl ?? "";
-const decadeUrl = work.find((w) => w.slug === "the-decade")?.externalUrl ?? "";
 const leadforgeItem = work.find((w) => w.slug === "leadforge");
 const leadforgeLive = leadforgeItem?.status === "live" && Boolean(leadforgeItem.externalUrl);
 
@@ -111,12 +109,4 @@ export const shots = {
   },
   leadforgeStore: { id: "leadforge-store", image: leadforgeStoreHeadline, ...leadforgeCrop },
   leadforgeStoreCard: { id: "leadforge-store-card", image: leadforgeStoreHeadlineCard, ...leadforgeCrop },
-  decadeHome: {
-    id: "decade-home",
-    image: decadeHomeDesktop,
-    url: decadeUrl,
-    capturedOn: CAPTURED_ON,
-    caption: "The opening screen.",
-    alt: "THE DECADE’s opening screen on desktop: the title in large type, with “DECADE” in a green-to-red gradient, above the line “How technology changed America, 2000 to 2010.”",
-  },
 } satisfies Record<string, ScreenshotShot>;
