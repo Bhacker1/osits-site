@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode, Ref } from "react";
 import { ArrowRight, ArrowUpRight } from "./icons";
 import { cx } from "./cx";
 
@@ -132,6 +132,8 @@ type ButtonProps = {
   arrow?: boolean;
   className?: string;
   children: ReactNode;
+  /** React 19: a plain prop, spread onto the <button> with the rest. */
+  ref?: Ref<HTMLButtonElement>;
 } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className" | "children">;
 
 /** A real <button> with the same styles (forms, dialog triggers). type defaults to "button". */
