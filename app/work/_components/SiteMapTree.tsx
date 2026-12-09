@@ -7,9 +7,9 @@ const childrenOf = (node: Node | { readonly label: string }): readonly string[] 
   "children" in node && node.children ? node.children : [];
 
 /**
- * A real site map as nested lists with light connector lines (zero JS).
- * The nesting is the meaning; the lines are decoration. Two columns from
- * `sm` up, and a section never splits across them.
+ * A real site map as nested lists with light connector lines (zero JS), on
+ * a panel. The nesting is the meaning; the lines are decoration. Two
+ * columns from `sm` up, and a section never splits across them.
  */
 export function SiteMapTree({
   nodes,
@@ -21,8 +21,8 @@ export function SiteMapTree({
   className?: string;
 }) {
   return (
-    <figure className={cx("rounded-card border border-hairline bg-surface p-6 sm:p-8", className)}>
-      <figcaption className="label text-fg-subtle">{caption}</figcaption>
+    <figure className={cx("panel px-6 py-6 sm:px-8 sm:py-7", className)}>
+      <figcaption className="label border-b border-hairline pb-4 text-fg-subtle">{caption}</figcaption>
       <ul role="list" className={cx(styles.tree, "mt-5 gap-x-10 sm:columns-2")}>
         {nodes.map((node) => {
           const kids = childrenOf(node);

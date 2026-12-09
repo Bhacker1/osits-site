@@ -10,7 +10,8 @@ import leadforgeStoreHeadlineCard from "../_media/leadforge-store-headline-card.
 /**
  * Every screenshot shown on /work and the case studies, with alt text that
  * describes what is actually in the capture (checked against each image).
- * All were captured on the same day; the date is printed under each one.
+ * The date each was captured is printed under it: her site on 2026-12-09
+ * (after her autumn updates), the LeadForge store on 2026-09-22.
  *
  * Whole Health Wellness, phones: whole-health-wellness/home-mobile.jpg is her
  * home page at a true 390 × 844 layout viewport (device pixel ratio 3, so
@@ -42,7 +43,10 @@ export type ScreenshotShot = Shot & {
   mobile?: { image: StaticImageData; aspect: string };
 };
 
-const CAPTURED_ON = "2026-09-22";
+/** Her live site, recaptured after the September and October updates. */
+const WHW_CAPTURED_ON = "2026-12-09";
+/** The LeadForge store before launch. */
+const LEADFORGE_CAPTURED_ON = "2026-09-22";
 
 const whwItem = work.find((w) => w.slug === "whole-health-wellness");
 const whwUrl = whwItem?.externalUrl ?? "";
@@ -64,7 +68,7 @@ const WHW_MOBILE_HERO = "390 / 750";
 const leadforgeCrop = {
   url: leadforgeLive ? leadforgeItem?.externalUrl : undefined,
   barLabel: leadforgeLive ? undefined : "LeadForge store · pre-launch",
-  capturedOn: CAPTURED_ON,
+  capturedOn: LEADFORGE_CAPTURED_ON,
   caption: "The store’s home page before launch, cropped to its headline. It isn’t taking orders yet.",
   alt: "The LeadForge store’s home page on desktop, cropped to its headline, “Every lead arrives with the evidence attached.”",
 };
@@ -72,7 +76,7 @@ const leadforgeCrop = {
 const whwHomeBase = {
   image: whwHomeDesktop,
   url: whwUrl,
-  capturedOn: CAPTURED_ON,
+  capturedOn: WHW_CAPTURED_ON,
   caption: "The homepage.",
 };
 
@@ -95,7 +99,7 @@ export const shots = {
     id: "whw-services",
     image: whwServicesDesktop,
     url: onWhw("/services"),
-    capturedOn: CAPTURED_ON,
+    capturedOn: WHW_CAPTURED_ON,
     caption: "Services: one card per service, each leading to its own page.",
     alt: "The Whole Health Wellness services page on desktop: the headline “Care built around the whole you.” above a card for integrative mental health counseling, with a short description on the left and what it includes on the right.",
   },
@@ -103,7 +107,7 @@ export const shots = {
     id: "whw-training",
     image: whwTrainingDesktop,
     url: onWhw("/personal-training"),
-    capturedOn: CAPTURED_ON,
+    capturedOn: WHW_CAPTURED_ON,
     caption: "Personal training: a card for each trainer, each leading to their own page.",
     alt: "The Whole Health Wellness personal-training page on desktop: the headline “Strength, coached properly.” and a short introduction above two trainer cards, each with a photo.",
   },

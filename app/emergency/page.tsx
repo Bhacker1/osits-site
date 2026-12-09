@@ -29,9 +29,6 @@ export default function EmergencyPage() {
         )}
       />
 
-      {/* 4px port band: the page itself is the warning. */}
-      <div aria-hidden="true" className="h-1 bg-port-fill" />
-
       <PageHeader
         label={
           <span className="inline-flex items-center gap-2 text-stop">
@@ -40,6 +37,8 @@ export default function EmergencyPage() {
           </span>
         }
         title={title}
+        crumbs={[]}
+        crumbName="Website emergency"
       >
         {/* On a phone, calling is faster: the button comes first. */}
         <CallButton block className="mb-8 lg:hidden" />
@@ -58,26 +57,22 @@ export default function EmergencyPage() {
         <div className="grid gap-14 lg:grid-cols-12 lg:gap-8">
           <div className="min-w-0 lg:col-span-7">
             <EmergencyForm
-              className="rounded-card border border-hairline border-t-2 border-t-port-fill bg-surface p-[clamp(1.25rem,0.6667rem+2.5926vw,3rem)] shadow-lift-night"
+              className="panel border-t-2 border-t-port-fill p-[clamp(1.25rem,0.6667rem+2.5926vw,3rem)]"
             />
           </div>
 
           <aside aria-label="Other options" className="lg:col-span-4 lg:col-start-9">
-            <div className="flex flex-col gap-12 lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
-              <div className="hidden lg:block">
-                <h2 className="label text-fg-muted">
-                  Faster: call me
-                </h2>
+            <div className="flex flex-col gap-6 lg:sticky lg:top-(--sticky-top)">
+              <div className="hidden rounded-card border border-stop/55 bg-stop/5 p-6 lg:block">
+                <h2 className="text-h4 font-semibold text-fg">Faster: call me</h2>
                 <CallButton className="mt-4" />
                 <p className="mt-4 text-small text-fg-muted">
                   If I don&rsquo;t pick up, send the form too. It goes straight to my phone.
                 </p>
               </div>
 
-              <div>
-                <h2 className="label text-fg-muted">
-                  After you send it
-                </h2>
+              <div className="panel panel-flat p-6">
+                <h2 className="text-h4 font-semibold text-fg">After you send it</h2>
                 <p className="mt-3 text-fg-muted">
                   I call you back at the number you give me as soon as I see the alert.
                   {callbackLine ? (
@@ -93,10 +88,8 @@ export default function EmergencyPage() {
                 </p>
               </div>
 
-              <div className="border-t border-hairline pt-8">
-                <h2 className="text-h4 font-semibold text-fg">
-                  Not an emergency?
-                </h2>
+              <div className="panel panel-flat p-6">
+                <h2 className="text-h4 font-semibold text-fg">Not an emergency?</h2>
                 <p className="mt-2 text-fg-muted">Use the regular contact form. I reply {replyWindow}.</p>
                 <TextLink href="/contact" arrow className="mt-4 inline-block font-semibold">
                   Start a project

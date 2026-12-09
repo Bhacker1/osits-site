@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { nav, site } from "../../content/site";
+import { afterLaunch, services } from "../../content/services";
 import { work } from "../../content/work";
 import { meta } from "../../content/meta";
 import { Lockup } from "../brand/Lockup";
@@ -30,51 +31,92 @@ const labItems = work.filter(
 function Column({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <div>
-      <h2 id={id} className="label text-fg-subtle">
+      <h2 id={id} className="label text-fg">
         {title}
       </h2>
-      <ul aria-labelledby={id} className="mt-4 flex flex-col gap-1.5">
+      <ul aria-labelledby={id} className="mt-4 flex flex-col gap-0.5">
         {children}
       </ul>
     </div>
   );
 }
 
+/** A footer link: next/link, or a plain <a> when the href has a #fragment (README §3 rule 10). */
+function FooterLink({ href, children }: { href: string; children: ReactNode }) {
+  return href.includes("#") ? (
+    <a href={href} className="footer-link">
+      {children}
+    </a>
+  ) : (
+    <Link href={href} className="footer-link">
+      {children}
+    </Link>
+  );
+}
+
 /**
- * Footer (night, abyss). Studio / Lab / Help / Reach columns, the legal line
- * with a computed year, and the live performance readout as the very last
- * element (so its text can never shift anything below it). No badges.
+ * Footer (night, abyss): the whole site on one screen. The brand block with
+ * the direct line, then Services / Studio / Lab / Site columns, the legal
+ * line with a computed year, and the live performance readout as the very
+ * last element (so its text can never shift anything below it). No badges.
  */
 export function SiteFooter() {
   return (
     <footer className="site-footer night tone-abyss">
-      <div className="container-site pb-10 pt-[clamp(3rem,2.5rem+2.2222vw,4.5rem)]">
-        {/* lg (1024–1279): the brand block takes its own row, then nav | reach
-            (reach ≈ 340px). xl: three columns, the brand column never narrower
-            than the lockup (min-content, ≈ 237px) and reach ≈ 324px. The email
-            link needs ≈ 300px, so it stays on one line from 1024px up; if a
-            column ever gets narrower, it wraps after the @, not mid-word. */}
-        <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-[minmax(0,2.2fr)_minmax(0,1.3fr)] lg:gap-10 xl:grid-cols-[minmax(min-content,1fr)_minmax(0,2.2fr)_minmax(0,1.3fr)]">
-          <div className="flex flex-col gap-5 lg:col-span-2 xl:col-span-1">
-            <Link href="/" aria-label={`${site.name}, home`} className="lockup-link self-start">
+      <div className="container-site pb-10 pt-[clamp(3rem,2.3333rem+2.963vw,5rem)]">
+        {/* lg: the brand block beside the four columns. Below lg the brand
+            block takes its own row and the columns sit 2-up, then 4-up. */}
+        <div className="grid gap-x-10 gap-y-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,2.4fr)]">
+          <div className="flex flex-col gap-5">
+            {/* Named by its two visible lines (no aria-label): see Lockup. */}
+            <Link href="/" className="lockup-link self-start">
               <Lockup variant="footer" />
             </Link>
-            <p className="text-body-l text-fg-muted max-w-[18em]">{site.tagline}</p>
+            <p className="text-body-l text-fg-muted max-w-[19em]">{site.tagline}</p>
+            <ul className="flex flex-col gap-0.5">
+              <li>
+                <a href={`tel:${site.phone.tel}`} className="footer-link tabular-nums">
+                  <Phone aria-hidden="true" strokeWidth={1.75} />
+                  {site.phone.display}
+                </a>
+              </li>
+              <li>
+                <a href={`mailto:${site.email}`} className="footer-link [overflow-wrap:anywhere]">
+                  <Mail aria-hidden="true" strokeWidth={1.75} />
+                  <EmailText email={site.email} />
+                </a>
+              </li>
+              <li>
+                <Link href="/web-design-old-saybrook-ct" className="footer-link">
+                  <MapPin aria-hidden="true" strokeWidth={1.75} />
+                  {`Web design in ${site.town}, ${site.stateAbbr}`}
+                </Link>
+              </li>
+            </ul>
           </div>
 
-          <nav id={FOOTER_NAV_ID} aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3">
-            <Column id="footer-studio" title="Studio">
-              {nav.map((item) => (
-                <li key={item.href}>
-                  <Link href={item.href} className="footer-link">
-                    {item.label}
-                  </Link>
+          <nav id={FOOTER_NAV_ID} aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4">
+            <Column id="footer-services" title="Services">
+              {services.map((s) => (
+                <li key={s.id}>
+                  <FooterLink href={s.href}>
+                    {s.id === "emergency" ? <LifeBuoy aria-hidden="true" strokeWidth={1.75} className="text-stop" /> : null}
+                    {s.name}
+                  </FooterLink>
                 </li>
               ))}
               <li>
-                <Link href="/contact" className="footer-link">
-                  Contact
-                </Link>
+                <FooterLink href={afterLaunch.href}>{afterLaunch.name}</FooterLink>
+              </li>
+            </Column>
+            <Column id="footer-studio" title="Studio">
+              {nav.map((item) => (
+                <li key={item.href}>
+                  <FooterLink href={item.href}>{item.label}</FooterLink>
+                </li>
+              ))}
+              <li>
+                <FooterLink href="/contact">Contact</FooterLink>
               </li>
             </Column>
             <Column id="footer-lab" title="Lab">
@@ -94,46 +136,15 @@ export function SiteFooter() {
                 );
               })}
             </Column>
-            <Column id="footer-help" title="Help">
+            <Column id="footer-site" title="This site">
               <li>
-                <Link href="/emergency" className="footer-link">
-                  <LifeBuoy aria-hidden="true" strokeWidth={1.75} className="text-stop" />
-                  Website emergency
-                </Link>
+                <FooterLink href="/colophon">How it’s built</FooterLink>
               </li>
               <li>
-                <Link href="/colophon" className="footer-link">
-                  How this site is built
-                </Link>
-              </li>
-              <li>
-                <Link href="/privacy" className="footer-link">
-                  Privacy
-                </Link>
+                <FooterLink href="/privacy">Privacy</FooterLink>
               </li>
             </Column>
           </nav>
-
-          <Column id="footer-reach" title="Reach">
-            <li>
-              <a href={`tel:${site.phone.tel}`} className="footer-link tabular-nums">
-                <Phone aria-hidden="true" strokeWidth={1.75} />
-                {site.phone.display}
-              </a>
-            </li>
-            <li>
-              <a href={`mailto:${site.email}`} className="footer-link [overflow-wrap:anywhere]">
-                <Mail aria-hidden="true" strokeWidth={1.75} />
-                <EmailText email={site.email} />
-              </a>
-            </li>
-            <li>
-              <Link href="/web-design-old-saybrook-ct" className="footer-link">
-                <MapPin aria-hidden="true" strokeWidth={1.75} />
-                {`Web design in ${site.town}, ${site.stateAbbr}`}
-              </Link>
-            </li>
-          </Column>
         </div>
 
         <div className="mt-14 flex flex-col gap-4 border-t border-hairline pt-6">

@@ -1,10 +1,13 @@
 import type { ReactNode } from "react";
-import { Heading, Section, cx } from "@/components/ui";
+import { Eyebrow, Heading, Section, cx } from "@/components/ui";
 
 /**
- * One numbered entry of the spec sheet (night). A hairline divides it from
- * the entry above; the index + H2 sit in a sticky left column beside the
- * content on desktop, above it on mobile.
+ * One numbered entry of the spec sheet. The number sits in the eyebrow, the
+ * H2 under it; on desktop the heading block is a sticky left column beside
+ * the content, on a phone it sits above it. Entries on the same surface are
+ * divided by a hairline, with the space split around it (pb-section-tight
+ * above, pt-section-tight below); `first` opens a surface (no rule, a full
+ * section padding on top) and `last` closes one (a full padding below).
  *
  * `wide` puts the content full width under the heading row (the live
  * readout's five-column panel needs the room); the intro then sits beside
@@ -15,8 +18,10 @@ export function SpecSection({
   index,
   title,
   intro,
+  tone = "day",
   wide = false,
   first = false,
+  last = false,
   className,
   children,
 }: {
@@ -26,50 +31,50 @@ export function SpecSection({
   /** The H2. */
   title: ReactNode;
   intro?: ReactNode;
+  tone?: "day" | "night";
   wide?: boolean;
-  /** No divider (the entry right under the page header). */
   first?: boolean;
+  last?: boolean;
   className?: string;
   children: ReactNode;
 }) {
   const titleId = `${id}-title`;
   const head = (
     <>
-      {/* The index is a visual reference for the "On this page" list (same
-          list-num style); the H2 names the section. */}
-      <span aria-hidden="true" className="list-num block">
-        {index}
-      </span>
-      <Heading id={titleId} size="h3" className="mt-3 max-w-[16em]">
+      {/* The number is the spec sheet's reference mark; the H2 names the section. */}
+      <div aria-hidden="true">
+        <Eyebrow className="tabular-nums">{index}</Eyebrow>
+      </div>
+      <Heading id={titleId} className="mt-4 max-w-[14em]">
         {title}
       </Heading>
     </>
   );
-  const introEl = intro ? <div className="text-body text-fg-muted measure [&>p+p]:mt-3">{intro}</div> : null;
+  const introEl = intro ? <div className="lede [&>p+p]:mt-3">{intro}</div> : null;
 
   return (
     <Section
-      tone="night"
+      tone={tone}
       id={id}
       labelledBy={titleId}
       rhythm="none"
-      className={cx(first ? "pt-section-tight" : undefined, "pb-section-tight", className)}
+      className={cx(first ? "pt-section" : undefined, last ? "pb-section" : "pb-section-tight", className)}
     >
       <div className={cx(!first && "border-t border-hairline pt-section-tight")}>
         {wide ? (
           <>
-            <div className="grid gap-y-4 lg:grid-cols-12 lg:gap-x-6">
-              <div className="lg:col-span-4">{head}</div>
-              {introEl ? <div className="lg:col-span-8 lg:col-start-5 lg:pt-8">{introEl}</div> : null}
+            <div className="grid gap-y-5 lg:grid-cols-12 lg:items-end lg:gap-x-6">
+              <div className="lg:col-span-5">{head}</div>
+              {introEl ? <div className="lg:col-span-7">{introEl}</div> : null}
             </div>
             <div className="mt-stack">{children}</div>
           </>
         ) : (
-          <div className="grid gap-y-6 lg:grid-cols-12 lg:gap-x-6">
+          <div className="grid gap-y-8 lg:grid-cols-12 lg:gap-x-6">
             <div className="lg:col-span-4">
-              <div className="lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
+              <div className="lg:sticky lg:top-(--sticky-top)">
                 {head}
-                {introEl ? <div className="mt-4">{introEl}</div> : null}
+                {introEl ? <div className="mt-5">{introEl}</div> : null}
               </div>
             </div>
             <div className="min-w-0 lg:col-span-8 lg:col-start-5">{children}</div>

@@ -1,11 +1,20 @@
-# Night Harbor — components and design system
+# Night Harbor, second edition — components and design system
 
 The shared primitives every page is built from. Everything here is a **Server
-Component** except the four client islands: `NavLinks`, `MobileMenu`,
-`PerfReadout` (all in `components/site/`) and `Dialog` (`components/ui/Dialog.tsx`).
+Component** except the five client islands: `NavMenu`, `MobileMenu`,
+`PerfReadout` (all in `components/site/`), `SectionNav` and `Dialog` (both in
+`components/ui/`, imported from their own files).
+
+**The edition in one paragraph.** Navy night bands and cool-white day bands with
+one warm lamp accent. The header is a floating glass bar. Every inner page opens
+on the same night `PageHeader`; long pages get a `SectionNav` under it. Cards
+are `.panel`s (glass on night, a white sheet on day). Section headings are an
+`Eyebrow` over a `Heading`. Pages close on a `CtaBand`. Restraint over
+decoration: no new colours, no ornament beyond the shared `.ambient` light.
 
 ```tsx
-import { Section, Heading, Lit, Label, LinkButton } from "@/components/ui";
+import { Section, Eyebrow, Heading, Lit, LinkButton } from "@/components/ui";
+import { SectionNav } from "@/components/ui/SectionNav";        // client, not in the barrel
 import { ScreenshotFigure } from "@/components/ui/Screenshot"; // not in the barrel
 import { ArrowRight, Check } from "@/components/ui/icons";      // not in the barrel
 ```
@@ -14,7 +23,8 @@ import { ArrowRight, Check } from "@/components/ui/icons";      // not in the ba
 `LinkButton`, which the header loads on every page anyway). A `"use client"`
 module re-exported from it becomes a client reference on *every* route that
 imports anything from `@/components/ui`, so these are imported from their own
-files: `Dialog` (`@/components/ui/Dialog`), `ScreenshotFigure`
+files: `Dialog` (`@/components/ui/Dialog`), `SectionNav`
+(`@/components/ui/SectionNav`), `ScreenshotFigure`
 (`@/components/ui/Screenshot`, it uses `next/image`), the icons
 (`@/components/ui/icons`) and `useHydrated` (`@/components/ui/use-hydrated`).
 In a **client** component, import files directly (`@/components/ui/LinkButton`).
@@ -57,6 +67,8 @@ they work on every surface:
 | `text-stop` | port | port-deep |
 | `text-error` | error-night | port-deep |
 | focus ring (automatic) | moonlight, 2px, 3px offset | saybrook |
+| `--panel-bg`, `--panel-edge`, `--panel-edge-hover`, `--panel-shadow` (CSS vars, used by `.panel`) | glass: a faint white wash, a lit top edge | sail, a hairline edge, a long soft shadow |
+| `--tint` (CSS var: icon tiles, ghost buttons, chips) | white at a few % | ink at a few % |
 
 Raw palette utilities also exist (`bg-abyss`, `text-lamp`, `border-hairline-night`,
 `bg-port-fill`, …). **Tailwind's default palette is removed** — `text-slate-500`,
@@ -72,9 +84,10 @@ Raw palette utilities also exist (`bg-abyss`, `text-lamp`, `border-hairline-nigh
 ## 2. Tokens
 
 **Type** (all fluid 360 → 1440px; utilities set size + line-height + tracking):
-`text-display-xl` 40→72 · `text-display-l` 34→60 · `text-h2` 28→44 · `text-h3` 21→28 ·
-`text-h4` 19→21 · `text-lead` 18→21 · `text-body-l` 18→19 · `text-body` 17→18 (body default) ·
-`text-small` 15 · `text-label` 13 · `text-price` 36→52. `text-xs` is raised to 13px.
+`text-display-xl` 44→88 (home H1) · `text-display-l` 38→68 (inner-page H1) · `text-h2` 30→50 ·
+`text-h3` 22→28 · `text-h4` 19→21 · `text-lead` 18→22 · `text-body-l` 18→19 ·
+`text-body` 17→18 (body default) · `text-small` 15 · `text-label` 13 · `text-price` 40→56.
+`text-xs` is raised to 13px.
 **Nothing on the site is below 13px.**
 
 Families: `font-sans` (Instrument Sans, variable wght + wdth) and `font-italic`
@@ -82,8 +95,10 @@ Families: `font-sans` (Instrument Sans, variable wght + wdth) and `font-italic`
 There is no mono webfont; Tailwind's `font-mono`/`font-serif` are system stacks.
 Fraunces has no upright face: anything set in `font-italic` renders italic.
 
-Helper utilities: `label` (chart label: 13px, 560, uppercase, +0.08em, `font-stretch: 80%`, tabular),
-`lede` (lead size, muted, max 34em), `lit` (Fraunces italic, lit colour), `measure` (68ch),
+Helper utilities: `label` (chart label: 13px, 600, uppercase, +0.09em, `font-stretch: 84%`, tabular),
+`eyebrow` (a `label` led by a short horizon tick in the lit colour: the line above a section
+heading; use the `Eyebrow` component), `lede` (lead size, muted, max 34em), `lit` (Fraunces
+italic, lit colour), `measure` (68ch),
 `list-num` (the numbered-list marker, below), `container-site` (1200px content + gutters 16/24/32),
 `container-narrow` (768), `container-wide` (1440).
 
@@ -109,24 +124,43 @@ Long-form `<ol>` inside `Prose` gets the same "01" markers automatically.
 </ol>
 ```
 
-**Spacing:** 4px base, on the owner's scale (commit fc2b44a, "Reduce section density").
-`py-section` **40→60** · `py-section-tight` **32→44** · `mt-stack` / `gap-stack` 32→48
-(heading block → content) · `px-gutter` · `h-header` (56 / 64px). CSS vars: `--gutter`, `--header-h`.
+**Spacing:** 4px base. `py-section` **48→88** · `py-section-tight` **36→56** ·
+`mt-stack` / `gap-stack` 32→52 (heading block → content) · `px-gutter`. Card grids use a
+1.25–1.5rem gap; a panel's padding is 1.5rem on a phone and 2–2.25rem on a desktop.
+CSS vars: `--gutter`, `--header-h` (the header bar: 56 / 60px), `--header-gap` (the space above
+it), `--header-space` (both: what the header takes from the page), `--sticky-top` (where a sticky
+column rests: under the header, and under the section nav on a page that has one).
 The same tokens exist as `pt-/pb-/mt-/mb-section(-tight)`.
 
 - **Sections divided by a hairline** (the owner's-manual sections on /pricing, /process, /about,
   case-study sections, the home pricing band): split the space around the rule instead of stacking
   two full paddings. Put `pb-section-tight` on the section (space above the next rule) and
-  `border-t border-hairline pt-section-tight` on its inner wrapper, so there are ≈ 44 + 44px around
+  `border-t border-hairline pt-section-tight` on its inner wrapper, so there are ≈ 56 + 56px around
   each rule at 1440 instead of 88 + 88. The first section under a `PageHeader` keeps `py-section`
-  and no rule (the header's horizon already divides them).
+  and no rule (the header's horizon already divides them). `ManualSection` does this for you.
 - **Adjacent top-level surfaces overlap by 1px** (`main > .tone-*` + `.tone-*`, and the same one
   level down, e.g. inside the home page's wrapper): this closes the sub-pixel seam where the abyss
   body showed through as a grey rule between day sections at DPR 1. Nothing to do in pages; just
   don't reset `margin-top` on those sections, and don't put content in a section's last 1px.
 
-**Radii:** `rounded-chip` 6 · `rounded-control` 10 · `rounded-card` 14 · `rounded-media` 20 · CTAs `rounded-full`.
-**Shadows:** `shadow-card-day`, `shadow-lift-night`, `shadow-lamp`, `shadow-beacon` (glows come only from lights).
+**Radii:** `rounded-chip` 8 · `rounded-control` 12 · `rounded-card` 20 · `rounded-media` 28 · CTAs `rounded-full`.
+**Shadows:** `shadow-card-day`, `shadow-lift-night`, `shadow-float` (the header and section-nav bars),
+`shadow-lamp`, `shadow-beacon` (glows come only from lights).
+
+**Panels, tiles and light** (classes in `globals.css`, `@layer components`):
+
+| Class | What it is |
+|---|---|
+| `.panel` | The card. Night: glass with a lit top edge. Day: a white sheet with a long soft shadow. Add your own padding. |
+| `.panel-flat` | No shadow: rows of facts, an aside, a panel inside a panel. |
+| `.panel-lit` | A lamp hairline along the top edge: the one emphasised card in a group. |
+| `data-card=""` on a panel | Hover / focus-within brightens the edge (and the `Frame` inside it). |
+| `.icon-tile` | A 44px soft tile for an icon (service cards, the menu, fact rows). `data-tone="stop"` = emergency red. |
+| `.ambient` | The light behind a night band: a lamp glow (`--glow-x` / `--glow-y` on the parent move it) and a faint chart grid that fades out. Put it first inside a `relative isolate` parent, `aria-hidden`. Still. `PageHeader` and `CtaBand` include it. |
+| `.under-header` | On a page's first element: slides it up under the floating header so its light reaches the top of the window (`PageHeader` does this itself). |
+
+Utilities win over these classes (the `utilities` layer comes last): don't put `mt-5` on an element
+and expect a component class to reset it.
 **Easing:** `ease-out`, `ease-in-out`, `ease-lamp`. Durations (CSS vars): `--dur-instant` 100 · `--dur-quick` 160 · `--dur-base` 240 · `--dur-slow` 480ms.
 
 ## 3. Rules for page agents
@@ -168,7 +202,8 @@ The same tokens exist as `pt-/pb-/mt-/mb-section(-tight)`.
    and screen-reader position stayed behind (or fell to `<body>` on another page); a native jump
    moves both to the target. **Don't put `tabIndex={-1}` on anchor targets**: a focusable section
    takes focus on every click inside it and the next Tab jumps back to its top. `html` has
-   `scroll-padding-top` (header + 16px), so targets land below the sticky header.
+   `scroll-padding-top` (header + 20px, more on a page with a `SectionNav`), so targets land below
+   the floating bars.
 11. **Tap targets ≥ 24px** for buttons and standalone links. `TextLink` adds `link-standalone`
    (inline-flex, min 24px) automatically for `arrow` and external links; pass `standalone` for
    another link that stands alone (e.g. "See what Professional includes"), or `standalone={false}`
@@ -176,35 +211,33 @@ The same tokens exist as `pt-/pb-/mt-/mb-section(-tight)`.
 
 ## 4. Hooks into the chrome
 
-- **Clear header over a night hero:** put `data-page="home"` (home) or `data-header="clear"` on any
-  element of the page. The header then starts transparent and tints to abyss/.9 + blur over the
-  first 80px of scroll (CSS scroll-driven; solid everywhere else and under reduced motion).
-  To pull a hero under the sticky header use `-mt-[var(--header-h)]` + matching top padding.
-- **Header beacon sync (home only):** the header mark's beacon has `.header-beacon` (+ a
-  `.header-beacon-glow` halo) and the svg carries `data-beacon="lit"`. CSS in `globals.css`
-  brightens it **once** (1.1s) after `--beacon-sync-delay` (default `3.3s`) when
-  `html:has([data-page="home"])` and `<html>` is not yet `data-first-light="done"`; the same
-  declaration stays applied once `data-first-light="done"` is set, so the glow is never cut off
-  and never replays on client-side navigation. The Home agent only needs to: set
-  `data-page="home"` on its root `<div>`, and have `FirstLightDone` set
-  `document.documentElement.dataset.firstLight = "done"` on the beam's `animationend`.
-  To retune: `:root { --beacon-sync-delay: 3.5s }` (it must be on `:root`; the header is outside the page).
+- **The header floats.** `SiteHeader` is a sticky glass bar with space above it; it looks the same
+  on every page and never changes on scroll. It takes `--header-space` from the page.
+- **Opening on a night band:** a page's first element slides up under the header when it is a
+  `PageHeader`, or carries `.under-header` (the home hero, the 404). The rule looks past a leading
+  JSON-LD `<script>`. Nothing else is needed; don't add negative margins by hand.
+- **Section nav:** `<SectionNav items={[{ id, label }]} />` directly after `<PageHeader>`. It
+  straddles the header's bottom edge, then sticks under the site header. While it is on a page,
+  `--sticky-top` and `scroll-padding-top` grow to clear it (`html:has(.section-nav)`).
+- **Sticky columns** rest at `lg:top-(--sticky-top)`.
 - **Skip link** → `#main` (the layout's `<main id="main">`, no tabindex: the native jump moves the
   keyboard starting point, and a focusable `<main>` would take focus on every click).
 - **Footer nav** has `id="footer-nav"`: the mobile Menu control links there before JS loads.
-- **Scroll offsets:** `html { scroll-padding-top: header + 16px }`, so `#anchors` land below the header.
+- **What the studio sells** is listed once, in `content/services.ts` (derived from
+  `content/pricing.ts` and `content/site.ts`): the header's Services menu, the mobile menu, the
+  footer and the home page's services section all read it.
 
 ## 5. Catalog
 
 ### Brand — `components/brand/`
 | Component | Props | Notes |
 |---|---|---|
-| `Mark` | `size?` px width (36) · `tone?` `"night"\|"day"\|"current"` · `lit?` (true) · `sync?` · `className?` | O + horizon + beacon, viewBox 36×24. Night: moonlight + lamp beacon; day: all ink; current: currentColor. `lit={false}` = unlit beacon ring (404, paused). Stroke 2.4 ≤20px, 2.0 ≤40, 1.6 ≥48. Always `aria-hidden`. |
-| `Lockup` | `variant?` `"primary"\|"compact"\|"responsive"\|"footer"` · `tone?` · `lit?` · `sync?` · `markSize?` | Not a link: wrap in `<Link href="/" aria-label="Old Saybrook IT Solutions, home">`. The footer variant's place line is `aria-hidden`, so that link name still contains everything announced (label-in-name). Reads `content/brand.ts` (it renders inside the client menu). |
+| `Mark` | `size?` px width (36) · `tone?` `"night"\|"day"\|"current"` · `lit?` (true) · `className?` | O + horizon + beacon, viewBox 36×24. Night: moonlight + lamp beacon; day: all ink; current: currentColor. `lit={false}` = unlit beacon ring (404, paused). Stroke 2.4 ≤20px, 2.0 ≤40, 1.6 ≥48. Always `aria-hidden`. |
+| `Lockup` | `variant?` `"primary"\|"compact"\|"responsive"\|"footer"` · `tone?` · `lit?` · `markSize?` | Not a link: wrap in `<Link href="/" aria-label="Old Saybrook IT Solutions, home">`. The footer variant has a second visible line (the place), so wrap that one in a link with **no** `aria-label`: its name is its two visible lines (label-in-name). Reads `content/brand.ts` (it renders inside the client menu). |
 
 ```tsx
 <Mark size={96} lit={false} />
-<Link href="/" aria-label="Old Saybrook IT Solutions, home"><Lockup variant="footer" /></Link>
+<Link href="/"><Lockup variant="footer" /></Link>
 ```
 
 ### Layout — `components/ui/`
@@ -216,16 +249,20 @@ The same tokens exist as `pt-/pb-/mt-/mb-section(-tight)`.
 
 ```tsx
 <Section tone="day" id="pricing" labelledBy="pricing-title">
-  <Label>Pricing</Label>
-  <Heading id="pricing-title" className="mt-3">Plain prices. <Lit>Fixed fees.</Lit></Heading>
-  <div className="mt-stack">…</div>
+  <Eyebrow>Pricing</Eyebrow>
+  <Heading id="pricing-title" className="mt-4">Plain prices. Fixed fees.</Heading>
+  <Lede className="mt-5">Your proposal lists every line item.</Lede>
+  <div className="mt-stack grid gap-5 lg:grid-cols-3">
+    <article className="panel p-6 lg:p-9">…</article>
+  </div>
 </Section>
 ```
 
 ### Type — `components/ui/Typography.tsx`
 | Component | Props | Notes |
 |---|---|---|
-| `Label` | `as?` (p) · `tone?` `"muted"\|"fg"\|"subtle"\|"lit"\|"go"\|"stop"` · `id?` | Chart label. |
+| `Label` | `as?` (p) · `tone?` `"muted"\|"fg"\|"subtle"\|"lit"\|"go"\|"stop"` · `id?` | Chart label: small meta text (a price's "From", a table heading). |
+| `Eyebrow` | `as?` (p) · `id?` · `className?` | The line above a section heading: a label led by a horizon tick. `PageHeader` and `ManualSection` render it from their `label`. |
 | `Heading` | `as?` h1–h4/p (h2) · `size?` `"display-xl"\|"display-l"\|"h2"\|"h3"\|"h4"` · `id?` | Sans 600, balanced. Size defaults from level. |
 | `Lit` | `as?` (em) · `size?` `"display"` (1.08em, the H1 lit line) \| `"inline"` (1.05em) \| `"inherit"` | Fraunces italic in lamp/saybrook. |
 | `Lede` | `id?` · `className?` | Lead paragraph. |
@@ -241,7 +278,7 @@ The same tokens exist as `pt-/pb-/mt-/mb-section(-tight)`.
 ### Actions — `components/ui/LinkButton.tsx`
 | Component | Props | Notes |
 |---|---|---|
-| `LinkButton` | `href` · `variant?` `"primary"\|"lamp"\|"ink"\|"ghost"\|"port"` · `size?` `"md"` (44px) \| `"lg"` (48px) · `arrow?` · `icon?` · `block?` · `external?` · `newTab?` + anchor attrs | Pill. Internal → `next/link`; `http(s)` → `<a rel="noopener">` with ↗; `tel:`/`mailto:` and any href with a `#` → plain `<a>` (rule 10). Hover: lamp → filament + bloom; arrow nudges 2px; press .98. For a name that differs from the visible text (e.g. "Start with a free call: Essentials"), pass `aria-label`; don't append an `sr-only` span (Chrome adds a space before it). |
+| `LinkButton` | `href` · `variant?` `"primary"\|"lamp"\|"ink"\|"ghost"\|"port"` · `size?` `"md"` (46px) \| `"lg"` (52px) · `arrow?` · `icon?` · `block?` · `external?` · `newTab?` + anchor attrs | Pill (`.btn`): the lamp and ink pills carry a soft top-to-bottom gradient and an inner highlight; ghost is tinted glass. Internal → `next/link`; `http(s)` → `<a rel="noopener">` with ↗; `tel:`/`mailto:` and any href with a `#` → plain `<a>` (rule 10). Hover: the lamp brightens and blooms; arrow nudges 2px; press .98. For a name that differs from the visible text (e.g. "Start with a free call: Essentials"), pass `aria-label`; don't append an `sr-only` span (Chrome adds a space before it). |
 | `Button` | same styling props + button attrs (`type` defaults to `"button"`) | For forms and dialog triggers. |
 | `TextLink` | `href` · `arrow?` · `external?` · `newTab?` · `variant?` `"link"\|"quiet"` · `standalone?` (default: `arrow` or external) | Underline lights edge → currentColor, 1 → 2px. External links get ↗. `standalone` → `link-standalone` (≥ 24px tall, rule 11). Same `#` rule as `LinkButton`. |
 | `buttonClasses({variant,size,block,className})` | — | The class string, for custom elements. |
@@ -273,7 +310,7 @@ The same tokens exist as `pt-/pb-/mt-/mb-section(-tight)`.
 |---|---|---|
 | `Frame` | `as?` · `radius?` `"card"\|"media"\|"control"` | Solid 1px edge = real work. Brightens on hover of itself or a `[data-card]` ancestor. |
 | `DashedFrame` | `as?` · `radius?` · `innerClassName?` (backgrounds/padding go here) | SVG rect, `stroke-dasharray 6 5` = concept/personal. |
-| `BrowserBar` | `url?` · `concept?` | 28px bar: the real URL as text, or "Concept · fictional" in lamp. No fake traffic lights, no invented URLs. |
+| `BrowserBar` | `url?` · `concept?` | 32px bar led by a small ring: the real URL as text, or "Concept · fictional" in lamp. No fake traffic lights, no invented URLs. |
 | `ScreenshotFigure` | `image` (static import) · `alt` · `sizes` · `url?` · `concept?` · `bar?` · `caption?` · `capturedOn?` (ISO) · `aspect?` (e.g. `"16/10"`) · `peek?` · `preload?` · `reveal?` · `radius?` · `quality?` (70\|80) · `children?` | **Import from `@/components/ui/Screenshot`** (not in the barrel: `next/image`). `<figure>` + frame + bar + `next/image` (blur placeholder, AVIF/WebP) + caption "Captured Sep 22, 2026". `concept` → dashed. Pass `children` instead of `image` for a CSS poster. Only use `preload` for a genuinely above-the-fold image. `reveal`: the figure rises, only the picture fades. |
 | `displayUrl(url)` · `formatCaptured(iso)` · `listNumber(i)` | — | In `format.ts` (and the barrel): "whole-health-wellness.com" · "Sep 22, 2026" · "01". |
 
@@ -295,15 +332,19 @@ import whwHome from "@/app/_media/work/whole-health-wellness/home-desktop.jpg";
 ### Page furniture — `components/ui/`
 | Component | Props | Notes |
 |---|---|---|
-| `PageHeader` | `label?` · `title` (the H1) · `lede?` · `tone?` `"night"\|"day"` · `titleId?` ("page-title") · `children?` | Inner-page header with a static horizon rule + beacon (lamp on night, ink on day) along the bottom. Night uses the abyss surface. |
-| `CtaBand` | `title` · `sub?` · `primary {href,label}` · `secondary?` · `titleId?` ("cta-title") · `tone?` (night) | Closing band: H2 + sub + primary (lamp) + ghost. Use a unique `titleId` if two appear on a page. |
+| `PageHeader` | `label?` · `title` (the H1) · `lede?` · `crumbs?` `{name,href}[]` + `crumbName?` · `titleId?` ("page-title") · `children?` | The header of every inner page: one night band (abyss) with `.ambient` light, an optional breadcrumb trail (Home is prepended and `crumbName` appended; `crumbs={[]}` gives Home › This page), the eyebrow, the H1 (`display-l`), the lede and children, closed by a static horizon rule that ends in a beacon. Slides under the floating header. Use crumbs on every page that is not in the top level of the main navigation. |
+| `SectionNav` (client; **import from `@/components/ui/SectionNav`**) | `items` `{id,label}[]` · `label?` ("On this page") | "On this page" for a long page: a floating row of anchor chips, placed directly after `PageHeader`. Plain `#` anchors (work without JS); an IntersectionObserver marks the section being read with `aria-current`. 4–7 short labels; scrolls sideways on a phone. |
+| `ManualSection` | `id` · `label?` · `title` (the H2) · `intro?` · `layout?` `"split"\|"stack"` · `first?` · `last?` · `divider?` | The long-form day section (/pricing, /process, /about, the local guide): a hairline above, the heading block in a sticky left column (`split`) or on top (`stack`), with the split rhythm from §2. |
+| `CtaBand` | `title` · `sub?` · `primary {href,label}` · `secondary?` · `titleId?` ("cta-title") · `tone?` (night) | Closing call to action: a lit glass panel (`.panel.panel-lit` + `.ambient`) with the H2, a line of support copy, the primary (lamp) and an optional ghost button. Use a unique `titleId` if two appear on a page. |
 | `Details` | `summary` · `children` · `name?` (exclusive group) · `open?` · `id?` | Native `<details>`, ≥48px summary, hairline divider, chevron. Height animates in Chromium only. Zero JS. Wrap a list in `border-t border-hairline`. |
 | `Dialog` (client; **import from `@/components/ui/Dialog`**) | `title` · `description?` · `triggerLabel` · `triggerVariant?` (ghost) · `triggerSize?` · `triggerClassName?` · `fallbackHref?` · `size?` `"sm"\|"md"\|"lg"\|"full"` · `tone?` · `closeLabel?` · `onOpenChange?` (client callers only) | Native `showModal()`: focus → Close button, Esc/backdrop close, focus returns to the trigger, scroll lock, `@starting-style` entry. With `fallbackHref` the trigger is a link until JS loads. |
 | `JsonLd` | `data` (a `graph(...)` or node) | Escapes `<`. |
 
 ```tsx
-<PageHeader label="Pricing" title="Plain prices. Fixed fees." tone="day"
-  lede="Every project is a fixed fee, line-itemed and signed before work starts." />
+<PageHeader label="Case study" title="Whole Health Wellness"
+  crumbs={[{ name: "Work", href: "/work" }]} crumbName="Whole Health Wellness"
+  lede="A 20-page site for an Old Saybrook counseling practice." />
+<SectionNav items={[{ id: "brief", label: "The brief" }, { id: "build", label: "The build" }]} />
 
 <CtaBand title="Want yours on this page?" sub="Start with a free call."
   primary={{ href: "/contact", label: "Start a project" }} />
@@ -316,10 +357,11 @@ import whwHome from "@/app/_media/work/whole-health-wellness/home-desktop.jpg";
 ### Site chrome — `components/site/` (used by `app/layout.tsx`; pages don't render these)
 | Component | Notes |
 |---|---|
-| `SiteHeader` | Sticky, night, 56/64px. Nav from `content/site.ts` (`/lab/*` marks Work current). Desktop phone link + lamp "Start a project →"; mobile 44px call button + Menu. Mark is unlit when availability is paused. Fits 320px: below 360px "Menu" is visually hidden and the control is a 44px icon button (its name stays "Menu"). |
-| `NavLinks` (client) | `aria-current="page"` on the exact page, `"true"` inside a section; 4px lamp dot under the current link. |
-| `MobileMenu` (client) | Native dialog sheet; see §4. |
-| `SiteFooter` | Brand block (lockup + tagline in sans) / Studio / Lab / Help / Reach, legal line with the © year (America/New_York, right within a day of New Year: the layout revalidates daily), `PerfReadout` last. lg: brand row, then nav \| reach; xl: three columns. |
+| `SiteHeader` | A floating glass bar (`.site-header-row`), sticky, night. Lockup · Work · Services ▾ · Pricing · Process · About · phone (≥ 1280px) · lamp "Start a project". Top-level links come from `content/site.ts` → `nav`; the Services menu from `content/services.ts`. `/lab/*` marks Work current, `/ads` and `/emergency` mark Services. Below 1024px: a 44px call button + Menu. Mark is unlit when availability is paused. Fits 320px: below 360px "Menu" is visually hidden and the control is a 44px icon button (its name stays "Menu"). |
+| `NavMenu` (client) | The desktop links and the Services disclosure (a button with `aria-expanded` + a panel of links; not an ARIA menu). Opens on click, keyboard or pointer hover; closes on Escape (focus returns to the button), outside press, focus leaving, a link click or a route change. Without JavaScript the panel opens on hover and keyboard focus. `aria-current="page"` on the exact page, `"true"` inside a section. |
+| `MobileMenu` (client) | Native dialog sheet: the top-level links as large rows, then the services with their one-line notes, the primary CTA, the direct line and the emergency link. |
+| `ServiceGlyph` | `icon` `"site"\|"express"\|"ads"\|"emergency"` → the service's icon in an `.icon-tile`. |
+| `SiteFooter` | A full sitemap: brand block (lockup, tagline, phone, email, the local guide) and four columns, Services / Studio / Lab / This site; then the legal line with the © year (America/New_York, right within a day of New Year: the layout revalidates daily) and `PerfReadout`. |
 | `PerfReadout` (client) | `variant="line"` (footer) or `"panel"` (for `/colophon`: TTFB, first content, LCP, CLS, transferred bytes, `n/a` when the browser doesn't report one, "Measure again"). Measures in the browser only. Waits for load **and** the first contentful paint (5s cap), with `buffered` observers, then updates on late LCP / layout-shift entries. Every number is rounded **up** at the precision shown. Says "main content" only when LCP was reported (otherwise "finished loading"). Labels soft-navigated numbers as "the first page you opened". |
 
 ## 6. lib helpers

@@ -8,10 +8,12 @@ import { EmailText } from "../ui/EmailText";
 import { ArrowRight, LifeBuoy, Mail, Menu, Phone, X } from "../ui/icons";
 import { LinkButton } from "../ui/LinkButton";
 import { useHydrated } from "../ui/use-hydrated";
-import { currentState, type NavItem } from "./nav-match";
+import { ServiceGlyph } from "./ServiceGlyph";
+import { currentState, isFragmentHref, type NavEntry } from "./nav-match";
 
 type Props = {
-  items: readonly NavItem[];
+  /** The header's entries: plain links, and Services with its list. */
+  items: readonly NavEntry[];
   phone: { display: string; tel: string };
   email: string;
   ctaHref: string;
@@ -23,6 +25,8 @@ type Props = {
 
 /**
  * Mobile navigation: a native modal <dialog> sheet.
+ * - The header's plain links as large rows, then what the studio sells
+ *   (Services) as its own labelled list, then the ways to reach it.
  * - Menu button 44px, aria-expanded + aria-controls.
  * - Opens with showModal(): focus goes to the first link, the page is inert
  *   and scroll-locked (CSS), Esc and a backdrop click close it, focus returns
@@ -32,6 +36,10 @@ type Props = {
  *   header row fits a 320px screen without scrolling sideways.
  */
 export function MobileMenu({ items, phone, email, ctaHref, ctaLabel, emergencyHref, fallbackHref }: Props) {
+  const links = items.filter((item) => !item.services);
+  // The emergency line has its own row at the foot of the sheet.
+  const services = items.flatMap((item) => item.services ?? []).filter((s) => s.href !== emergencyHref);
+  const servicesId = useId();
   const uid = useId();
   const dialogId = `menu-${uid}`;
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -113,7 +121,7 @@ export function MobileMenu({ items, phone, email, ctaHref, ctaLabel, emergencyHr
 
           <nav aria-label="Main" className="px-gutter pt-2">
             <ul>
-              {items.map((item, i) => (
+              {links.map((item, i) => (
                 <li key={item.href}>
                   <Link
                     ref={i === 0 ? firstLinkRef : undefined}
@@ -128,6 +136,40 @@ export function MobileMenu({ items, phone, email, ctaHref, ctaLabel, emergencyHr
                 </li>
               ))}
             </ul>
+
+            {services.length > 0 ? (
+              <>
+                <h2 id={servicesId} className="label pt-7 text-fg-subtle">
+                  Services
+                </h2>
+                <ul role="list" aria-labelledby={servicesId} className="mt-2">
+                  {services.map((s) => {
+                    const body = (
+                      <>
+                        <ServiceGlyph icon={s.icon} />
+                        <span>
+                          <strong>{s.name}</strong>
+                          <small>{s.note}</small>
+                        </span>
+                      </>
+                    );
+                    return (
+                      <li key={s.href}>
+                        {isFragmentHref(s.href) ? (
+                          <a href={s.href} className="menu-sub" onClick={close}>
+                            {body}
+                          </a>
+                        ) : (
+                          <Link href={s.href} className="menu-sub" aria-current={pathname === s.href ? "page" : undefined} onClick={close}>
+                            {body}
+                          </Link>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </>
+            ) : null}
           </nav>
 
           <div className="mt-auto flex flex-col gap-6 px-gutter pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-8">

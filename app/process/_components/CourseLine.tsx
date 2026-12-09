@@ -2,47 +2,39 @@ import { steps } from "@/content/process";
 import "./course.css";
 
 /**
- * The five steps on a vertical course line (concept-A §3.3 #4). Server
- * Component: the line and waypoints are CSS only (see course.css) and the
- * text is never animated. The visible step number ("01", the site-wide
- * `list-num` style) is decorative because the <ol> already numbers the
- * steps for assistive tech.
+ * The five steps as a numbered course (the home page's "How it works", in
+ * full): each step is a panel with its title and what happens, then what you
+ * get from it and what I need from you. From 640px the numbers sit on a rail
+ * with a still line running through them; on a phone each number sits inside
+ * its panel. Server Component, no motion. The visible number is decorative:
+ * the <ol> already numbers the steps for assistive tech.
  */
 export function CourseLine() {
   return (
     // role="list": Safari drops list semantics when list-style is none.
-    <ol className="course" role="list">
+    <ol className="pc-course" role="list">
       {steps.map((step) => (
-        <li key={step.n} className="course-step">
-          <span className="course-track" aria-hidden="true" />
-          <span className="course-lit" aria-hidden="true" />
-          <span className="course-waypoint" aria-hidden="true" />
-
-          <div className="lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-x-12">
+        <li key={step.n} className="pc-step">
+          <p className="pc-num" aria-hidden="true">
+            {step.n}
+          </p>
+          <div className="pc-card panel">
             <div>
-              {/* The site's one list-number style (components/README.md). The
-                  2rem row keeps the number centred on the waypoint (--wp-c). */}
-              <span className="list-num flex h-8 items-center" aria-hidden="true">
-                {step.n}
-              </span>
-              <h3 id={`step-${step.n}-title`} className="mt-2 text-h3 font-semibold text-fg">
+              <h3 id={`step-${step.n}-title`} className="pc-title text-h3 font-semibold text-fg">
                 {step.title}
               </h3>
+              <p className="mt-3 text-fg-muted measure">{step.body}</p>
             </div>
-
-            <div className="mt-4 lg:mt-0 lg:pt-10">
-              <p className="text-body-l text-fg measure">{step.body}</p>
-              <dl className="mt-6 grid gap-3 sm:grid-cols-2">
-                <div className="rounded-card border border-hairline bg-surface p-5">
-                  <dt className="label text-fg-muted">What you get</dt>
-                  <dd className="mt-2 text-fg">{step.youGet}</dd>
-                </div>
-                <div className="rounded-card border border-hairline bg-surface p-5">
-                  <dt className="label text-fg-muted">What I need from you</dt>
-                  <dd className="mt-2 text-fg">{step.iNeed}</dd>
-                </div>
-              </dl>
-            </div>
+            <dl className="pc-give">
+              <div>
+                <dt className="label text-fg-subtle">What you get</dt>
+                <dd className="mt-1.5 text-fg">{step.youGet}</dd>
+              </div>
+              <div>
+                <dt className="label text-fg-subtle">What I need from you</dt>
+                <dd className="mt-1.5 text-fg">{step.iNeed}</dd>
+              </div>
+            </dl>
           </div>
         </li>
       ))}

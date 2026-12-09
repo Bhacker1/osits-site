@@ -302,10 +302,10 @@ export function LabStage({
         <h2 id="try-title" className="text-h3 font-semibold text-fg">
           Things to try
         </h2>
-        <ul className={cx("mt-5 grid gap-3", things.length === 4 ? "md:grid-cols-2 xl:grid-cols-4" : "md:grid-cols-3")}>
+        <ul className={cx("mt-6 grid gap-4 lg:gap-5", things.length === 4 ? "md:grid-cols-2 xl:grid-cols-4" : "md:grid-cols-3")}>
           {things.map(({ id, title, body, Icon }) => (
-            <li key={id} className={styles.thing}>
-              <span className={styles.thingIcon}>
+            <li key={id} data-card="" className={cx("panel panel-flat", styles.thing)}>
+              <span className="icon-tile">
                 <Icon aria-hidden="true" strokeWidth={1.75} />
               </span>
               <div>

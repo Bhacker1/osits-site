@@ -2,7 +2,8 @@ import type { ElementType, ReactNode } from "react";
 import { cx } from "./cx";
 
 type Radius = "card" | "media" | "control";
-const RADIUS_PX: Record<Radius, number> = { control: 10, card: 14, media: 20 };
+// Keep in step with --radius-* in app/globals.css (the dashed SVG needs the number).
+const RADIUS_PX: Record<Radius, number> = { control: 12, card: 20, media: 28 };
 const RADIUS_CLASS: Record<Radius, string> = {
   control: "rounded-control",
   card: "rounded-card",

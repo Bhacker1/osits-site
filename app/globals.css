@@ -1,5 +1,8 @@
 /*
- * Night Harbor — design system tokens and base styles.
+ * Night Harbor, second edition (December 2026): design system tokens and
+ * base styles. Same brand (navy, lamp light, the horizon mark), rebuilt for
+ * depth and clarity: a floating glass header, larger type, glass panels with
+ * a lit top edge, wider radii and more room between sections.
  *
  * Structure
  *   1. @theme: raw palette, type scale, radii, shadows, easing, spacing
@@ -77,24 +80,24 @@
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.35;
 
-  --text-display-xl: clamp(2.5rem, 1.9444rem + 2.4691vw, 4.5rem); /* 40 → 72 cap */
-  --text-display-xl--line-height: 1.02;
-  --text-display-xl--letter-spacing: -0.03em;
-  --text-display-l: clamp(2.125rem, 1.5833rem + 2.4074vw, 3.75rem); /* 34 → 60 */
-  --text-display-l--line-height: 1.05;
-  --text-display-l--letter-spacing: -0.026em;
-  --text-h2: clamp(1.75rem, 1.4167rem + 1.4815vw, 2.75rem); /* 28 → 44 */
-  --text-h2--line-height: 1.08;
-  --text-h2--letter-spacing: -0.022em;
-  --text-h3: clamp(1.3125rem, 1.1667rem + 0.6481vw, 1.75rem); /* 21 → 28 */
-  --text-h3--line-height: 1.2;
-  --text-h3--letter-spacing: -0.012em;
+  --text-display-xl: clamp(2.75rem, 1.8333rem + 4.0741vw, 5.5rem); /* 44 → 88 */
+  --text-display-xl--line-height: 0.98;
+  --text-display-xl--letter-spacing: -0.035em;
+  --text-display-l: clamp(2.375rem, 1.75rem + 2.7778vw, 4.25rem); /* 38 → 68 */
+  --text-display-l--line-height: 1.02;
+  --text-display-l--letter-spacing: -0.032em;
+  --text-h2: clamp(1.875rem, 1.4583rem + 1.8519vw, 3.125rem); /* 30 → 50 */
+  --text-h2--line-height: 1.06;
+  --text-h2--letter-spacing: -0.028em;
+  --text-h3: clamp(1.375rem, 1.25rem + 0.5556vw, 1.75rem); /* 22 → 28 */
+  --text-h3--line-height: 1.18;
+  --text-h3--letter-spacing: -0.018em;
   --text-h4: clamp(1.1875rem, 1.1458rem + 0.1852vw, 1.3125rem); /* 19 → 21 */
   --text-h4--line-height: 1.3;
-  --text-h4--letter-spacing: -0.008em;
-  --text-lead: clamp(1.125rem, 1.0625rem + 0.2778vw, 1.3125rem); /* 18 → 21 */
-  --text-lead--line-height: 1.55;
-  --text-lead--letter-spacing: -0.006em;
+  --text-h4--letter-spacing: -0.012em;
+  --text-lead: clamp(1.125rem, 1.0417rem + 0.3704vw, 1.375rem); /* 18 → 22 */
+  --text-lead--line-height: 1.5;
+  --text-lead--letter-spacing: -0.008em;
   --text-body-l: clamp(1.125rem, 1.1042rem + 0.0926vw, 1.1875rem); /* 18 → 19 */
   --text-body-l--line-height: 1.6;
   --text-body: clamp(1.0625rem, 1.0451rem + 0.0772vw, 1.125rem); /* 17 floor → 18 */
@@ -104,21 +107,22 @@
   --text-small--line-height: 1.5;
   --text-label: 0.8125rem; /* 13 fixed — the floor; nothing is smaller */
   --text-label--line-height: 1.3;
-  --text-label--letter-spacing: 0.08em;
-  --text-price: clamp(2.25rem, 1.9167rem + 1.4815vw, 3.25rem); /* 36 → 52 */
+  --text-label--letter-spacing: 0.09em;
+  --text-price: clamp(2.5rem, 2.1667rem + 1.4815vw, 3.5rem); /* 40 → 56 */
   --text-price--line-height: 1;
-  --text-price--letter-spacing: -0.03em;
+  --text-price--letter-spacing: -0.035em;
 
   /* radii (CTAs are pills: rounded-full) */
-  --radius-chip: 6px;
-  --radius-control: 10px;
-  --radius-card: 14px;
-  --radius-media: 20px;
+  --radius-chip: 8px;
+  --radius-control: 12px;
+  --radius-card: 20px;
+  --radius-media: 28px;
 
   /* light-sourced shadows, used sparingly */
-  --shadow-card-day: 0 1px 2px rgb(10 23 38 / 0.06), 0 8px 24px -12px rgb(10 23 38 / 0.12);
-  --shadow-lift-night: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 12px 32px -16px rgb(0 0 0 / 0.6);
-  --shadow-lamp: 0 8px 28px -10px rgb(255 230 168 / 0.45);
+  --shadow-card-day: 0 1px 2px rgb(10 23 38 / 0.05), 0 2px 6px rgb(10 23 38 / 0.04), 0 20px 44px -26px rgb(10 23 38 / 0.22);
+  --shadow-lift-night: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 28px 56px -30px rgb(0 0 0 / 0.75);
+  --shadow-float: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 14px 36px -18px rgb(0 0 0 / 0.7);
+  --shadow-lamp: 0 10px 32px -12px rgb(255 230 168 / 0.5);
   --shadow-beacon: 0 0 0 4px rgb(255 230 168 / 0.12), 0 0 24px 6px rgb(255 230 168 / 0.35);
 
   /* motion */
@@ -126,16 +130,16 @@
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-lamp: cubic-bezier(0.45, 0.05, 0.25, 1);
 
-  /* rhythm (use as py-section, mb-stack, gap-stack…). The owner's scale
-     (commit fc2b44a, "Reduce section density": py-10 sm:py-14). Where a
-     hairline divides two sections, split the space around the rule with
+  /* rhythm (use as py-section, mb-stack, gap-stack…). Where a hairline
+     divides two sections, split the space around the rule with
      pb-section-tight above it and pt-section-tight below, instead of stacking
      a full pb-section + pt-section (see components/README.md §2). */
-  --spacing-section: clamp(2.5rem, 2.0833rem + 1.8519vw, 3.75rem); /* 40 → 60 */
-  --spacing-section-tight: clamp(2rem, 1.75rem + 1.1111vw, 2.75rem); /* 32 → 44 */
-  --spacing-stack: clamp(2rem, 1.6667rem + 1.4815vw, 3rem); /* 32 → 48: header → content */
+  --spacing-section: clamp(3rem, 2.1667rem + 3.7037vw, 5.5rem); /* 48 → 88 */
+  --spacing-section-tight: clamp(2.25rem, 1.8333rem + 1.8519vw, 3.5rem); /* 36 → 56 */
+  --spacing-stack: clamp(2rem, 1.5833rem + 1.8519vw, 3.25rem); /* 32 → 52: header → content */
   --spacing-gutter: var(--gutter);
   --spacing-header: var(--header-h);
+  --spacing-header-space: var(--header-space);
 }
 
 /* ---------------------------------------------------- 2. semantic layer */
@@ -159,19 +163,24 @@
 @layer base {
   :root {
     --gutter: 1rem;
+    /* The header is a floating bar: --header-h is the bar, --header-gap the
+       space above it, --header-space what it takes from the page in total. */
     --header-h: 56px;
+    --header-gap: 0.5rem;
+    --header-space: calc(var(--header-h) + var(--header-gap));
+    /* Where a sticky column rests: under the header, and under the section
+       nav bar on a page that has one. */
+    --sticky-top: calc(var(--header-space) + 1.5rem);
     --dur-instant: 100ms;
     --dur-quick: 160ms;
     --dur-base: 240ms;
     --dur-slow: 480ms;
-    /* Header beacon brightens when First Light comes to rest (home only). */
-    --beacon-sync-delay: 3.3s;
   }
   @media (min-width: 640px) {
     :root { --gutter: 1.5rem; }
   }
   @media (min-width: 1024px) {
-    :root { --gutter: 2rem; --header-h: 64px; }
+    :root { --gutter: 2rem; --header-h: 60px; --header-gap: 0.75rem; }
   }
 
   /* Night: the default. Sections are art-directed, never switched by
@@ -199,6 +208,13 @@
     --primary-bg-hover: var(--color-filament); /* abyss text on filament 18.26 */
     --primary-glow: var(--shadow-lamp);
     --selection: rgb(255 230 168 / 0.3);
+    /* Glass panel: a lit top edge over a faint fill (see .panel). Text on it
+       sits between harbor and channel, so every text token keeps its ratio. */
+    --panel-bg: linear-gradient(180deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.018));
+    --panel-edge: rgb(255 255 255 / 0.09);
+    --panel-edge-hover: rgb(255 255 255 / 0.2);
+    --panel-shadow: var(--shadow-lift-night);
+    --tint: rgb(255 255 255 / 0.05);
     color: var(--fg);
   }
   .day {
@@ -222,6 +238,11 @@
     --primary-bg-hover: var(--color-ink-hover); /* white text 13.45 */
     --primary-glow: 0 8px 24px -12px rgb(10 23 38 / 0.45);
     --selection: rgb(28 90 143 / 0.18);
+    --panel-bg: var(--color-sail);
+    --panel-edge: var(--color-hairline-day);
+    --panel-edge-hover: var(--color-edge-day);
+    --panel-shadow: var(--shadow-card-day);
+    --tint: rgb(10 23 38 / 0.04);
     color: var(--fg);
   }
 
@@ -247,9 +268,14 @@
   html {
     color-scheme: dark;
     background-color: var(--color-abyss);
-    scroll-padding-top: calc(var(--header-h) + 1rem);
+    scroll-padding-top: calc(var(--header-space) + 1.25rem);
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+  }
+  /* A page with a section nav: anchors and sticky columns clear its bar too. */
+  html:has(.section-nav) {
+    --sticky-top: calc(var(--header-space) + 5.5rem);
+    scroll-padding-top: calc(var(--header-space) + 5rem);
   }
   html:has(dialog[open]:modal) {
     overflow: hidden;
@@ -269,6 +295,7 @@
   h1, h2, h3, h4 {
     font-weight: 600;
     text-wrap: balance;
+    font-kerning: normal;
   }
   p, li, dd, dt, figcaption, blockquote, td, th, label, legend {
     text-wrap: pretty;
@@ -296,10 +323,33 @@
   font-size: var(--text-label);
   line-height: var(--text-label--line-height);
   letter-spacing: var(--text-label--letter-spacing);
-  font-weight: 560;
-  font-stretch: 80%;
+  font-weight: 600;
+  font-stretch: 84%;
   text-transform: uppercase;
   font-variant-numeric: tabular-nums;
+}
+/* Eyebrow: the line above a section heading. A chart label led by a short
+   horizon tick (the mark's line), lamp on night and saybrook on day. */
+@utility eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  letter-spacing: 0.11em;
+  font-weight: 600;
+  font-stretch: 84%;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg-muted);
+  &::before {
+    content: "";
+    flex: none;
+    inline-size: 1.5rem;
+    block-size: 2px;
+    border-radius: 2px;
+    background: var(--lit);
+  }
 }
 /* Numbered lists: one style site-wide. "01", "02"… (listNumber() in
    components/ui/format.ts) as a chart label, tabular, in fog / slate.
@@ -421,18 +471,19 @@
 
   /* ------------------------------------------------------------ buttons */
   .btn {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    min-block-size: 44px;
-    padding-inline: 1.25rem;
+    min-block-size: 46px;
+    padding-inline: 1.375rem;
     border: 1px solid transparent;
     border-radius: 999px;
     font-size: 0.9375rem;
     font-weight: 600;
     line-height: 1.2;
-    letter-spacing: -0.005em;
+    letter-spacing: -0.008em;
     text-align: center;
     text-decoration: none;
     white-space: nowrap;
@@ -446,21 +497,38 @@
       box-shadow var(--dur-quick) ease;
   }
   .btn svg { flex: none; width: 1.125em; height: 1.125em; }
-  .btn-lg { min-block-size: 48px; padding-inline: 1.5rem; font-size: 1rem; }
+  .btn-lg { min-block-size: 52px; padding-inline: 1.75rem; font-size: 1rem; }
   .btn-block { display: flex; width: 100%; }
-  .btn-primary { background: var(--primary-bg); color: var(--primary-fg); }
+  .btn-primary { background: var(--primary-bg); color: var(--primary-fg); box-shadow: var(--primary-rest, none); }
   .btn-primary:hover { background: var(--primary-bg-hover); box-shadow: var(--primary-glow); }
-  .btn-lamp { background: var(--color-lamp); color: var(--color-abyss); }
-  .btn-lamp:hover { background: var(--color-filament); box-shadow: var(--shadow-lamp); }
-  .btn-ink { background: var(--color-ink); color: var(--color-white); }
-  .btn-ink:hover { background: var(--color-ink-hover); box-shadow: 0 8px 24px -12px rgb(10 23 38 / 0.45); }
-  .btn-ghost { border-color: var(--edge); color: var(--fg); }
+  /* Lamp: lit from above (a filament highlight on the top edge) with a warm
+     bloom under it. abyss on lamp 15.91, on filament 18.26. */
+  .btn-lamp, .night .btn-primary {
+    background: linear-gradient(180deg, var(--color-filament), var(--color-lamp) 62%);
+    color: var(--color-abyss);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 1px 2px rgb(0 0 0 / 0.35), 0 12px 32px -14px rgb(255 230 168 / 0.55);
+  }
+  .btn-lamp:hover, .night .btn-primary:hover {
+    background: linear-gradient(180deg, #fffdf6, var(--color-filament) 62%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 2px rgb(0 0 0 / 0.35), 0 14px 40px -12px rgb(255 230 168 / 0.75);
+  }
+  .btn-ink, .day .btn-primary {
+    background: linear-gradient(180deg, #14263c, var(--color-ink));
+    color: var(--color-white);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 1px 2px rgb(10 23 38 / 0.3), 0 10px 24px -14px rgb(10 23 38 / 0.6);
+  }
+  .btn-ink:hover, .day .btn-primary:hover {
+    background: linear-gradient(180deg, #1c3a5c, var(--color-ink-hover));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 2px rgb(10 23 38 / 0.3), 0 14px 30px -14px rgb(10 23 38 / 0.7);
+  }
+  /* Ghost: a quiet glass pill. The label carries it; the edge is --edge. */
+  .btn-ghost { border-color: color-mix(in srgb, var(--edge) 70%, transparent); background: var(--tint); color: var(--fg); }
   .btn-ghost:hover {
     border-color: var(--fg-muted);
     /* moonlight on this tint over harbor 13.92; ink on it over salt 15.19 */
-    background: color-mix(in srgb, var(--fg) 6%, transparent);
+    background: color-mix(in srgb, var(--fg) 9%, transparent);
   }
-  .btn-port { background: var(--color-port-fill); color: var(--color-white); }
+  .btn-port { background: var(--color-port-fill); color: var(--color-white); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18); }
   .btn-port:hover { background: var(--color-port-fill-hover); }
   .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
 
@@ -472,16 +540,88 @@
     gap: 0.5rem;
     min-inline-size: 44px;
     min-block-size: 44px;
-    padding-inline: 0.625rem;
-    border: 1px solid var(--edge);
+    padding-inline: 0.75rem;
+    border: 1px solid color-mix(in srgb, var(--edge) 55%, transparent);
     border-radius: 999px;
+    background: var(--tint);
     color: var(--fg);
     font-size: 0.9375rem;
     font-weight: 600;
     transition: border-color var(--dur-quick) ease, background-color var(--dur-quick) ease;
   }
   .icon-btn svg { width: 1.25rem; height: 1.25rem; flex: none; }
-  .icon-btn:hover { border-color: var(--fg-muted); background: color-mix(in srgb, var(--fg) 6%, transparent); }
+  .icon-btn:hover { border-color: var(--fg-muted); background: color-mix(in srgb, var(--fg) 9%, transparent); }
+
+  /* ------------------------------------------------------------- panels */
+  /* The card of this edition. Night: glass, lit along its top edge. Day: a
+     white sheet with a soft, long shadow. `data-card` adds the hover lift. */
+  .panel {
+    position: relative;
+    border: 1px solid var(--panel-edge);
+    border-radius: var(--radius-card);
+    background: var(--panel-bg);
+    box-shadow: var(--panel-shadow);
+    transition: border-color var(--dur-base) ease;
+  }
+  .panel[data-card]:is(:hover, :focus-within) { border-color: var(--panel-edge-hover); }
+  /* Flat variant: no shadow (rows of facts, nested panels). */
+  .panel-flat { box-shadow: none; }
+  /* A lamp hairline along the top edge: the one lit card in a group. */
+  .panel-lit::before {
+    content: "";
+    position: absolute;
+    inset-inline: 1.25rem;
+    top: -1px;
+    block-size: 1px;
+    background: linear-gradient(90deg, transparent, var(--lit) 30%, var(--lit) 70%, transparent);
+    pointer-events: none;
+  }
+  /* An icon in a soft tile: service cards, the nav menu, fact rows. */
+  .icon-tile {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border: 1px solid var(--panel-edge);
+    border-radius: var(--radius-control);
+    background: var(--tint);
+    color: var(--lit);
+  }
+  .icon-tile svg { width: 1.25rem; height: 1.25rem; }
+  .icon-tile[data-tone="stop"] { color: var(--stop); }
+
+  /* Ambient light for night bands: a lamp glow and a faint chart grid that
+     fades out. Decorative, behind the content (put it first in a relative,
+     isolated parent). Still: nothing here moves. */
+  .ambient {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .ambient::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgb(167 184 203 / 0.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(167 184 203 / 0.055) 1px, transparent 1px);
+    background-size: 72px 72px;
+    background-position: 50% 0;
+    -webkit-mask-image: radial-gradient(ellipse 75% 85% at 50% 0%, #000 0%, transparent 78%);
+    mask-image: radial-gradient(ellipse 75% 85% at 50% 0%, #000 0%, transparent 78%);
+  }
+  .ambient::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 46% 52% at var(--glow-x, 78%) var(--glow-y, 0%), rgb(255 230 168 / 0.13), transparent 70%),
+      radial-gradient(ellipse 60% 60% at 12% 0%, rgb(125 185 236 / 0.09), transparent 70%);
+  }
 
   /* ---------------------------------------------------------------- tags */
   .tag {
@@ -524,7 +664,7 @@
   /* -------------------------------------------------------------- frames */
   .frame {
     position: relative;
-    border: 1px solid var(--edge);
+    border: 1px solid color-mix(in srgb, var(--edge) 55%, transparent);
     overflow: hidden;
     transition: border-color var(--dur-quick) ease;
   }
@@ -554,8 +694,8 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    block-size: 28px;
-    padding-inline: 0.75rem;
+    block-size: 32px;
+    padding-inline: 0.875rem;
     background: var(--surface-raised);
     border-bottom: 1px solid var(--hairline);
     color: var(--fg-muted);
@@ -563,6 +703,15 @@
     line-height: 1;
     font-variant-numeric: tabular-nums;
     overflow: hidden;
+  }
+  .browser-bar::before {
+    content: "";
+    flex: none;
+    inline-size: 7px;
+    block-size: 7px;
+    border-radius: 999px;
+    border: 1.5px solid currentColor;
+    opacity: 0.6;
   }
   .browser-bar-url { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .browser-bar[data-concept] { color: var(--lit); } /* lamp on channel 12.97 */
@@ -595,7 +744,19 @@
   .availability-sep { color: var(--fg-subtle); }
 
   /* ---------------------------------------------------------- page header */
+  /* Every inner page opens on the same night band: ambient light behind,
+     a breadcrumb, the label, the H1 and its lede. It slides up under the
+     floating header, so the light runs to the top of the window. */
   .page-header { position: relative; isolation: isolate; }
+  /* First thing on the page (the usual case; a JSON-LD <script> may come
+     before it): slide up under the header. */
+  :where(main, main > div, main > article) > :is(.page-header, .under-header):is(:first-child, script:first-child + *) {
+    margin-block-start: calc(-1 * var(--header-space));
+    padding-block-start: var(--header-space);
+  }
+  .page-header-inner {
+    padding-block: clamp(2.75rem, 2rem + 3.3333vw, 5rem) clamp(2.75rem, 2.1667rem + 2.5926vw, 4.5rem);
+  }
   /* Static horizon along the bottom edge, ending in a beacon (the mark's
      line + beacon at page scale). Aligned to the content edges. */
   .page-header-horizon {
@@ -609,7 +770,7 @@
   .page-header-rule {
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, color-mix(in srgb, var(--fg-muted) 8%, transparent), color-mix(in srgb, var(--fg-muted) 38%, transparent) 92%);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--fg-muted) 6%, transparent), color-mix(in srgb, var(--fg-muted) 40%, transparent) 92%);
   }
   .page-header-beacon {
     position: absolute;
@@ -622,94 +783,225 @@
     background: var(--color-filament);
     box-shadow: var(--shadow-beacon);
   }
-  .day .page-header-beacon { background: var(--color-ink); box-shadow: 0 0 0 4px rgb(10 23 38 / 0.08); }
+
+  /* Breadcrumb trail (PageHeader `crumbs`, and the case studies' own). */
+  .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 0.125rem 0.5rem; color: var(--fg-subtle); font-size: var(--text-small); }
+  .crumbs a { display: inline-flex; align-items: center; min-block-size: 24px; color: var(--fg-muted); transition: color var(--dur-quick) ease; }
+  .crumbs a:hover { color: var(--fg); }
+  .crumbs [aria-current] { color: var(--fg); }
+  .crumbs svg { width: 0.875rem; height: 0.875rem; flex: none; }
+
+  /* "On this page": a row of anchor chips that straddles the bottom edge of
+     a long page's header, then sticks under the floating header. The same
+     dark glass as the header, so it reads on night and day sections alike.
+     The element has no height of its own (the bar hangs from it), so it
+     takes no room from the page. Scrolls sideways on a phone. */
+  .section-nav {
+    position: sticky;
+    top: calc(var(--header-space) + 0.5rem + 1.5625rem);
+    z-index: 30;
+    block-size: 0;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .section-nav-bar {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+    block-size: 3.125rem;
+    translate: 0 -50%;
+    max-inline-size: calc(100% - 2 * var(--gutter));
+    padding: 0.25rem;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: 999px;
+    background-color: rgb(6 15 27 / 0.86);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5);
+    backdrop-filter: blur(18px) saturate(1.5);
+    box-shadow: var(--shadow-float);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .section-nav-bar::-webkit-scrollbar { display: none; }
+  /* Where the bar spans the page, the header's beacon would glow through
+     its right end: the bar takes its place there. */
+  @media (max-width: 63.99rem) {
+    .page-header:has(+ .section-nav) .page-header-beacon { visibility: hidden; }
+  }
+  .section-nav-link {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    min-block-size: 40px;
+    padding-inline: 0.875rem;
+    border-radius: 999px;
+    color: var(--color-fog); /* 7.1+ on the bar over any section */
+    font-size: 0.875rem;
+    font-weight: 560;
+    white-space: nowrap;
+    transition: color var(--dur-quick) ease, background-color var(--dur-quick) ease;
+  }
+  .section-nav-link:hover { color: var(--color-moonlight); background: rgb(255 255 255 / 0.06); }
+  .section-nav-link[aria-current] { color: var(--color-abyss); background: var(--color-lamp); }
+
+  /* Closing call-to-action panel (CtaBand). */
+  .cta-band {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    gap: 2rem;
+    padding: clamp(1.75rem, 1.1667rem + 2.5926vw, 3.5rem);
+    border-radius: var(--radius-media);
+    --glow-x: 88%;
+    --glow-y: 100%;
+  }
+  @media (min-width: 1024px) {
+    .cta-band { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 3rem; }
+  }
 
   /* ------------------------------------------------------------- header */
+  /* A floating glass bar. The header element itself is clear (it only
+     reserves the space), so the page's top band shows around the bar. */
   .site-header {
     position: sticky;
     top: 0;
     z-index: 50;
-    /* abyss @ .9 over salt: fog 7.70, moonlight 13.70 — stays legible over
-       day sections and bright screenshots. */
-    background-color: rgb(5 13 24 / 0.9);
-    border-bottom: 1px solid var(--color-hairline-night);
-    -webkit-backdrop-filter: blur(12px) saturate(1.2);
-    backdrop-filter: blur(12px) saturate(1.2);
+    padding-block-start: var(--header-gap);
+    pointer-events: none;
+  }
+  .site-header-row {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    block-size: var(--header-h);
+    padding-inline: 0.875rem 0.375rem;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: 999px;
+    /* abyss @ .8 over salt: fog 7.1, moonlight 12.6 — legible over day
+       sections and bright screenshots. */
+    background-color: rgb(6 15 27 / 0.8);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5);
+    backdrop-filter: blur(18px) saturate(1.5);
+    box-shadow: var(--shadow-float);
   }
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .site-header { background-color: var(--color-abyss); }
+    .site-header-row { background-color: var(--color-abyss); }
   }
-  .site-header-row { display: flex; align-items: center; gap: 1rem; block-size: var(--header-h); }
+  @media (min-width: 1024px) {
+    .site-header-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      padding-inline: 1.125rem 0.4375rem;
+    }
+  }
+  .site-header-end { display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem; }
   .lockup-link { display: inline-flex; align-items: center; min-block-size: 44px; border-radius: 8px; color: var(--fg); }
 
-  .nav-links { display: flex; align-items: center; gap: 0.25rem; }
+  .nav-links { display: flex; align-items: center; gap: 0.125rem; }
   .nav-link {
     position: relative;
     display: inline-flex;
     align-items: center;
-    min-block-size: 44px;
-    padding-inline: 0.75rem;
-    border-radius: 8px;
+    gap: 0.3125rem;
+    min-block-size: 40px;
+    padding-inline: 0.875rem;
+    border-radius: 999px;
     color: var(--fg-muted);
     font-size: 0.9375rem;
     font-weight: 500;
     white-space: nowrap;
-    transition: color var(--dur-quick) ease;
+    transition: color var(--dur-quick) ease, background-color var(--dur-quick) ease;
   }
-  /* Five links, the phone and the CTA share one row from 1024px: tighter
-     link padding until there's room (measured: fits at 1024 with 0.5rem). */
-  @media (max-width: 79.99rem) { .nav-link { padding-inline: 0.5rem; } }
-  .nav-link:hover, .nav-link[aria-current] { color: var(--fg); }
-  /* The active link carries a 4px lamp beacon under it. */
-  .nav-link[aria-current]::after {
-    content: "";
+  .nav-link:hover, .nav-link[aria-expanded="true"] { color: var(--fg); background: rgb(255 255 255 / 0.06); }
+  /* The current section: moonlight text on a lit tint (the pill says where you are). */
+  .nav-link:is([aria-current], [data-current]) { color: var(--fg); background: rgb(255 255 255 / 0.09); }
+  .nav-link svg { width: 0.9375rem; height: 0.9375rem; flex: none; color: var(--fg-subtle); }
+  .nav-link[aria-expanded="true"] svg { rotate: 180deg; }
+
+  /* Services menu: a disclosure, not an ARIA menu (links, Tab order). */
+  .nav-group { position: relative; }
+  .nav-panel {
     position: absolute;
+    top: calc(100% + 0.875rem);
     left: 50%;
-    bottom: 5px;
-    width: 4px;
-    height: 4px;
     translate: -50% 0;
-    border-radius: 999px;
-    background: var(--color-lamp);
-    box-shadow: 0 0 6px 1px rgb(255 230 168 / 0.45);
+    inline-size: min(40rem, calc(100vw - 4rem));
+    padding: 0.5rem;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: 24px;
+    background: #08121f; /* opaque: a headline behind it must not ghost through */
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 32px 64px -24px rgb(0 0 0 / 0.85);
+    visibility: hidden;
+    opacity: 0;
   }
+  /* Bridges the gap between the trigger and the panel for the pointer. */
+  .nav-panel::before { content: ""; position: absolute; inset-inline: 0; top: -0.875rem; block-size: 0.875rem; }
+  .nav-group[data-open="true"] .nav-panel { visibility: visible; opacity: 1; }
+  /* Without JavaScript the panel opens on hover and keyboard focus. */
+  @media (scripting: none) {
+    .nav-group:is(:hover, :focus-within) .nav-panel { visibility: visible; opacity: 1; }
+  }
+  .nav-panel-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.25rem; }
+  .nav-panel-item {
+    display: flex;
+    gap: 0.875rem;
+    padding: 0.875rem;
+    border-radius: 16px;
+    transition: background-color var(--dur-quick) ease;
+  }
+  .nav-panel-item:is(:hover, :focus-visible, [aria-current]) { background: rgb(255 255 255 / 0.06); }
+  .nav-panel-item strong { display: block; color: var(--fg); font-size: 0.9375rem; font-weight: 600; line-height: 1.3; }
+  .nav-panel-item span span { display: block; margin-block-start: 0.1875rem; color: var(--fg-muted); font-size: 0.875rem; line-height: 1.4; }
+  .nav-panel-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-block-start: 0.5rem;
+    padding: 0.75rem 0.875rem 0.375rem 1rem;
+    border-block-start: 1px solid rgb(255 255 255 / 0.08);
+    color: var(--fg-muted);
+    font-size: 0.875rem;
+  }
+
   .header-phone {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    min-block-size: 44px;
-    padding-inline: 0.5rem;
-    border-radius: 8px;
+    min-block-size: 40px;
+    padding-inline: 0.75rem;
+    border-radius: 999px;
     color: var(--fg-muted);
     font-size: 0.9375rem;
     font-weight: 500;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
-    transition: color var(--dur-quick) ease;
+    transition: color var(--dur-quick) ease, background-color var(--dur-quick) ease;
   }
-  .header-phone:hover { color: var(--fg); }
+  .header-phone:hover { color: var(--fg); background: rgb(255 255 255 / 0.06); }
   .header-phone svg { width: 1rem; height: 1rem; }
-
-  /* Header beacon hook (see components/README.md → "Header beacon sync"). */
-  .header-beacon, .header-beacon-glow { transform-box: fill-box; transform-origin: center; }
-  .header-beacon-glow { opacity: 0; }
 
   /* --------------------------------------------------------- mobile menu */
   .menu-sheet {
     margin: 0 0 0 auto;
     inset-block: 0;
-    inline-size: min(100%, 26rem);
+    inline-size: min(100%, 27rem);
     max-inline-size: 100%;
     block-size: 100dvh;
     max-block-size: 100dvh;
     padding: 0;
     border: 0;
-    border-inline-start: 1px solid var(--color-hairline-night);
-    background: var(--color-abyss);
+    border-inline-start: 1px solid rgb(255 255 255 / 0.08);
+    background:
+      radial-gradient(ellipse 90% 40% at 100% 0%, rgb(255 230 168 / 0.08), transparent 70%),
+      var(--color-abyss);
     color: var(--fg);
     overflow: hidden;
   }
-  .menu-sheet::backdrop { background: rgb(2 6 12 / 0.72); }
+  .menu-sheet::backdrop { background: rgb(2 6 12 / 0.72); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
   .menu-panel { display: flex; flex-direction: column; block-size: 100%; overflow-y: auto; overscroll-behavior: contain; }
   .menu-link {
     display: flex;
@@ -719,10 +1011,22 @@
     border-bottom: 1px solid var(--color-hairline-night);
     font-size: 1.5rem; /* 24px */
     font-weight: 600;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.02em;
     color: var(--fg);
   }
   .menu-link[aria-current] { color: var(--lit); }
+  .menu-sub {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-block-size: 52px;
+    padding-block: 0.375rem;
+    color: var(--fg);
+    font-weight: 560;
+  }
+  .menu-sub small { display: block; color: var(--fg-muted); font-size: var(--text-small); font-weight: 400; }
+  .menu-sub[aria-current] strong { color: var(--lit); }
+  .menu-sub strong { font-weight: 600; }
 
   /* ------------------------------------------------------- shared dialog */
   .ui-dialog {
@@ -764,8 +1068,8 @@
   .details { border-bottom: 1px solid var(--hairline); }
   .details-summary {
     display: block;
-    min-block-size: 48px;
-    padding-block: 1rem;
+    min-block-size: 56px;
+    padding-block: 1.25rem;
     list-style: none;
     color: var(--fg);
     font-weight: 600;
@@ -782,16 +1086,17 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 2rem;
-    height: 2rem;
-    border: 1px solid var(--edge);
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 1px solid color-mix(in srgb, var(--edge) 55%, transparent);
     border-radius: 999px;
+    background: var(--tint);
     color: var(--fg-muted);
     transition: color var(--dur-quick) ease, border-color var(--dur-quick) ease;
   }
   .details-chevron svg { width: 1rem; height: 1rem; }
   .details[open] > .details-summary .details-chevron { rotate: 180deg; }
-  .details-body { padding-block-end: 1.25rem; color: var(--fg-muted); max-width: 68ch; }
+  .details-body { padding-block-end: 1.5rem; color: var(--fg-muted); max-width: 68ch; }
   .details-body > * + * { margin-top: 0.75em; }
 
   /* ---------------------------------------------------------------- prose */
@@ -835,7 +1140,16 @@
   }
 
   /* -------------------------------------------------------------- footer */
-  .site-footer { border-top: 1px solid var(--color-hairline-night); }
+  .site-footer { position: relative; isolation: isolate; border-top: 1px solid var(--color-hairline-night); overflow: hidden; }
+  /* The horizon again, with the lamp low on it: a still glow behind the columns. */
+  .site-footer::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(ellipse 50% 70% at 85% 100%, rgb(255 230 168 / 0.07), transparent 70%);
+    pointer-events: none;
+  }
   .footer-link {
     display: inline-flex;
     /* Icons sit on the first line when a label wraps ("Website / emergency"),
@@ -845,11 +1159,12 @@
     min-block-size: 32px;
     padding-block: max(0px, calc((32px - 1lh) / 2));
     color: var(--fg-muted);
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
     transition: color var(--dur-quick) ease;
   }
   .footer-link:hover { color: var(--fg); }
   .footer-link svg { width: 1rem; height: 1rem; flex: none; margin-block-start: calc((1lh - 1rem) / 2); }
-
   /* Perf readout: reserved height so the measured sentence never shifts
      anything (it is also the last thing in the footer). */
   .perf-line {
@@ -876,29 +1191,6 @@
   to { translate: 0 0; scale: 1; }
 }
 @keyframes reveal-fade { from { opacity: 0.35; } to { opacity: 1; } }
-@keyframes header-tint {
-  from {
-    background-color: rgb(5 13 24 / 0);
-    border-bottom-color: rgb(28 51 80 / 0);
-    -webkit-backdrop-filter: blur(0) saturate(1);
-    backdrop-filter: blur(0) saturate(1);
-  }
-  to {
-    background-color: rgb(5 13 24 / 0.9);
-    border-bottom-color: rgb(28 51 80 / 1);
-    -webkit-backdrop-filter: blur(12px) saturate(1.2);
-    backdrop-filter: blur(12px) saturate(1.2);
-  }
-}
-@keyframes beacon-sync {
-  0%, 100% { fill: var(--color-lamp); scale: 1; }
-  32% { fill: var(--color-filament); scale: 1.3; }
-}
-@keyframes beacon-glow {
-  0%, 100% { opacity: 0; scale: 0.6; }
-  32% { opacity: 0.55; scale: 1; }
-}
-
 /* Layered with the components so utilities can still override them. */
 @layer components {
   @media (prefers-reduced-motion: no-preference) {
@@ -929,26 +1221,6 @@
       }
     }
 
-    /* Header: clear over a night hero, tinting within the first 80px of scroll.
-       Only where a page opts in; the solid header is the fallback everywhere. */
-    @supports (animation-timeline: scroll()) {
-      html:has([data-page="home"], [data-header="clear"]) .site-header {
-        animation: header-tint linear both;
-        animation-timeline: scroll(root block);
-        animation-range: 0 80px;
-      }
-    }
-
-    /* Header beacon sync: brightens once when First Light comes to rest.
-       Runs while the home page is shown and before it is marked done, and keeps
-       the same declaration once done so it is never cut off mid-glow. */
-    :root:is(:not([data-first-light="done"]):has([data-page="home"]), [data-first-light="done"]) .header-beacon {
-      animation: beacon-sync 1.1s var(--ease-out) var(--beacon-sync-delay) 1 both;
-    }
-    :root:is(:not([data-first-light="done"]):has([data-page="home"]), [data-first-light="done"]) .header-beacon-glow {
-      animation: beacon-glow 1.1s var(--ease-out) var(--beacon-sync-delay) 1 both;
-    }
-
     /* Buttons: arrow nudges 2px, press scales .98. */
     .btn { transition-property: background-color, border-color, color, box-shadow, scale; }
     .btn-arrow { transition: translate var(--dur-quick) var(--ease-out); }
@@ -970,6 +1242,17 @@
     }
 
     /* Dialogs: fade + scale .98 → 1 on entry and exit, via @starting-style. */
+    .nav-panel {
+      transition:
+        opacity var(--dur-quick) var(--ease-out),
+        translate var(--dur-base) var(--ease-out),
+        visibility 0s linear var(--dur-base);
+      translate: -50% 6px;
+    }
+    .nav-group[data-open="true"] .nav-panel { translate: -50% 0; transition-delay: 0s; }
+    .nav-link svg { transition: rotate var(--dur-quick) var(--ease-out); }
+    .panel[data-card] { transition: border-color var(--dur-base) ease, translate var(--dur-base) var(--ease-out), box-shadow var(--dur-base) ease; }
+
     .ui-dialog, .menu-sheet {
       transition:
         opacity var(--dur-base) var(--ease-out),
@@ -1018,14 +1301,18 @@
   .beacon-dot[data-state="paused"] { background: Canvas; }
   .mark-stroke { stroke: CanvasText; }
   .mark-fill { fill: CanvasText; }
-  .page-header-beacon, .nav-link[aria-current]::after { forced-color-adjust: none; background: CanvasText; box-shadow: none; }
+  .page-header-beacon { forced-color-adjust: none; background: CanvasText; box-shadow: none; }
+  .nav-link:is([aria-current], [data-current]) { outline: 1px solid CanvasText; }
+  .panel, .nav-panel, .site-header-row, .section-nav-bar { border: 1px solid CanvasText; }
+  .section-nav-link[aria-current] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .ambient { display: none; }
   .dashed-frame-svg { color: CanvasText; }
-  .header-beacon-glow { display: none; }
-  .site-header { backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .site-header-row, .section-nav-bar { backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
 
 @media print {
-  .site-header, .menu-sheet, .skip-link, .perf-line, [data-print="hide"] { display: none; }
+  .site-header, .menu-sheet, .skip-link, .perf-line, .section-nav, .ambient, [data-print="hide"] { display: none; }
+  :where(main, main > div, main > article) > :is(.page-header, .under-header):first-child { margin-block-start: 0; padding-block-start: 0; }
   html, body { background: #fff; color: #000; }
   .night, .day, .tone-abyss, .tone-night, .tone-dusk, .tone-day {
     --fg: #000;

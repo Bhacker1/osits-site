@@ -16,20 +16,22 @@ type Props = {
 };
 
 /**
- * Closing call-to-action band (night): H2, a line of support copy, the
- * primary (lamp) and an optional secondary (ghost) CTA.
+ * Closing call to action (night): one lit glass panel with the lamp low in
+ * its corner, holding the H2, a line of support copy, the primary (lamp)
+ * and an optional secondary (ghost) button.
  */
 export function CtaBand({ title, sub, primary, secondary, titleId = "cta-title", tone = "night", className }: Props) {
   return (
     <Section tone={tone} labelledBy={titleId} className={className}>
-      <div className="grid gap-8 border-t border-hairline pt-[clamp(2rem,1.6667rem+1.4815vw,3rem)] lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-12">
+      <div className="cta-band panel panel-lit">
+        <div className="ambient" aria-hidden="true" />
         <div>
-          <h2 id={titleId} className="text-h2 font-semibold text-fg max-w-[20em]">
+          <h2 id={titleId} className="text-h2 font-semibold text-fg max-w-[18em]">
             {title}
           </h2>
           {sub ? <p className="lede mt-4">{sub}</p> : null}
         </div>
-        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap lg:justify-end">
           <LinkButton href={primary.href} variant="primary" size="lg" arrow>
             {primary.label}
           </LinkButton>

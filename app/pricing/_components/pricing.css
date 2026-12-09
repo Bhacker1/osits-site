@@ -1,46 +1,374 @@
 /*
- * /pricing — rate card light, package-finder chips and result, and the two
- * tables. Day surface only.
+ * /pricing — package panels, the Express night card, the comparison and
+ * costs tables, and the package finder. Route-local; .panel, .icon-tile,
+ * .ambient and the tokens come from globals.css.
  *
- * Contrast (day): ink on lamp chip 14.6:1; ink over the lamp wash on sail
- * ≥ 15:1; chip text ink on sail 18.05:1 and on the 12% saybrook tint
- * ≥ 13:1; chip border edge-day on sail 4.07:1 (≥ 3:1 for a control);
- * selected border saybrook 7.22:1; selected check starboard-deep on the
- * tint ≥ 4.5:1 (it's paired with the fill and a heavier border, never the
- * only signal).
+ * Contrast (day): "Recommended" lamp on ink 14.6:1; ink over the lamp wash
+ * on sail ≥ 15:1; chip text ink on sail 18.05:1 and on the 12% saybrook
+ * tint ≥ 13:1; chip border edge-day on sail 4.07:1 (≥ 3:1 for a control);
+ * selected border saybrook 7.22:1; selected check white on starboard-deep
+ * 5.39:1 (paired with the fill and a heavier border, never the only
+ * signal). The "this studio" column tint (saybrook 6% over sail) keeps ink
+ * ≥ 16:1 and slate ≥ 7.5:1.
+ * Night card: every text token sits on harbor under the shared ambient
+ * light (fog ≥ 8.8, mist ≥ 5.4); the price box is the night glass panel.
  */
 
 /* Same layer order as globals.css, so this file can never reorder layers. */
 @layer theme, base, components, utilities;
 
 @layer components {
-  /* ------------------------------------------------ rate card: the lit one */
-  .rate-lit {
-    background-image: linear-gradient(to bottom, rgb(255 230 168 / 0.3), rgb(255 230 168 / 0) 10rem);
+  /* ------------------------------------------------------------ packages */
+  /* Three panels, like the home page's (app/_home/home.css → .hp-*), with
+     more detail: "good for", timeline and support rows above the list. */
+  .pp-grid {
+    display: grid;
+    gap: 1.25rem;
   }
-  .rate-lamp {
-    position: absolute;
-    inset-inline: 0;
-    top: 0;
-    height: 2px;
-    background: var(--color-lamp);
-    pointer-events: none;
+  .pp-tier {
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem;
   }
-  .rate-recommended {
+  .pp-facts {
+    margin-block-start: 1.5rem;
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+  }
+  .pp-facts > div {
+    padding-block: 0.625rem;
+    border-block-start: 1px solid var(--hairline);
+  }
+  .pp-facts > div:last-child {
+    border-block-end: 1px solid var(--hairline);
+  }
+  .pp-fact-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .pp-included {
+    margin-block-start: 1.5rem;
+  }
+  .pp-cta {
+    margin-block-start: auto;
+    padding-block-start: 2rem;
+  }
+  @media (min-width: 640px) {
+    .pp-tier {
+      padding: 2rem;
+    }
+    .pp-facts > div {
+      padding-block: 0.75rem;
+    }
+  }
+  @media (min-width: 768px) and (max-width: 1023px) {
+    /* Stacked, each package spread over two inner columns. */
+    .pp-tier {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-rows: auto auto 1fr;
+      column-gap: 2.5rem;
+    }
+    .pp-head {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .pp-facts {
+      grid-column: 1;
+      grid-row: 2;
+    }
+    .pp-included {
+      grid-column: 2;
+      grid-row: 1 / span 3;
+      margin-block-start: 0.25rem;
+    }
+    .pp-cta {
+      grid-column: 1;
+      grid-row: 3;
+      align-self: end;
+    }
+  }
+  @media (min-width: 1024px) {
+    .pp-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+    .pp-tier {
+      padding: 2.25rem;
+    }
+  }
+  /* The three panels share their rows, so a longer line in one package
+     doesn't push its facts, list and CTA below the others': name · price ·
+     for whom · good for · timeline · support · included · CTA. The head's
+     children join the panel's subgrid (display: contents on a plain div),
+     and the facts list is a nested subgrid over three rows. Without
+     subgrid each panel simply stacks, as below 1024px. */
+  @supports (grid-template-rows: subgrid) {
+    @media (min-width: 1024px) {
+      .pp-grid {
+        grid-template-rows: repeat(8, auto);
+      }
+      .pp-tier {
+        display: grid;
+        grid-row: span 8;
+        grid-template-rows: subgrid;
+        row-gap: 0;
+      }
+      .pp-head {
+        display: contents;
+      }
+      .pp-facts {
+        display: grid;
+        grid-row: span 3;
+        grid-template-rows: subgrid;
+      }
+    }
+  }
+  /* The recommended package (and the finder's answer): an ink edge and a
+     warm wash from the top. */
+  .panel.pp-tier-lit {
+    border-color: var(--color-ink);
+    background-image: linear-gradient(180deg, rgb(255 230 168 / 0.34), rgb(255 230 168 / 0) 11rem);
+    box-shadow:
+      0 0 0 1px var(--color-ink),
+      0 2px 6px rgb(10 23 38 / 0.06),
+      0 32px 60px -30px rgb(10 23 38 / 0.4);
+  }
+  .pp-reco {
     display: inline-flex;
     align-items: center;
     min-block-size: 1.75rem;
-    padding: 0.25rem 0.625rem;
-    border-radius: var(--radius-chip);
-    background: var(--color-lamp);
-    color: var(--color-ink);
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    background: var(--color-ink);
+    color: var(--color-lamp); /* lamp on ink 14.6 */
     font-size: var(--text-label);
     line-height: 1.2;
     letter-spacing: var(--text-label--letter-spacing);
-    font-weight: 560;
-    font-stretch: 80%;
+    font-weight: 600;
+    font-stretch: 84%;
     text-transform: uppercase;
     white-space: nowrap;
+  }
+  /* "Always included": one flat panel, five icon rows. */
+  .pp-always {
+    display: grid;
+    gap: 0.625rem 1.5rem;
+    padding: 1.25rem 1.5rem;
+  }
+  @media (max-width: 639px) {
+    .pp-always .icon-tile {
+      inline-size: 2.25rem;
+      block-size: 2.25rem;
+      border-radius: var(--radius-chip);
+    }
+    .pp-always .icon-tile svg {
+      width: 1.125rem;
+      height: 1.125rem;
+    }
+  }
+  @media (min-width: 640px) {
+    .pp-always {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem 1.5rem;
+      padding: 1.75rem 2rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .pp-always {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+
+  /* ------------------------------------------------------- night cards */
+  /* Express on /pricing: a night card on a day section, lit along its top
+     edge, the shared ambient light behind. */
+  .pp-night {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: var(--radius-media);
+    box-shadow:
+      0 0 0 1px rgb(10 23 38 / 0.9),
+      0 40px 70px -40px rgb(10 23 38 / 0.65);
+    --glow-x: 86%;
+    --glow-y: 0%;
+  }
+  .pp-night-edge {
+    position: absolute;
+    inset-inline: 2rem;
+    top: 0;
+    block-size: 1px;
+    background: linear-gradient(90deg, transparent, var(--lit) 30%, var(--lit) 70%, transparent);
+    pointer-events: none;
+  }
+
+  /* ------------------------------------------------------- comparison */
+  /* A real table. On a phone it scrolls sideways inside its own panel
+     (never the page), with the row names pinned. */
+  .pp-scroll {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    border-radius: var(--radius-card);
+  }
+  /* Inset: the panel around it clips anything outside. */
+  .pp-scroll:focus-visible {
+    outline-offset: -2px;
+  }
+  .pp-compare {
+    width: 100%;
+    min-width: 46rem;
+    border-collapse: separate;
+    border-spacing: 0;
+    text-align: start;
+  }
+  .pp-compare th,
+  .pp-compare td {
+    padding: 1.125rem 1.25rem;
+    border-block-start: 1px solid var(--hairline);
+    vertical-align: top;
+    text-align: start;
+  }
+  .pp-compare thead th,
+  .pp-compare thead td {
+    border-block-start: 0;
+    padding-block: 1.5rem 1.125rem;
+    vertical-align: bottom;
+  }
+  .pp-compare tbody th {
+    inline-size: 9rem;
+    color: var(--fg-muted);
+  }
+  @media (min-width: 1024px) {
+    .pp-compare tbody th {
+      inline-size: 11rem;
+    }
+  }
+  .pp-compare td {
+    color: var(--fg-muted);
+  }
+  /* This studio's column: a soft tint and an ink cap. */
+  .pp-compare [data-self] {
+    background: color-mix(in srgb, var(--link) 6%, var(--surface));
+    color: var(--fg);
+  }
+  .pp-compare thead [data-self] {
+    box-shadow: inset 0 2px 0 var(--color-ink);
+  }
+  .pp-compare tr > :first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--surface);
+    padding-inline-start: 1.5rem;
+  }
+  .pp-compare tr > :last-child {
+    padding-inline-end: 1.5rem;
+  }
+  /* From 768px the table fits its panel; below that it keeps a readable
+     width and scrolls. Phone: a narrow pinned name column, so a whole cell
+     shows beside it. */
+  @media (min-width: 768px) {
+    .pp-compare {
+      min-width: 0;
+    }
+  }
+  @media (max-width: 639px) {
+    .pp-compare tbody th {
+      inline-size: 8rem;
+    }
+    .pp-compare tr > :first-child {
+      padding-inline: 1.25rem 0.75rem;
+    }
+  }
+  @media (min-width: 640px) {
+    .pp-compare tr > :first-child {
+      padding-inline-start: 2rem;
+    }
+    .pp-compare tr > :last-child {
+      padding-inline-end: 2rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .pp-compare tr > :first-child {
+      position: static;
+    }
+  }
+
+  /* ------------------------------------------------------------ costs */
+  .costs-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: start;
+    font-variant-numeric: tabular-nums;
+  }
+  .costs-table th {
+    text-align: start;
+  }
+  .costs-table thead th {
+    padding: 0 1rem 0.75rem 0;
+    vertical-align: bottom;
+  }
+  .costs-table tbody th,
+  .costs-table td {
+    padding: 0.875rem 1rem 0.875rem 0;
+    border-top: 1px solid var(--hairline);
+    vertical-align: top;
+  }
+  .costs-table tr > :last-child {
+    padding-inline-end: 0;
+  }
+  .costs-table tbody th {
+    font-weight: 600;
+    color: var(--fg);
+  }
+  .costs-cell-label {
+    display: none;
+  }
+  /* Phone: each row becomes a small block (the item and its cost side by
+     side, who you pay under them). The explicit table roles in the markup keep the
+     table semantics when the display changes. */
+  @media (max-width: 639px) {
+    .costs-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .costs-table,
+    .costs-table tbody {
+      display: block;
+      font-size: var(--text-small);
+      line-height: var(--text-small--line-height);
+    }
+    .costs-table tbody tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 0.25rem 1rem;
+      padding-block: 0.875rem;
+      border-top: 1px solid var(--hairline);
+    }
+    .costs-table tbody th,
+    .costs-table td {
+      display: block;
+      padding: 0;
+      border: 0;
+    }
+    .costs-table td:nth-of-type(1) {
+      text-align: end;
+    }
+    .costs-table td:nth-of-type(2) {
+      grid-column: 1 / -1;
+      font-size: var(--text-small);
+      line-height: var(--text-small--line-height);
+    }
+    .costs-cell-label {
+      display: inline;
+    }
   }
 
   /* --------------------------------------------------------- finder chips */
@@ -52,7 +380,7 @@
     min-block-size: 44px;
     padding: 0.5rem 1rem 0.5rem 0.75rem;
     border: 1px solid var(--edge);
-    border-radius: var(--radius-control);
+    border-radius: 999px;
     background: var(--surface);
     color: var(--fg);
     font-size: 0.9375rem;
@@ -108,85 +436,58 @@
     background: var(--go);
     color: var(--color-white); /* white on starboard-deep 5.39:1 */
   }
-
   /* ------------------------------------------------------- finder result */
   .finder-result {
     position: relative;
     display: block;
-    overflow: hidden;
     padding: 1.5rem;
-    border: 1px solid var(--hairline);
-    border-radius: var(--radius-card);
-    background: var(--surface);
-    box-shadow: var(--shadow-card-day);
   }
   @media (min-width: 640px) {
-    .finder-result { padding: 2rem; }
+    .finder-result {
+      padding: 2rem;
+    }
   }
+  /* Waiting for answers: a flat sheet on the canvas, not yet a card. */
   .finder-result[data-state="empty"] {
+    border-style: dashed;
+    border-color: var(--edge);
     background: transparent;
     box-shadow: none;
   }
-  .finder-result[data-state="result"] {
-    background-image: linear-gradient(to bottom, rgb(255 230 168 / 0.3), rgb(255 230 168 / 0) 8rem);
-  }
-  .finder-result[data-state="result"]::before {
-    content: "";
-    position: absolute;
-    inset-inline: 0;
-    top: 0;
-    height: 2px;
-    background: var(--color-lamp);
-  }
 
-  /* ---------------------------------------------------------- the tables */
-  .finder-rules,
-  .costs-table {
+  /* ------------------------------------------------------- finder rules */
+  .finder-rules {
     width: 100%;
     border-collapse: collapse;
     text-align: start;
     font-variant-numeric: tabular-nums;
   }
-  .finder-rules th,
-  .costs-table th {
-    text-align: start;
-  }
-  .finder-rules th,
-  .costs-table thead th {
+  .finder-rules th {
     padding: 0 1rem 0.75rem 0;
     vertical-align: bottom;
-    font-weight: 560;
+    text-align: start;
   }
-  .finder-rules td,
-  .costs-table tbody th,
-  .costs-table td {
+  .finder-rules td {
     padding: 0.875rem 1rem 0.875rem 0;
     border-top: 1px solid var(--hairline);
     vertical-align: top;
   }
-  .finder-rules tr > :last-child,
-  .costs-table tr > :last-child {
+  .finder-rules tr > :last-child {
     padding-inline-end: 0;
   }
   .finder-rules td:first-child {
     width: 2.25rem;
   }
   @media (min-width: 640px) {
-    .finder-rules td:first-child { width: 3.5rem; }
+    .finder-rules td:first-child {
+      width: 3.5rem;
+    }
   }
   .finder-rules td:last-child {
     width: 38%;
   }
-  .costs-table tbody th {
-    font-weight: 600;
-    color: var(--fg);
-  }
-  .costs-table tbody tr:last-child > * {
-    border-bottom: 1px solid var(--hairline);
-  }
   @media (max-width: 639px) {
-    .finder-rules,
-    .costs-table {
+    .finder-rules {
       font-size: var(--text-small);
       line-height: var(--text-small--line-height);
     }
@@ -207,26 +508,45 @@
   }
 }
 @keyframes finder-check {
-  from { scale: 0.6; }
-  to { scale: 1; }
+  from {
+    scale: 0.6;
+  }
+  to {
+    scale: 1;
+  }
 }
 
 @media (forced-colors: active) {
-  .finder-chip { border: 1px solid ButtonText; }
+  .finder-chip {
+    border: 1px solid ButtonText;
+  }
   .finder-chip:has(.finder-input:checked) {
     border: 2px solid Highlight;
     box-shadow: none;
   }
-  .finder-mark { border-color: ButtonText; }
+  .finder-mark {
+    border-color: ButtonText;
+  }
   .finder-chip:has(.finder-input:checked) .finder-mark {
     forced-color-adjust: none;
     background: Highlight;
     border-color: Highlight;
     color: HighlightText;
   }
-  .rate-lamp,
-  .finder-result[data-state="result"]::before {
+  .pp-reco {
+    border: 1px solid CanvasText;
+  }
+  .pp-tier-lit {
+    border: 2px solid CanvasText;
+  }
+  .pp-night {
+    border: 1px solid CanvasText;
+  }
+  .pp-night-edge {
     forced-color-adjust: none;
     background: CanvasText;
+  }
+  .pp-compare thead [data-self] {
+    border-block-start: 2px solid CanvasText;
   }
 }

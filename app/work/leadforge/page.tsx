@@ -7,8 +7,10 @@ import { breadcrumbList, creativeWork, graph, webPage } from "@/lib/schema";
 import {
   BeaconDot,
   CtaBand,
+  Eyebrow,
   Heading,
   JsonLd,
+  Lede,
   Lit,
   PageHeader,
   Section,
@@ -16,7 +18,7 @@ import {
   TextLink,
 } from "@/components/ui";
 import { BuildNotes, type Note } from "../_components/BuildNotes";
-import { Breadcrumbs, type Crumb } from "../_components/Breadcrumbs";
+import { MoreWork } from "../_components/MoreWork";
 import { WorkShot } from "../_components/WorkShot";
 import { shots } from "../_components/shots";
 
@@ -50,7 +52,7 @@ export default function LeadForgePage() {
     (m) => m !== KIND_LABEL[item.kind] && !leadforge.status.toLowerCase().includes(m.toLowerCase()),
   );
 
-  const crumbs: Crumb[] = [
+  const crumbs = [
     { name: "Work", path: "/work" },
     { name: item.title, path: PATH },
   ];
@@ -82,43 +84,45 @@ export default function LeadForgePage() {
 
   return (
     <>
-      <Breadcrumbs items={crumbs} />
       <PageHeader
-        label={
-          <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <Tag kind="product" />
-            {meta.length > 0 ? <span>{meta.join(" · ")}</span> : null}
-          </span>
-        }
+        crumbs={[{ name: "Work", href: "/work" }]}
+        crumbName={item.title}
+        label="Product"
         title={item.title}
         lede={DEK}
       >
-        {live ? null : (
-          <p className="inline-flex items-center gap-2.5 text-fg-muted">
-            <BeaconDot state="paused" />
-            {leadforge.status}
-          </p>
-        )}
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+          <Tag kind="product" />
+          {live ? null : (
+            <p className="inline-flex items-center gap-2.5 text-fg-muted">
+              <BeaconDot state="paused" />
+              {leadforge.status}
+            </p>
+          )}
+          {meta.length > 0 ? <p className="label text-fg-subtle">{meta.join(" · ")}</p> : null}
+        </div>
       </PageHeader>
 
-      {/* The hairline below splits the space: section-tight on either side of it. */}
-      <Section as="div" tone="night" rhythm="none" className="pt-section-tight pb-section-tight">
+      <Section as="div" id="build-notes" tone="night" rhythm="none" className="py-section">
         <BuildNotes titleId="notes-title" notes={notes} columns={3} />
         <WorkShot shot={shots.leadforgeStore} sizes={SIZES} radius="media" className="mt-stack" />
       </Section>
 
-      {/* No bottom padding: the CTA band below brings its own. */}
-      <Section tone="night" rhythm="none" labelledBy="why-title">
-        <div className="grid gap-6 border-t border-hairline pt-section-tight lg:grid-cols-12 lg:gap-x-10">
-          <div className="lg:col-span-4">
-            <Heading id="why-title">Why it’s here</Heading>
-          </div>
-          <p className="text-body-l text-fg measure lg:col-span-8" data-reveal>
+      {/* One short point on the day surface: eyebrow, H2 and lede, no columns. */}
+      <Section tone="day" id="why" labelledBy="why-title">
+        <div className="max-w-[44rem]">
+          <Eyebrow>Why it’s here</Eyebrow>
+          <Heading id="why-title" className="mt-4">
+            The unglamorous parts.
+          </Heading>
+          <Lede className="mt-5">
             Payments, licensing and testing aren’t glamorous, but they’re what makes software dependable. It’s the same
             care I’d bring to your booking form or online store.
-          </p>
+          </Lede>
         </div>
       </Section>
+
+      <MoreWork current={SLUG} />
 
       <CtaBand
         title={

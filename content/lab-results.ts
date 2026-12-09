@@ -33,18 +33,20 @@ export type LabResults = {
 };
 
 /**
- * Lighthouse 12.8.2 CLI, run 2026-09-23 against a production build
- * (`next build` + `next start`) served on the local machine, before
- * deploying. Mobile form factor with DevTools throttling: 150 ms RTT,
- * ~1.6 Mbps down, 4× CPU slowdown. Metrics rounded up, never down.
- * Re-run after deploying and replace these with the live site's numbers.
+ * Lighthouse 12.8.2 CLI, run 2026-12-09 against a production build
+ * (`next build` + `next start`) of the redesigned site, served on the local
+ * machine before deploying. Mobile form factor with DevTools throttling:
+ * 150 ms RTT, ~1.6 Mbps down, 4× CPU slowdown. Three runs, all 99 / 100 /
+ * 100 / 100; these are the middle run's metrics (LCP 1673–1683 ms across the
+ * three), rounded up, never down. Re-run against the live site when the
+ * domain is attached and replace these with its numbers.
  */
 export const labResults: LabResults | null = {
-  date: "2026-09-23",
+  date: "2026-12-09",
   tool: "Lighthouse 12.8.2",
   device:
-    "mobile emulation with slow-4G network throttling and a 4× slower CPU, against a production build of this site before it went live",
+    "mobile emulation with slow-4G network throttling and a 4× slower CPU, against a production build of this site on my own machine, before deploying it",
   page: "/",
   scores: { performance: 99, accessibility: 100, bestPractices: 100, seo: 100 },
-  metrics: { lcp: 1665, cls: 0, tbt: 23 },
+  metrics: { lcp: 1679, cls: 0, tbt: 23 },
 };

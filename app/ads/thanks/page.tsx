@@ -25,6 +25,7 @@ export default async function AdsThanksPage({
       what="ad"
       nextStep="to collect your offer, logo and photos, and to check your ad fits."
       back={{ href: "/ads#buy", label: "Back to the ads" }}
+      crumb={{ name: "Ads", href: "/ads" }}
     />
   );
 }

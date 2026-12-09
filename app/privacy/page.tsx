@@ -11,7 +11,7 @@ const DESCRIPTION =
   "What the forms and online checkout collect, where it goes, and how to have it deleted. No analytics, no cookies, no third-party scripts.";
 
 /** Bump when this page's substance changes (not on every copy edit elsewhere). */
-const UPDATED_ON = "2026-10-14";
+const UPDATED_ON = "2026-12-09";
 
 export const metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, path: PATH });
 
@@ -77,8 +77,8 @@ const ROWS: { id: string; title: string; body: ReactNode }[] = [
     title: "Paying online",
     body: (
       <p>
-        If you buy Express, you pay on Stripe&rsquo;s checkout page, not on this site. Stripe takes your card details,
-        email, phone number and business name, and shows me the order so I can build your site. I never see your full
+        If you buy Express or an ad, you pay on Stripe&rsquo;s checkout page, not on this site. Stripe takes your card
+        details, email, phone number and business name, and shows me the order so I can start the work. I never see your full
         card number. <TextLink href="https://stripe.com/privacy" standalone={false}>Stripe&rsquo;s privacy policy</TextLink> covers what
         Stripe keeps.
       </p>
@@ -139,13 +139,14 @@ export default function PrivacyPage() {
       />
 
       <PageHeader
-        tone="day"
         label="Privacy"
         title="Privacy, in plain words."
+        crumbs={[]}
+        crumbName="Privacy"
         lede="The short version: no analytics, no cookies, nothing that follows you around the web. The only personal details I get are what you send me through a form."
       />
 
-      <Section tone="day" as="div" rhythm="none" className="pt-section-tight pb-section">
+      <Section tone="day" as="div" rhythm="none" className="pt-section pb-section">
         {/* Plain divs, not <section>s: each row is a short answer under its own
             H2, not a page-level region, so the landmarks list stays short. */}
         <div>

@@ -75,28 +75,24 @@ export default function ContactPage() {
           <div className="min-w-0 lg:col-span-7">
             <LeadForm
               labelledBy="page-title"
-              className="rounded-card border border-hairline bg-surface p-[clamp(1.25rem,0.6667rem+2.5926vw,3rem)] shadow-lift-night"
+              className="panel p-[clamp(1.25rem,0.6667rem+2.5926vw,3rem)]"
             />
           </div>
 
           <aside aria-label="Getting in touch" className="lg:col-span-4 lg:col-start-9">
-            <div className="flex flex-col gap-12 lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
-              <div className="hidden lg:block">
-                <h2 className="label text-fg-muted">
-                  Or reach me directly
-                </h2>
+            <div className="flex flex-col gap-6 lg:sticky lg:top-(--sticky-top)">
+              <div className="panel panel-flat hidden p-6 lg:block">
+                <h2 className="text-h4 font-semibold text-fg">Or reach me directly.</h2>
                 <DirectLine className="mt-3 text-body-l" />
               </div>
 
-              <div>
-                <h2 className="label text-fg-muted">
-                  What happens next
-                </h2>
-                <ol role="list" className="mt-5 flex flex-col">
+              <div className="panel panel-flat p-6">
+                <h2 className="text-h4 font-semibold text-fg">What happens next</h2>
+                <ol role="list" className="mt-4 flex flex-col">
                   {nextSteps.map((step, i) => (
                     <li
                       key={step.title}
-                      className="grid grid-cols-[2.25rem_minmax(0,1fr)] border-t border-hairline py-4 last:border-b"
+                      className="grid grid-cols-[2.25rem_minmax(0,1fr)] border-t border-hairline py-4 first:border-t-0 first:pt-1"
                     >
                       <span aria-hidden="true" className="list-num pt-[0.2rem]">
                         {listNumber(i)}
@@ -108,12 +104,12 @@ export default function ContactPage() {
                     </li>
                   ))}
                 </ol>
-                <TextLink href="/process" arrow className="mt-5 inline-block text-small">
+                <TextLink href="/process" arrow className="mt-2 inline-block text-small">
                   The full process
                 </TextLink>
               </div>
 
-              <div className="hidden rounded-card border border-stop bg-surface p-6 lg:block">
+              <div className="hidden rounded-card border border-stop/55 bg-stop/5 p-6 lg:block">
                 <h2 className="flex items-center gap-2.5 text-h4 font-semibold text-fg">
                   <LifeBuoy aria-hidden="true" strokeWidth={1.75} className="size-5 shrink-0 text-stop" />
                   Website down right now?

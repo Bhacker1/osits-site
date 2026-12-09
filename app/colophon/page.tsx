@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { credits, owner } from "@/content/site";
 import { guarantees } from "@/content/pricing";
 import { meta } from "@/content/meta";
@@ -6,10 +5,12 @@ import { labResults, type LabResults } from "@/content/lab-results";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbList, graph, webPage } from "@/lib/schema";
 import { CtaBand, JsonLd, Lit, PageHeader, TextLink, formatCaptured, listNumber } from "@/components/ui";
+import { SectionNav } from "@/components/ui/SectionNav";
 import { PerfReadout } from "@/components/site/PerfReadout";
 import { PLEDGES, type Pledge } from "../about/_pledges";
 import { SpecSection } from "./_components/SpecSection";
 import { budgets, stack } from "./_spec";
+import "./colophon.css";
 
 const PATH = "/colophon";
 const TITLE = "How this site is built";
@@ -20,12 +21,16 @@ const DESCRIPTION =
 export const metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, path: PATH, ogImage: null });
 
 /*
- * Privacy stance, verified against the repo on 2026-09-22: no next/script or
- * other third-party <script>, no analytics or tag-manager packages, no cookie
- * or storage reads/writes (PerfReadout keeps its numbers in memory), fonts
- * self-hosted by next/font, and next.config.ts sends a Content-Security-Policy
- * that limits scripts, styles, fonts, images and connections to this origin
- * in production. If any of that changes, change this page (and /privacy).
+ * Privacy stance, verified against the repo on 2026-09-22 and again on
+ * 2026-12-09: no next/script or other third-party <script>, no analytics or
+ * tag-manager packages, no cookie reads or writes, fonts self-hosted by
+ * next/font, and next.config.ts sends a Content-Security-Policy that limits
+ * scripts, styles, fonts, images and connections to this origin in
+ * production (form-action also allows Stripe's checkout, for the buy
+ * buttons). Since 2026-10-14 lib/visit-source.ts keeps one "link note" in
+ * sessionStorage (not a cookie) that leaves the browser only with a sent
+ * form (see /privacy, "Tracking"). If any of that changes, change this page
+ * (and /privacy).
  */
 const NONE = ["Analytics", "Cookies", "Ads", "Third-party scripts"] as const;
 
@@ -61,40 +66,27 @@ function LabTest({ r }: { r: LabResults }) {
     ["Total Blocking Time", `${up(r.metrics.tbt)} ms`],
   ];
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <p className="text-body text-fg-muted measure">
         Run on {formatCaptured(r.date)} with {r.tool}, {r.device}
         {r.page ? `, testing ${r.page === "/" ? "the home page" : r.page}` : ""}.
       </p>
-      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-card border border-hairline bg-hairline sm:grid-cols-4">
+      <dl className="cl-stats">
         {scores.map(([term, value]) => (
-          <div key={term} className="flex flex-col gap-1 bg-canvas p-5">
+          <div key={term} className="panel panel-flat">
             <dt className="label text-fg-muted">{term}</dt>
             <dd className="order-first text-h3 font-semibold text-fg tabular-nums">{value}</dd>
           </div>
         ))}
       </dl>
-      <dl className="grid gap-px overflow-hidden rounded-card border border-hairline bg-hairline sm:grid-cols-3">
+      <dl className="cl-stats" data-cols="3">
         {metrics.map(([term, value]) => (
-          <div key={term} className="flex flex-col gap-1 bg-canvas p-5">
+          <div key={term} className="panel panel-flat">
             <dt className="label text-fg-muted">{term}</dt>
             <dd className="order-first text-h3 font-semibold text-fg tabular-nums">{value}</dd>
           </div>
         ))}
       </dl>
-    </div>
-  );
-}
-
-function Rows({ children }: { children: ReactNode }) {
-  return <dl>{children}</dl>;
-}
-
-function Row({ term, children }: { term: ReactNode; children: ReactNode }) {
-  return (
-    <div className="grid gap-x-8 gap-y-1.5 border-b border-hairline py-5 first:pt-0 last:border-b-0 last:pb-0 sm:grid-cols-[minmax(0,11rem)_minmax(0,1fr)]">
-      <dt className="text-body font-semibold text-fg">{term}</dt>
-      <dd className="text-body text-fg-muted">{children}</dd>
     </div>
   );
 }
@@ -104,61 +96,41 @@ export default function ColophonPage() {
 
   const entries: Entry[] = [
     { id: "readout", nav: "Measured live" },
-    ...(labResults ? [{ id: "lab-test", nav: "Last lab test" }] : []),
+    ...(labResults ? [{ id: "lab-test", nav: "Lab test" }] : []),
     { id: "budgets", nav: "Budgets" },
     { id: "stack", nav: "Stack" },
     { id: "type", nav: "Type" },
     { id: "privacy", nav: "Privacy" },
-    { id: "honesty", nav: "Honesty rules" },
+    { id: "honesty", nav: "Honesty" },
     { id: "credits", nav: "Credits" },
   ];
   const index = (id: string) => listNumber(entries.findIndex((e) => e.id === id));
+  // The section bar holds seven at most; Credits, the last entry, is the one left out.
+  const navItems = entries.filter((e) => e.id !== "credits").slice(0, 7).map((e) => ({ id: e.id, label: e.nav }));
 
   return (
     <>
-      <JsonLd
-        data={graph(
-          webPage({ path: PATH, name: TITLE, description: DESCRIPTION }),
-          breadcrumbList([{ name: TITLE, path: PATH }]),
-        )}
-      />
-
       <PageHeader
         label="Colophon"
+        crumbs={[]}
+        crumbName={TITLE}
         title={
           <>
             How this site is <Lit size="display">built.</Lit>
           </>
         }
         lede="This page is the spec sheet: what the site is built with, the targets I hold it to, and where you can check them yourself."
-      >
-        <nav aria-labelledby="on-this-page">
-          <p id="on-this-page" className="label text-fg-subtle">
-            On this page
-          </p>
-          <ol className="mt-2 flex flex-wrap gap-x-5 gap-y-0.5">
-            {entries.map((e) => (
-              <li key={e.id}>
-                <a
-                  href={`#${e.id}`}
-                  className="link-quiet inline-flex min-h-8 items-baseline gap-2 text-small text-fg-muted hover:text-fg"
-                >
-                  <span aria-hidden="true" className="list-num">
-                    {index(e.id)}
-                  </span>
-                  {e.nav}
-                </a>
-              </li>
-            ))}
-          </ol>
-        </nav>
-      </PageHeader>
+      />
+      <SectionNav items={navItems} />
 
       {/* ------------------------------------------------ live readout */}
+      {/* Night: the two measurements are the page's showcase. */}
       <SpecSection
         id="readout"
         index={index("readout")}
+        tone="night"
         first
+        last={!labResults}
         wide
         title="This page, measured in your browser"
         intro={
@@ -180,6 +152,8 @@ export default function ColophonPage() {
         <SpecSection
           id="lab-test"
           index={index("lab-test")}
+          tone="night"
+          last
           title="Last lab test"
           intro={
             <p>
@@ -196,6 +170,7 @@ export default function ColophonPage() {
       <SpecSection
         id="budgets"
         index={index("budgets")}
+        first
         title="Budgets I hold this site to"
         intro={
           <p>
@@ -205,24 +180,21 @@ export default function ColophonPage() {
           </p>
         }
       >
-        <dl>
+        <dl className="cl-budgets">
           {budgets.map((b) => (
-            <div
-              key={b.measure}
-              className="grid gap-x-8 gap-y-1 border-b border-hairline py-5 first:pt-0 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline"
-            >
+            <div key={b.measure} className="panel">
               <dt className="text-body font-semibold text-fg">
                 {b.measure}
-                {b.short ? <span className="font-normal text-fg-subtle"> ({b.short})</span> : null}
+                {b.short ? <span className="block text-small font-normal text-fg-subtle">{b.short}</span> : null}
               </dt>
-              <dd className="text-h4 font-semibold text-fg tabular-nums sm:row-span-2 sm:text-right">{b.target}</dd>{" "}
-              <dd className="text-small text-fg-muted measure">{b.meaning}</dd>
+              <dd className="order-first mb-3 text-h3 font-semibold text-fg tabular-nums">{b.target}</dd>{" "}
+              <dd className="mt-3 text-small text-fg-muted">{b.meaning}</dd>
             </div>
           ))}
-          <div className="grid gap-x-8 gap-y-1 py-5 pb-0 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline">
+          <div className="panel">
             <dt className="text-body font-semibold text-fg">Accessibility</dt>
-            <dd className="text-h4 font-semibold text-fg sm:row-span-2 sm:text-right">Level AA</dd>{" "}
-            <dd className="text-small text-fg-muted measure">
+            <dd className="order-first mb-3 text-h3 font-semibold text-fg">Level AA</dd>{" "}
+            <dd className="mt-3 text-small text-fg-muted">
               The Web Content Accessibility Guidelines, version 2.2, level AA, is the standard I build to. It&rsquo;s a
               target: this site hasn&rsquo;t been independently audited, so I don&rsquo;t claim it complies.
             </dd>
@@ -232,20 +204,18 @@ export default function ColophonPage() {
 
       {/* ------------------------------------------------------- stack */}
       <SpecSection id="stack" index={index("stack")} title="Stack">
-        <Rows>
+        <dl className="cl-rows panel">
           {stack.map((s) => (
-            <Row
-              key={s.name}
-              term={
+            <div key={s.name}>
+              <dt className="font-semibold text-fg">
                 <TextLink href={s.href} variant="quiet">
                   {s.name}
                 </TextLink>
-              }
-            >
-              {s.role}
-            </Row>
+              </dt>
+              <dd className="text-fg-muted">{s.role}</dd>
+            </div>
           ))}
-        </Rows>
+        </dl>
       </SpecSection>
 
       {/* -------------------------------------------------------- type */}
@@ -255,8 +225,8 @@ export default function ColophonPage() {
         title="Type"
         intro={<p>Instrument Sans and Fraunces, served from this site.</p>}
       >
-        <div className="grid gap-px overflow-hidden rounded-card border border-hairline bg-hairline sm:grid-cols-2">
-          <figure className="flex flex-col gap-4 bg-canvas p-6">
+        <div className="cl-type">
+          <figure className="panel">
             <p aria-hidden="true" className="text-display-l font-semibold leading-none text-fg">
               Aa
             </p>
@@ -268,7 +238,7 @@ export default function ColophonPage() {
               </span>
             </figcaption>
           </figure>
-          <figure className="flex flex-col gap-4 bg-canvas p-6">
+          <figure className="panel">
             <p aria-hidden="true" className="lit text-display-l leading-none">
               Aa
             </p>
@@ -281,7 +251,7 @@ export default function ColophonPage() {
             </figcaption>
           </figure>
         </div>
-        <p className="mt-5 text-body text-fg-muted measure">
+        <p className="mt-6 text-body text-fg-muted measure">
           Both fonts are served from this site&rsquo;s own domain, so opening a page doesn&rsquo;t tell a font service
           that you visited. Both are open source, under the SIL Open Font License.
         </p>
@@ -294,14 +264,14 @@ export default function ColophonPage() {
         title="Privacy stance"
         intro={
           <p>
-            Your browser only talks to this site, and the only personal details it sends are the ones you type into a
-            form.
+            While you browse here, your browser only talks to this site. The only personal details it sends are the
+            ones you type into a form, and a form also carries a short note of the link that brought you here.
           </p>
         }
       >
-        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-card border border-hairline bg-hairline">
+        <dl className="cl-stats">
           {NONE.map((thing) => (
-            <div key={thing} className="flex flex-col gap-1 bg-canvas p-5">
+            <div key={thing} className="panel panel-flat">
               <dt className="label text-fg-muted">{thing}</dt>
               <dd className="order-first text-h3 font-semibold text-fg">None</dd>
             </div>
@@ -313,6 +283,7 @@ export default function ColophonPage() {
             load scripts, styles, fonts and images from this site, and connect to nothing else. You can read the policy
             in the response headers of any page, in your browser&rsquo;s developer tools under Network.
           </p>
+          <p>If you buy something online here, you pay on Stripe&rsquo;s own checkout page, not on this site.</p>
           <p>
             <TextLink href="/privacy" arrow>
               What the forms collect and where it goes
@@ -333,16 +304,13 @@ export default function ColophonPage() {
           </p>
         }
       >
-        <ol role="list" className="border-t border-hairline">
+        <ol role="list" className="cl-rules panel">
           {RULES.map((rule, i) => (
-            <li
-              key={rule.lead}
-              className="grid grid-cols-[2.5rem_minmax(0,1fr)] items-baseline gap-x-2 border-b border-hairline py-5"
-            >
-              <span aria-hidden="true" className="list-num">
+            <li key={rule.lead}>
+              <span aria-hidden="true" className="cl-rule-num">
                 {listNumber(i)}
               </span>
-              <p className="text-body text-fg-muted">
+              <p className="pt-1 text-body text-fg-muted">
                 <strong className="font-semibold text-fg">{rule.lead}</strong>{" "}{rule.rest}
               </p>
             </li>
@@ -355,28 +323,53 @@ export default function ColophonPage() {
       </SpecSection>
 
       {/* ----------------------------------------------------- credits */}
-      <SpecSection id="credits" index={index("credits")} title="Credits">
-        <Rows>
-          <Row term="Design and code">
-            Me, {owner.name}, working with AI coding assistants.{" "}
-            <TextLink href="/process#ai-native" arrow>
-              What that means for you
-            </TextLink>
-          </Row>
-          <Row term="Type">
-            Instrument Sans by the Instrument Sans Project Authors. Fraunces by the Fraunces Project Authors. SIL Open
-            Font License 1.1.
-          </Row>
-          <Row term="Icons">
-            Lucide, under the ISC License. A few of its icons come from Feather, under the MIT License.
-          </Row>
-          {credits.portraits ? <Row term="Portraits">{credits.portraits}</Row> : null}
-          {credits.shorelinePhoto ? <Row term="Shoreline photo">{credits.shorelinePhoto}</Row> : null}
-          <Row term="Screenshots">Captured by me on the dates shown.</Row>
-          <Row term="Last updated">
-            <time dateTime={meta.contentUpdatedOn}>{formatCaptured(meta.contentUpdatedOn)}</time>
-          </Row>
-        </Rows>
+      <SpecSection id="credits" index={index("credits")} last title="Credits">
+        <dl className="cl-rows panel">
+          <div>
+            <dt className="font-semibold text-fg">Design and code</dt>
+            <dd className="text-fg-muted">
+              Me, {owner.name}, working with AI coding assistants.{" "}
+              <TextLink href="/process#ai-native" arrow>
+                What that means for you
+              </TextLink>
+            </dd>
+          </div>
+          <div>
+            <dt className="font-semibold text-fg">Type</dt>
+            <dd className="text-fg-muted">
+              Instrument Sans by the Instrument Sans Project Authors. Fraunces by the Fraunces Project Authors. SIL Open
+              Font License 1.1.
+            </dd>
+          </div>
+          <div>
+            <dt className="font-semibold text-fg">Icons</dt>
+            <dd className="text-fg-muted">
+              Lucide, under the ISC License. A few of its icons come from Feather, under the MIT License.
+            </dd>
+          </div>
+          {credits.portraits ? (
+            <div>
+              <dt className="font-semibold text-fg">Portraits</dt>
+              <dd className="text-fg-muted">{credits.portraits}</dd>
+            </div>
+          ) : null}
+          {credits.shorelinePhoto ? (
+            <div>
+              <dt className="font-semibold text-fg">Shoreline photo</dt>
+              <dd className="text-fg-muted">{credits.shorelinePhoto}</dd>
+            </div>
+          ) : null}
+          <div>
+            <dt className="font-semibold text-fg">Screenshots</dt>
+            <dd className="text-fg-muted">Captured by me on the dates shown.</dd>
+          </div>
+          <div>
+            <dt className="font-semibold text-fg">Last updated</dt>
+            <dd className="text-fg-muted">
+              <time dateTime={meta.contentUpdatedOn}>{formatCaptured(meta.contentUpdatedOn)}</time>
+            </dd>
+          </div>
+        </dl>
       </SpecSection>
 
       <CtaBand
@@ -388,6 +381,15 @@ export default function ColophonPage() {
         sub={mockup.body}
         primary={{ href: "/contact", label: "Get a free homepage mockup" }}
         secondary={{ href: "/pricing", label: "See pricing" }}
+      />
+
+      {/* After the header, so the header stays <main>'s first child and slides
+          up under the floating site bar (globals.css, .page-header). */}
+      <JsonLd
+        data={graph(
+          webPage({ path: PATH, name: TITLE, description: DESCRIPTION }),
+          breadcrumbList([{ name: TITLE, path: PATH }]),
+        )}
       />
     </>
   );

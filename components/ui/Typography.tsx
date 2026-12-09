@@ -34,6 +34,31 @@ export function Label({
   );
 }
 
+/* ---------------------------------------------------------------- Eyebrow */
+
+/**
+ * The line above a section heading: a chart label led by a short horizon
+ * tick (lamp on night, saybrook on day). Use `Label` for field and table
+ * labels; use this to open a section or a page.
+ */
+export function Eyebrow({
+  as: Tag = "p",
+  id,
+  className,
+  children,
+}: {
+  as?: ElementType;
+  id?: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <Tag id={id} className={cx("eyebrow", className)}>
+      {children}
+    </Tag>
+  );
+}
+
 /* ---------------------------------------------------------------- Heading */
 
 export type HeadingSize = "display-xl" | "display-l" | "h2" | "h3" | "h4";

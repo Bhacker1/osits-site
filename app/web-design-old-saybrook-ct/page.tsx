@@ -4,9 +4,35 @@ import { callInvite } from "@/content/process";
 import { serviceArea, site } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbList, faqPage, graph, service, webPage } from "@/lib/schema";
-import { CtaBand, Details, EmailText, JsonLd, Lit, PageHeader, TextLink } from "@/components/ui";
-import { MapPin } from "@/components/ui/icons";
-import { ManualSection } from "../process/_components/ManualSection";
+import { SectionNav } from "@/components/ui/SectionNav";
+import {
+  CtaBand,
+  Details,
+  EmailText,
+  JsonLd,
+  Lit,
+  ManualSection,
+  PageHeader,
+  TextLink,
+  listNumber,
+} from "@/components/ui";
+import {
+  CalendarDays,
+  Clock,
+  FilePen,
+  KeyRound,
+  MapPin,
+  MonitorSmartphone,
+  PanelsTopLeft,
+  ShieldCheck,
+  Timer,
+  UserRound,
+  UtensilsCrossed,
+  Wrench,
+  Zap,
+  type LucideIcon,
+} from "@/components/ui/icons";
+import "./guide.css";
 
 const PATH = "/web-design-old-saybrook-ct";
 const TITLE = `Hiring a Web Designer in ${site.town}, ${site.stateAbbr}`;
@@ -15,61 +41,62 @@ const DESCRIPTION = `Web design in ${site.town}, ${site.stateAbbr}: fixed prices
 
 export const metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, path: PATH });
 
-const ON_THIS_PAGE = [
-  { href: "#at-a-glance", label: "At a glance" },
-  { href: "#cost", label: "What it costs" },
-  { href: "#questions", label: "Questions to ask" },
-  { href: "#towns", label: "Towns I serve" },
-  { href: "#businesses", label: "Shoreline businesses" },
-  { href: "#faq", label: "FAQ" },
-] as const;
+/** The guide's name in the breadcrumb trail (the same as its BreadcrumbList item). */
+const CRUMB = `Web design in ${site.town}`;
+
+/** Icons for the "At a glance" terms (content/local.ts); a new term without one gets the pin. */
+const FACT_ICON: Record<string, LucideIcon> = {
+  Who: UserRound,
+  Where: MapPin,
+  What: MonitorSmartphone,
+  Price: FilePen,
+  Timeline: Timer,
+  "Before you pay": PanelsTopLeft,
+  "After launch": Clock,
+  Ownership: KeyRound,
+  "Built with": Zap,
+  Business: ShieldCheck,
+};
+
+/** Icons for the kinds of shoreline business, by the need each card leads with. */
+const BUSINESS_ICON: Record<string, LucideIcon> = {
+  "Restaurants and cafés": UtensilsCrossed,
+  "Marinas, charters and marine services": CalendarDays,
+  "Contractors and trades": Wrench,
+  "Shops, galleries and wellness practices": Clock,
+};
 
 /**
  * The local page: the answer to "web designer in Old Saybrook" for people and
  * for the search engines and AI assistants that answer them. Every fact comes
  * from content/ (local.ts, pricing.ts, site.ts); the FAQPage JSON-LD is built
- * from the same strings the page shows.
+ * from the same strings the page shows. Its headings and sentences are tuned
+ * for search: change the layout here, the words in content/local.ts.
  */
 export default function OldSaybrookPage() {
   return (
     <>
-      <JsonLd
-        data={graph(
-          webPage({ path: PATH, name: TITLE, description: DESCRIPTION }),
-          breadcrumbList([{ name: `Web design in ${site.town}`, path: PATH }]),
-          service({ path: PATH, name: `Web design in ${site.town}, ${site.stateAbbr}`, description: summary }),
-          faqPage(PATH, localFaq),
-        )}
-      />
-
       <PageHeader
-        tone="day"
         label={`${site.town}, ${site.stateAbbr}`}
+        crumbs={[]}
+        crumbName={CRUMB}
         title={
           <>
             Hiring a web designer in {site.town}? <Lit size="display">Start here.</Lit>
           </>
         }
         lede={`What a website costs on ${serviceArea.inPerson}, what to ask any designer before you sign, and plain answers about mine.`}
-      >
-        <nav aria-labelledby="on-this-page">
-          <p id="on-this-page" className="label text-fg-subtle">
-            On this page
-          </p>
-          <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-0.5">
-            {ON_THIS_PAGE.map((item) => (
-              <li key={item.href}>
-                <a
-                  href={item.href}
-                  className="link-quiet inline-flex min-h-8 items-center text-small text-fg-muted hover:text-fg"
-                >
-                  {item.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </PageHeader>
+      />
+      <SectionNav
+        items={[
+          { id: "at-a-glance", label: "At a glance" },
+          { id: "cost", label: "Cost" },
+          { id: "questions", label: "Questions to ask" },
+          { id: "towns", label: "Towns" },
+          { id: "businesses", label: "Businesses" },
+          { id: "faq", label: "FAQ" },
+        ]}
+      />
 
       {/* ---------------------------------------------------- at a glance */}
       <ManualSection
@@ -78,18 +105,26 @@ export default function OldSaybrookPage() {
         label="At a glance"
         title={
           <>
-            Web design in {site.town}, <Lit>{site.stateAbbr}.</Lit>
+            Web design in {site.town}, {site.stateAbbr}.
           </>
         }
       >
         <p className="text-body-l text-fg measure">{summary}</p>
-        <dl className="mt-8 divide-y divide-hairline overflow-hidden rounded-card border border-hairline bg-surface shadow-card-day">
-          {facts.map((f) => (
-            <div key={f.term} className="grid gap-1 px-5 py-4 sm:grid-cols-[9.5rem_minmax(0,1fr)] sm:gap-6 sm:px-6">
-              <dt className="label text-fg-muted sm:pt-1">{f.term}</dt>
-              <dd className="text-fg">{f.detail}</dd>
-            </div>
-          ))}
+        <dl className="wd-facts panel mt-8">
+          {facts.map((f) => {
+            const Icon = FACT_ICON[f.term] ?? MapPin;
+            return (
+              <div key={f.term}>
+                <dt>
+                  <span className="icon-tile" aria-hidden="true">
+                    <Icon strokeWidth={1.75} />
+                  </span>
+                  <span className="label text-fg-subtle">{f.term}</span>
+                </dt>
+                <dd className="text-fg">{f.detail}</dd>
+              </div>
+            );
+          })}
         </dl>
         <p className="mt-6 text-fg-muted">
           Call{" "}
@@ -111,37 +146,41 @@ export default function OldSaybrookPage() {
         title="What a website costs here."
         intro="Fixed fees, published. The number is where each package starts; your proposal lists every line item and the total before you sign."
       >
-        <div className="overflow-hidden rounded-card border border-hairline bg-surface shadow-card-day">
-          <table className="w-full border-collapse text-left">
-            <caption className="sr-only">
-              {site.name} website packages, starting prices and typical timelines
-            </caption>
-            <thead>
-              <tr className="border-b border-hairline">
-                <th scope="col" className="label px-5 py-3 font-normal text-fg-muted sm:px-6">
-                  Package
-                </th>
-                <th scope="col" className="label px-3 py-3 font-normal text-fg-muted">
-                  From
-                </th>
-                <th scope="col" className="label px-5 py-3 font-normal text-fg-muted sm:px-6">
-                  Typically takes
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-hairline">
-              {tiers.map((t) => (
-                <tr key={t.id} className="align-top">
-                  <th scope="row" className="px-5 py-4 font-normal sm:px-6">
-                    <span className="block font-semibold text-fg">{t.name}</span>
-                    <span className="mt-1 block text-small text-fg-muted">{t.goodFor}</span>
+        <div className="wd-table panel">
+          {/* Scrolls sideways on a phone, so it is a named, focusable region
+              (keyboard users can scroll it too). */}
+          <div className="wd-table-scroll" role="region" aria-labelledby="cost-table-caption" tabIndex={0}>
+            <table>
+              <caption id="cost-table-caption" className="sr-only">
+                {site.name} website packages, starting prices and typical timelines
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col" className="label font-semibold text-fg-subtle">
+                    Package
                   </th>
-                  <td className="px-3 py-4 font-semibold text-fg tabular-nums">{t.priceLabel}</td>
-                  <td className="whitespace-nowrap px-5 py-4 text-fg-muted sm:px-6">{weeks(t)}</td>
+                  <th scope="col" className="label font-semibold text-fg-subtle">
+                    From
+                  </th>
+                  <th scope="col" className="label font-semibold text-fg-subtle">
+                    Typically takes
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {tiers.map((t) => (
+                  <tr key={t.id}>
+                    <th scope="row" className="font-normal">
+                      <span className="block text-h4 font-semibold text-fg">{t.name}</span>
+                      <span className="mt-1 block text-small text-fg-muted">{t.goodFor}</span>
+                    </th>
+                    <td className="whitespace-nowrap text-h4 font-semibold text-fg tabular-nums">{t.priceLabel}</td>
+                    <td className="whitespace-nowrap text-fg-muted">{weeks(t)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
         <p className="mt-6 text-fg-muted measure">
           {`After launch, hosting typically costs ${ongoing.hostingLabel}, billed to your own account. A care plan is optional, from ${ongoing.carePlanLabel}.`}
@@ -166,34 +205,30 @@ export default function OldSaybrookPage() {
         }
         intro="Including me. Here’s why each one matters, and my answer."
       >
-        <div
-          aria-hidden="true"
-          className="hidden gap-x-10 pb-4 lg:grid lg:grid-cols-[minmax(0,4fr)_minmax(0,4fr)_minmax(0,5fr)]"
-        >
-          <span className="label text-fg-subtle">Ask</span>
-          <span className="label text-fg-subtle">Why it matters</span>
-          <span className="label text-fg-subtle lg:border-l lg:border-transparent lg:pl-10">My answer</span>
-        </div>
-        <ol role="list">
-          {questions.map((item) => (
-            <li
-              key={item.q}
-              className="grid gap-y-4 border-t border-hairline py-7 lg:grid-cols-[minmax(0,4fr)_minmax(0,4fr)_minmax(0,5fr)] lg:gap-x-10 lg:py-9"
-            >
-              <h3 className="text-h4 font-semibold text-fg">{item.q}</h3>
-              <div>
-                <p className="label text-fg-muted lg:sr-only">Why it matters</p>
-                <p className="mt-1.5 text-fg-muted lg:mt-0">{item.why}</p>
+        <ol role="list" className="wd-questions">
+          {questions.map((item, i) => (
+            <li key={item.q} className="wd-question panel">
+              <div className="wd-question-head">
+                <span aria-hidden="true" className="wd-num">
+                  {listNumber(i)}
+                </span>
+                <h3 className="pt-1.5 text-h4 font-semibold text-fg">{item.q}</h3>
               </div>
-              <div className="lg:border-l lg:border-hairline lg:pl-10">
-                <p className="label text-fg-muted lg:sr-only">My answer</p>
-                <p className="mt-1.5 text-fg lg:mt-0">{item.mine}</p>
-                {item.link ? (
-                  <p className="mt-3">
-                    <TextLink href={item.link.href}>{item.link.label}</TextLink>
-                  </p>
-                ) : null}
+              <div className="wd-why">
+                <p className="label text-fg-subtle">Why it matters</p>
+                <p className="mt-1.5 text-fg-muted">{item.why}</p>
               </div>
+              <div className="wd-mine">
+                <p className="label text-fg-subtle">My answer</p>
+                <p className="mt-1.5 text-fg">{item.mine}</p>
+              </div>
+              {item.link ? (
+                <p className="wd-question-link">
+                  <TextLink href={item.link.href} arrow>
+                    {item.link.label}
+                  </TextLink>
+                </p>
+              ) : null}
             </li>
           ))}
         </ol>
@@ -206,13 +241,10 @@ export default function OldSaybrookPage() {
         title="Towns I serve in person."
         intro={`I’m based in ${site.town}. In these towns I’ll meet you at your business; anywhere else, the project runs by phone and online.`}
       >
-        <ul role="list" aria-label="Towns served in person" className="flex flex-wrap gap-2.5">
+        <ul role="list" aria-label="Towns served in person" className="wd-towns">
           {serviceArea.towns.map((town) => (
-            <li
-              key={town}
-              className="inline-flex min-h-10 items-center gap-2 rounded-full border border-hairline bg-surface px-4 text-fg shadow-card-day"
-            >
-              <MapPin aria-hidden="true" strokeWidth={1.75} className="size-4 shrink-0 text-link" />
+            <li key={town} className="panel panel-flat">
+              <MapPin aria-hidden="true" strokeWidth={1.75} />
               {`${town}, ${site.stateAbbr}`}
             </li>
           ))}
@@ -226,13 +258,19 @@ export default function OldSaybrookPage() {
         title="What your site needs to do."
         intro="Shoreline towns run on two seasons, and the site has to work for summer visitors and year-round customers alike."
       >
-        <ul role="list" className="grid gap-4 sm:grid-cols-2">
-          {businessTypes.map((b) => (
-            <li key={b.title} className="rounded-card border border-hairline bg-surface p-6 shadow-card-day">
-              <h3 className="text-h4 font-semibold text-fg">{b.title}</h3>
-              <p className="mt-3 text-fg-muted">{b.body}</p>
-            </li>
-          ))}
+        <ul role="list" className="wd-business">
+          {businessTypes.map((b) => {
+            const Icon = BUSINESS_ICON[b.title] ?? MapPin;
+            return (
+              <li key={b.title} className="panel">
+                <span className="icon-tile">
+                  <Icon aria-hidden="true" strokeWidth={1.75} />
+                </span>
+                <h3 className="mt-5 text-h4 font-semibold text-fg">{b.title}</h3>
+                <p className="mt-3 text-fg-muted">{b.body}</p>
+              </li>
+            );
+          })}
         </ul>
       </ManualSection>
 
@@ -243,7 +281,7 @@ export default function OldSaybrookPage() {
         label="Questions"
         title={
           <>
-            Web design in {site.town}, <Lit>answered.</Lit>
+            Web design in {site.town}, answered.
           </>
         }
       >
@@ -261,6 +299,17 @@ export default function OldSaybrookPage() {
         sub={callInvite}
         primary={{ href: "/contact", label: "Get a free homepage mockup" }}
         secondary={{ href: "/pricing", label: "See pricing" }}
+      />
+
+      {/* After the header, so the header stays <main>'s first child and slides
+          up under the floating site bar (globals.css, .page-header). */}
+      <JsonLd
+        data={graph(
+          webPage({ path: PATH, name: TITLE, description: DESCRIPTION }),
+          breadcrumbList([{ name: `Web design in ${site.town}`, path: PATH }]),
+          service({ path: PATH, name: `Web design in ${site.town}, ${site.stateAbbr}`, description: summary }),
+          faqPage(PATH, localFaq),
+        )}
       />
     </>
   );

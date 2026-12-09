@@ -1,6 +1,7 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { promises, steps, supportLine } from "@/content/process";
-import { Heading, Label, Lede, Section, TextLink, listNumber } from "@/components/ui";
+import { Eyebrow, Heading, Lede, LinkButton, Section, TextLink, listNumber } from "@/components/ui";
+import { Search } from "@/components/ui/icons";
 
 type PromiseRow = (typeof promises)[number];
 
@@ -9,9 +10,11 @@ function CheckText({ p }: { p: PromiseRow }) {
   const link = "link" in p ? p.link : undefined;
   if (!link) return <>{p.howToCheck}</>;
   const at = p.howToCheck.indexOf(link.label);
-  const anchor: ReactNode = <TextLink href={link.href} standalone={false}>
+  const anchor: ReactNode = (
+    <TextLink href={link.href} standalone={false}>
       {link.label}
-    </TextLink>;
+    </TextLink>
+  );
   if (at === -1) {
     return (
       <>
@@ -29,81 +32,72 @@ function CheckText({ p }: { p: PromiseRow }) {
 }
 
 /**
- * How it works (day), SPEC §4.4: the offer line, the five steps on a course
- * line (it draws itself as you scroll, CSS only; the text never moves), the
- * support line, and the four promises with how to check each one.
+ * How it works (day): the five steps as a numbered course (a line runs
+ * through the numbers; the text never moves), the support line, then the
+ * four promises as cards, each ending in how you can check it yourself.
  * Pricing follows under a hairline, so this section ends pb-section-tight
  * (the space is split around the rule; components/README.md §2).
  */
 export function HowItWorks() {
   return (
     <Section tone="day" id="how-it-works" labelledBy="how-title" rhythm="none" className="pt-section pb-section-tight">
-      <div className="max-w-[44rem]">
-        <Label>How it works</Label>
-        <Heading id="how-title" className="mt-3">
-          See your new homepage before you pay a cent.
-        </Heading>
-        <Lede className="mt-5">Every project runs the same way, whichever package you choose.</Lede>
+      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
+        <div className="max-w-[44rem]">
+          <Eyebrow>How it works</Eyebrow>
+          <Heading id="how-title" className="mt-4">
+            See your new homepage before you pay a cent.
+          </Heading>
+          <Lede className="mt-5">Every project runs the same way, whichever package you choose.</Lede>
+        </div>
+        <LinkButton href="/process" variant="ghost" arrow>
+          The full process
+        </LinkButton>
       </div>
 
       {/* role="list": Safari drops list semantics when list-style is none. */}
       <ol role="list" className="hw-course mt-stack">
         {steps.map((step, i) => (
-          <li key={step.n} className="hw-step" style={{ "--i": i } as CSSProperties}>
-            <span className="hw-waypoint" aria-hidden="true" />
-            <p className="list-num" aria-hidden="true">
+          <li key={step.n} className="hw-step">
+            <p className="hw-num" aria-hidden="true">
               {listNumber(i)}
             </p>
-            <h3 className="mt-2 text-h4 font-semibold text-fg">{step.title}</h3>
+            <h3 className="text-h4 font-semibold text-fg">{step.title}</h3>
             <p className="mt-2 text-small text-fg-muted">{step.body}</p>
           </li>
         ))}
       </ol>
 
-      <p className="hw-support mt-12 text-fg measure lg:mt-14">{supportLine}</p>
+      <p className="hw-support mt-10 text-fg lg:mt-12">{supportLine}</p>
 
       <div className="mt-16 lg:mt-20">
-        <div className="grid gap-x-10 gap-y-3 lg:grid-cols-12 lg:items-end">
-          <h3 id="promises-title" className="text-h3 font-semibold text-fg lg:col-span-5">
+        <div className="max-w-[44rem]">
+          <h3 id="promises-title" className="text-h3 font-semibold text-fg">
             Promises you can check.
           </h3>
-          <p className="text-fg-muted measure lg:col-span-7">
+          <p className="mt-3 text-fg-muted">
             Every studio says &ldquo;fast&rdquo; and &ldquo;easy to find.&rdquo; Here&rsquo;s what I do, and how
             you can check it without taking my word for it.
           </p>
         </div>
 
-        <div className="mt-8" data-reveal="">
-          <div className="hw-promise-head" aria-hidden="true">
-            <span>Promise</span>
-            <span>What I do</span>
-            <span>How you can check</span>
-          </div>
-          <ul role="list" aria-labelledby="promises-title" className="hw-promises">
-            {promises.map((p) => (
-              <li key={p.promise} className="hw-promise">
-                <h4 className="text-h4 font-semibold text-fg">{p.promise}</h4>
-                <div>
-                  <p className="hw-cell-label label text-fg-subtle">What I do</p>
-                  <p className="text-small text-fg-muted">{p.whatIDo}</p>
-                </div>
-                <div>
-                  <p className="hw-cell-label label text-fg-subtle">How you can check</p>
-                  <p className="text-small text-fg">
+        <ul role="list" aria-labelledby="promises-title" className="hw-promises mt-8" data-reveal="">
+          {promises.map((p) => (
+            <li key={p.promise} className="hw-promise panel">
+              <h4 className="text-h4 font-semibold text-fg">{p.promise}</h4>
+              <p className="mt-2 text-small text-fg-muted">{p.whatIDo}</p>
+              <div className="hw-check">
+                <Search aria-hidden="true" strokeWidth={1.75} className="mt-0.5 size-4 shrink-0 text-link" />
+                <p className="text-small text-fg">
+                  <span className="label block text-fg-subtle">How you can check</span>
+                  <span className="mt-1 block">
                     <CheckText p={p} />
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
+                  </span>
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
       </div>
-
-      <p className="mt-8">
-        <TextLink href="/process" arrow className="inline-flex min-h-11 items-center font-semibold">
-          The full process
-        </TextLink>
-      </p>
     </Section>
   );
 }

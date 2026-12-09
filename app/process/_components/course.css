@@ -1,151 +1,336 @@
 /*
- * /process — the course line (concept-A §3.3 #4), vertical at every width.
+ * /process, Night Harbor second edition. Route-local: tokens and the shared
+ * pieces (.panel, .icon-tile, .eyebrow) come from globals.css. home.css is
+ * not loaded here, so the course's look (the numbered circles on a line, as
+ * on the home page's "How it works") is restated below under pc-*.
  *
- * Each step owns one segment of the line, from its waypoint to the next.
- * Under it runs a dashed "planned course" track (dashed = not yet sailed,
- * the same convention as the concept frames); the lit segment is the solid
- * line drawn over it.
+ * The course: five numbered steps, each a panel. From 640px the numbers sit
+ * on a rail to the left of the panels and a still line runs through them;
+ * on a phone the number sits inside its panel and there is no rail. The
+ * line never moves and the text never moves.
  *
- * Static by default: the whole course is drawn and every waypoint is lit.
- * Where scroll-driven animations exist and motion is allowed, each segment
- * draws as it passes a reading line 60% down the viewport, and each waypoint
- * lights when it reaches that line. Text is never animated.
- *
- * Contrast (day): lit line + waypoint saybrook on salt 6.72:1; unlit
- * waypoint edge-day on salt 3.79:1; the dashed track is decorative.
+ * Contrast (WCAG relative luminance)
+ *   step numbers: saybrook on its 10% tint over sail 6.1 (day)
+ *   "What you get" box: ink / tideline on the 4% ink tint over sail ≥ 5.4
+ *   promises (night band): moonlight / fog / mist on the glass panel over
+ *     harbor ≥ 5.4; links sound on it ≥ 8
+ *   emergency panel: port-deep text on sail 6.57
  */
 
 /* Same layer order as globals.css, so this file can never reorder layers. */
 @layer theme, base, components, utilities;
 
 @layer components {
-  .course {
+  /* ------------------------------------------------------------- course */
+  .pc-course {
+    display: grid;
+    gap: 1.25rem;
     list-style: none;
-    margin: 0;
-    padding: 0;
+  }
+  .pc-step {
+    position: relative;
+  }
+  .pc-num {
+    position: absolute;
+    z-index: 1;
+    top: 1.5rem;
+    left: 1.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border: 1px solid color-mix(in srgb, var(--link) 30%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--link) 10%, var(--color-sail));
+    color: var(--link);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+  }
+  .pc-card {
+    padding: 1.5rem;
+  }
+  /* Phone: the number sits inside the panel, beside the title. */
+  .pc-title {
+    display: flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    padding-inline-start: 3.75rem;
+  }
+  /* The step's title and body, then what you get / what I need in a soft box. */
+  .pc-give {
+    display: grid;
+    margin-block-start: 1.5rem;
+    padding: 0.25rem 1.25rem;
+    border-radius: var(--radius-control);
+    background: var(--tint);
+  }
+  .pc-give > div {
+    padding-block: 1rem;
+  }
+  .pc-give > div + div {
+    border-block-start: 1px solid var(--hairline);
   }
 
-  .course-step {
-    --wp: 11px; /* waypoint diameter */
-    --wp-c: 1rem; /* waypoint centre = half the 2rem row the step number sits in */
-    --wp-gap: 5px; /* air between a waypoint and the line */
-    position: relative;
-    padding-inline-start: 2.75rem;
-    padding-block-end: clamp(3rem, 2.5rem + 2.2222vw, 4.5rem);
-    view-timeline: --course-step block;
-  }
-  .course-step:last-child {
-    padding-block-end: 0;
+  @media (min-width: 640px) {
+    .pc-course {
+      gap: 1.5rem;
+    }
+    /* The rail: number on the left, the panel beside it. */
+    .pc-step {
+      display: grid;
+      grid-template-columns: 3rem minmax(0, 1fr);
+      column-gap: 1.25rem;
+    }
+    .pc-num {
+      position: relative;
+      top: auto;
+      left: auto;
+      inline-size: 3rem;
+      block-size: 3rem;
+      margin-block-start: 2rem;
+    }
+    /* The course line, from under this number to the next one. */
+    .pc-step:not(:last-child)::before {
+      content: "";
+      position: absolute;
+      left: calc(1.5rem - 0.5px);
+      top: calc(2rem + 3rem + 0.375rem);
+      bottom: calc(-1.5rem - 2rem + 0.375rem);
+      inline-size: 1px;
+      background: linear-gradient(180deg, color-mix(in srgb, var(--link) 45%, transparent), var(--hairline));
+    }
+    .pc-card {
+      padding: 2rem;
+    }
+    .pc-title {
+      display: block;
+      min-block-size: 0;
+      padding-inline-start: 0;
+    }
+    .pc-give {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: 1.5rem;
+      padding-block: 0;
+    }
+    .pc-give > div {
+      padding-block: 1.125rem;
+    }
+    .pc-give > div + div {
+      border-block-start: 0;
+    }
   }
   @media (min-width: 1024px) {
-    .course-step {
-      padding-inline-start: 4rem;
+    .pc-step {
+      grid-template-columns: 3.5rem minmax(0, 1fr);
+      column-gap: 1.75rem;
+    }
+    .pc-num {
+      inline-size: 3.5rem;
+      block-size: 3.5rem;
+      margin-block-start: 2.25rem;
+      font-size: 1rem;
+    }
+    .pc-step:not(:last-child)::before {
+      left: calc(1.75rem - 0.5px);
+      top: calc(2.25rem + 3.5rem + 0.375rem);
+      bottom: calc(-1.5rem - 2.25rem + 0.375rem);
+    }
+    /* Title and body on the left, the box on the right. */
+    .pc-card {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      align-items: start;
+      column-gap: 2.5rem;
+      padding: 2.25rem;
+    }
+    .pc-give {
+      grid-template-columns: minmax(0, 1fr);
+      margin-block-start: 0;
+      padding-block: 0.25rem;
+    }
+    .pc-give > div {
+      padding-block: 1rem;
+    }
+    .pc-give > div + div {
+      border-block-start: 1px solid var(--hairline);
     }
   }
 
-  .course-waypoint {
-    position: absolute;
-    inset-inline-start: 0;
-    top: calc(var(--wp-c) - var(--wp) / 2);
-    width: var(--wp);
-    height: var(--wp);
-    border: 1.5px solid currentColor;
-    border-radius: 999px;
-    background: var(--canvas);
-    color: var(--lit);
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--lit) 14%, transparent);
+  /* The support periods, under the course (as on the home page). */
+  .pc-support {
+    max-inline-size: 56rem;
+    padding: 1rem 1.25rem;
+    border-inline-start: 2px solid var(--link);
+    border-radius: 0 var(--radius-control) var(--radius-control) 0;
+    background: color-mix(in srgb, var(--link) 6%, transparent);
   }
-  /* The waypoint glyph: a ring with a 3px dot (concept-A §2.8). */
-  .course-waypoint::after {
+
+  /* ----------------------------------------------------------- promises */
+  .pc-promises {
+    display: grid;
+    gap: 1.25rem;
+    list-style: none;
+  }
+  .pc-promise {
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem;
+  }
+  .pc-check {
+    display: flex;
+    gap: 0.75rem;
+    margin-block-start: auto;
+    padding-block-start: 1.25rem;
+  }
+  .pc-promise > p + .pc-check {
+    margin-block-start: 1.5rem;
+    border-block-start: 1px solid var(--panel-edge);
+  }
+  @media (min-width: 768px) {
+    .pc-promises {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+    .pc-promise {
+      padding: 2rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .pc-promise {
+      padding: 2.25rem;
+    }
+  }
+
+  /* ------------------------------------------------- AI-native: two sides */
+  .pc-sides {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .pc-side {
+    padding: 1.5rem;
+  }
+  @media (min-width: 640px) {
+    .pc-sides {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .pc-side {
+      padding: 2rem;
+    }
+  }
+  .pc-side-list {
+    display: grid;
+    gap: 0.75rem;
+    list-style: none;
+  }
+  .pc-side-list > li {
+    display: flex;
+    gap: 0.75rem;
+  }
+  /* A short dash as the bullet: edge on the AI side, the lit colour on mine. */
+  .pc-side-list > li::before {
+    content: "";
+    flex: none;
+    inline-size: 0.75rem;
+    block-size: 1px;
+    margin-block-start: 0.8em;
+    background: var(--edge);
+  }
+  .pc-side-list[data-mine] > li::before {
+    block-size: 2px;
+    background: var(--lit);
+  }
+
+  /* ------------------------------------------------------------ handover */
+  .pc-keys {
+    display: grid;
+    gap: 1rem;
+    list-style: none;
+  }
+  .pc-keys > li {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+  }
+  @media (min-width: 640px) {
+    .pc-keys {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+    .pc-keys > li {
+      padding: 1.25rem 1.5rem;
+    }
+  }
+
+  /* --------------------------------------------------- support, emergency */
+  .pc-after {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+  .pc-after > section {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    padding: 1.5rem;
+  }
+  @media (min-width: 640px) {
+    .pc-after > section {
+      padding: 2rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .pc-after {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+    .pc-after > section {
+      padding: 2.25rem;
+    }
+  }
+  /* The emergency panel: a port-red hairline on its top edge. */
+  .pc-emergency::before {
     content: "";
     position: absolute;
-    inset: 0;
-    margin: auto;
-    width: 3px;
-    height: 3px;
-    border-radius: 999px;
-    background: currentColor;
-  }
-
-  .course-track,
-  .course-lit {
-    position: absolute;
-    inset-inline-start: calc(var(--wp) / 2 - 0.5px);
-    width: 1px;
-    top: calc(var(--wp-c) + var(--wp) / 2 + var(--wp-gap));
-    /* ends just above the next step's waypoint */
-    bottom: calc(var(--wp) / 2 + var(--wp-gap) - var(--wp-c));
+    inset-inline: 1.25rem;
+    top: -1px;
+    block-size: 2px;
+    border-radius: 2px;
+    background: var(--stop);
     pointer-events: none;
   }
-  .course-track {
-    background: repeating-linear-gradient(
-      to bottom,
-      color-mix(in srgb, var(--edge) 70%, transparent) 0 3px,
-      transparent 3px 7px
-    );
+  .pc-situations {
+    display: grid;
+    gap: 0.5rem;
+    list-style: none;
   }
-  .course-lit {
-    background: var(--lit);
-    transform-origin: top center;
+  .pc-situations > li {
+    display: flex;
+    gap: 0.75rem;
   }
-}
-
-@keyframes course-draw {
-  from { scale: 1 0; }
-  to { scale: 1 1; }
-}
-@keyframes course-light {
-  from {
-    color: var(--edge);
-    box-shadow: 0 0 0 4px transparent;
-  }
-  to {
-    color: var(--lit);
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--lit) 14%, transparent);
-  }
-}
-
-@layer components {
-  @media (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) {
-      /* Lit length = the part of the step above the reading line (60vh). */
-      .course-lit {
-        animation: course-draw linear both;
-        animation-timeline: --course-step;
-        animation-range: cover 40vh cover calc(100% - 60vh);
-      }
-      /* The waypoint lights as the step's top reaches the reading line. */
-      .course-waypoint {
-        animation: course-light linear both;
-        animation-timeline: --course-step;
-        animation-range: cover 40vh cover calc(40vh + 1.5rem);
-      }
-    }
+  .pc-situations > li::before {
+    content: "";
+    flex: none;
+    inline-size: 0.75rem;
+    block-size: 2px;
+    margin-block-start: 0.75em;
+    background: var(--stop);
   }
 }
 
 @media (forced-colors: active) {
-  .course-lit,
-  .course-waypoint {
-    animation: none;
+  .pc-num {
+    border: 1px solid CanvasText;
   }
-  .course-waypoint {
+  .pc-step::before,
+  .pc-emergency::before {
     forced-color-adjust: none;
-    color: CanvasText;
-    background: Canvas;
-    box-shadow: none;
-  }
-  .course-lit {
     background: CanvasText;
   }
-  .course-track {
-    background: none;
-  }
-}
-
-@media print {
-  .course-lit,
-  .course-waypoint {
-    animation: none;
+  .pc-support {
+    border-inline-start-color: CanvasText;
   }
 }

@@ -6,15 +6,20 @@ import { LinkButton, cx, toneClass } from "@/components/ui";
 import { BuyButton } from "@/components/checkout/BuyButton";
 
 /**
- * The Express offer: the one thing on the site you can buy outright. A night
- * card on the day pricing sections, so it stands apart from the three
- * "from" packages (which start with a call): lamp top edge, "Buy online"
- * chip, flat price, and a Buy button that goes straight to Stripe Checkout,
- * then "or" and a link to /contact for bigger projects.
+ * The Express offer: the one website you can buy outright. A night card on
+ * the day pricing sections, so it stands apart from the three "from"
+ * packages (which start with a call): lamp hairline along the top, the
+ * shared ambient light, a "Buy online" chip, and the flat price in a glass
+ * box with the Buy button, then "or" and a link to /contact for bigger
+ * projects. Styles: app/pricing/_components/pricing.css (.pp-night).
  *
- * Rendered with id="express" on /pricing (above the rate card; Stripe's
- * cancel_url target) and on the home page's pricing section (the hero's
- * "What's included" link).
+ * Rendered with id="express" on /pricing (Stripe's cancel_url target, and
+ * where the home page's Express card and the hero's "What's included" link
+ * go).
+ *
+ * Source order is intro → price box → what you get, so on a phone the
+ * button sits right under the pitch; from 1024px the price box takes the
+ * right-hand column beside both.
  *
  * checkoutReady() is read at build time, so the button only appears in a
  * deployment that has STRIPE_SECRET_KEY. Without it, the CTA is the usual
@@ -23,36 +28,33 @@ import { BuyButton } from "@/components/checkout/BuyButton";
 export function ExpressOffer({ id, titleId }: { id?: string; titleId: string }) {
   const ready = checkoutReady();
   return (
-    <article
-      id={id}
-      aria-labelledby={titleId}
-      className={cx(toneClass("night"), "relative overflow-hidden rounded-media shadow-card-day")}
-    >
-      <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-lamp" />
-      <div className="grid gap-x-6 gap-y-8 p-6 sm:p-10 lg:grid-cols-12 lg:p-12">
-        <div className="lg:col-span-5 lg:row-start-1">
-          <span className="label inline-flex min-h-7 items-center rounded-chip bg-lamp px-2.5 py-1 text-ink">
-            {ready ? "Buy online" : "New"}
-          </span>
-          <h3 id={titleId} className="mt-5 text-h3 font-semibold text-fg">
+    <article id={id} aria-labelledby={titleId} className={cx(toneClass("night"), "pp-night")}>
+      <div className="ambient" aria-hidden="true" />
+      <span aria-hidden="true" className="pp-night-edge" />
+      <div className="grid gap-x-12 gap-y-8 p-6 sm:p-10 lg:grid-cols-12 lg:p-12">
+        <div className="lg:col-span-7">
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <span className="label inline-flex min-h-7 items-center rounded-full bg-lamp px-3 py-1 text-ink">
+              {ready ? "Buy online" : "New"}
+            </span>
+            {express.timeline ? (
+              <span className="label inline-flex items-center gap-2 text-fg-muted">
+                <Timer aria-hidden="true" strokeWidth={1.75} className="size-4 shrink-0 text-lit" />
+                {express.timeline}
+              </span>
+            ) : null}
+          </p>
+          <h3 id={titleId} className="mt-6 text-h2 font-semibold text-fg">
             {express.name}
           </h3>
-          <p className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <p className="lede mt-4">{express.forWhom}</p>
+        </div>
+
+        <div className="panel panel-flat flex flex-col gap-5 self-start p-6 sm:p-8 lg:col-span-5 lg:row-span-2">
+          <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <span className="text-price font-semibold tabular-nums text-lit">{express.priceLabel}</span>
             <span className="label text-fg-muted">Flat price, paid up front</span>
           </p>
-          <p className="mt-4 text-body-l text-fg measure">{express.forWhom}</p>
-          {express.timeline ? (
-            <p className="label mt-5 flex items-center gap-2 text-fg-muted">
-              <Timer aria-hidden="true" strokeWidth={1.75} className="size-4 shrink-0" />
-              {express.timeline}
-            </p>
-          ) : null}
-        </div>
-
-        {/* Second in the source, so on a phone the button sits right under
-            the price; from lg it is placed in the third column. */}
-        <div className="flex flex-col gap-4 sm:max-w-[24rem] lg:col-span-3 lg:col-start-10 lg:row-start-1 lg:max-w-none lg:justify-end">
           {ready ? (
             <>
               <BuyButton offer={express.id} label={`Buy now, ${express.priceLabel}`} phone={site.phone} />
@@ -61,8 +63,7 @@ export function ExpressOffer({ id, titleId }: { id?: string; titleId: string }) 
                 or
                 <span aria-hidden="true" className="h-px flex-1 bg-hairline" />
               </p>
-              {/* In the narrow lg column the label is wider than the button (1024–1279), so it wraps there. */}
-              <LinkButton href="/contact" variant="ghost" size="lg" block arrow className="lg:max-xl:whitespace-normal lg:max-xl:py-2.5 lg:max-xl:text-center">
+              <LinkButton href="/contact" variant="ghost" size="lg" block arrow>
                 Bigger project? Let&rsquo;s talk
               </LinkButton>
             </>
@@ -80,17 +81,17 @@ export function ExpressOffer({ id, titleId }: { id?: string; titleId: string }) 
           ) : null}
         </div>
 
-        <div className="lg:col-span-4 lg:col-start-6 lg:row-start-1">
+        <div className="lg:col-span-7">
           <h4 className="label text-fg-muted">What you get</h4>
-          <ul role="list" className="mt-3 flex flex-col gap-2.5">
+          <ul role="list" className="mt-4 grid gap-x-8 gap-y-3 sm:grid-cols-2">
             {express.inclusions.map((item) => (
               <li key={item} className="flex gap-3 text-fg">
-                <Check aria-hidden="true" strokeWidth={1.75} className="mt-1 size-4 shrink-0 text-lit" />
+                <Check aria-hidden="true" strokeWidth={2} className="mt-1 size-4 shrink-0 text-lit" />
                 <span>{item}</span>
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-small text-fg-muted">{express.notIncluded}</p>
+          <p className="mt-6 border-t border-hairline pt-4 text-small text-fg-muted">{express.notIncluded}</p>
         </div>
       </div>
     </article>

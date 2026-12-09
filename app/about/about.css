@@ -1,0 +1,241 @@
+/*
+ * /about, Night Harbor second edition. Route-local; tokens and the shared
+ * pieces (.panel, .icon-tile, .page-header, .ambient) come from globals.css.
+ *
+ * Contrast (WCAG relative luminance)
+ *   portrait caption: moonlight on the scrim over the darkest third of the
+ *     photo ≥ 9:1 (as on the home page's founder portrait)
+ *   the answer callout: ink on the 6% saybrook tint over salt ≥ 15
+ *   pledge numbers: saybrook on its 10% tint over sail 6.1
+ */
+
+/* Same layer order as globals.css, so this file can never reorder layers. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* ---------------------------------------------------------------- hero */
+  /* The page header with the portrait beside it (PageHeader has no media
+     slot): same band, light and horizon, in two columns from 1024px. */
+  .ab-hero {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+  }
+  @media (min-width: 1024px) {
+    .ab-hero {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      column-gap: 4rem;
+    }
+  }
+  .ab-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+    list-style: none;
+  }
+  .ab-meta > li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: 2.25rem;
+    padding: 0.375rem 0.875rem;
+    border: 1px solid var(--panel-edge);
+    border-radius: 999px;
+    background: var(--tint);
+    color: var(--fg-muted);
+    font-size: var(--text-small);
+    line-height: 1.3;
+  }
+  .ab-meta svg {
+    inline-size: 1rem;
+    block-size: 1rem;
+    flex: none;
+    color: var(--lit);
+  }
+
+  /* The portrait in a glass frame, its caption on a scrim along the bottom. */
+  .ab-portrait {
+    position: relative;
+    overflow: hidden;
+    inline-size: 100%;
+    max-inline-size: 24rem;
+    margin: 0;
+    border: 1px solid rgb(255 255 255 / 0.12);
+    border-radius: var(--radius-media);
+    background: var(--color-channel);
+    box-shadow:
+      0 0 0 6px rgb(255 255 255 / 0.03),
+      0 40px 80px -40px rgb(0 0 0 / 0.9),
+      0 0 80px -24px rgb(255 230 168 / 0.14);
+  }
+  @media (min-width: 1024px) {
+    .ab-portrait {
+      max-inline-size: none;
+      justify-self: end;
+    }
+  }
+  .ab-portrait > figcaption {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    padding: 3.5rem 1.5rem 1.25rem;
+    background: linear-gradient(180deg, rgb(5 13 24 / 0), rgb(5 13 24 / 0.86) 55%);
+    color: var(--color-moonlight);
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+  }
+
+  /* ------------------------------------------------------------- answer */
+  .ab-answer {
+    padding: 1.125rem 1.375rem;
+    border-inline-start: 2px solid var(--link);
+    border-radius: 0 var(--radius-control) var(--radius-control) 0;
+    background: color-mix(in srgb, var(--link) 6%, transparent);
+  }
+
+  /* The three proofs: one panel, a row each. */
+  .ab-proofs {
+    list-style: none;
+  }
+  .ab-proofs > li {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.125rem 1.25rem;
+  }
+  .ab-proofs > li + li {
+    border-block-start: 1px solid var(--panel-edge);
+  }
+  @media (min-width: 640px) {
+    .ab-proofs > li {
+      gap: 1.25rem;
+      padding: 1.25rem 1.75rem;
+    }
+  }
+
+  /* Two ways of working: panels with an icon tile. */
+  .ab-cards {
+    display: grid;
+    gap: 1rem;
+    list-style: none;
+  }
+  .ab-cards > li {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.5rem;
+  }
+  @media (min-width: 640px) {
+    .ab-cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+    .ab-cards > li {
+      padding: 1.75rem;
+    }
+  }
+
+  /* ------------------------------------------------------------ pledges */
+  .ab-pledges {
+    display: grid;
+    gap: 1rem;
+    list-style: none;
+  }
+  .ab-pledges > li {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    align-items: start;
+    column-gap: 1rem;
+    padding: 1.5rem;
+  }
+  .ab-pledge-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    border: 1px solid color-mix(in srgb, var(--link) 30%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--link) 10%, var(--color-sail));
+    color: var(--link);
+    font-size: 0.875rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (min-width: 640px) {
+    .ab-pledges {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+    .ab-pledges > li {
+      padding: 1.75rem;
+    }
+  }
+
+  /* ------------------------------------------------------------- towns */
+  .ab-towns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    list-style: none;
+  }
+  .ab-towns > li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: 2.25rem;
+    padding-inline: 0.875rem;
+    border: 1px solid var(--hairline);
+    border-radius: 999px;
+    background: var(--tint);
+    color: var(--fg);
+    font-size: var(--text-small);
+  }
+  .ab-towns svg {
+    inline-size: 0.9375rem;
+    block-size: 0.9375rem;
+    flex: none;
+    color: var(--link);
+  }
+
+  /* -------------------------------------------------------------- facts */
+  /* One panel holding a two-column grid of facts, ruled inside. Each
+     cell draws its top and left rule; the grid sits 1px up and left inside
+     the clipped panel, so the outer rules fall outside and only the inner
+     ones show. */
+  .ab-facts {
+    overflow: hidden;
+  }
+  .ab-facts > dl {
+    display: grid;
+    margin-block-start: -1px;
+    margin-inline-start: -1px;
+  }
+  .ab-facts > dl > div {
+    padding: 1.125rem 1.375rem;
+    border-block-start: 1px solid var(--panel-edge);
+    border-inline-start: 1px solid var(--panel-edge);
+  }
+  @media (min-width: 640px) {
+    .ab-facts > dl {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .ab-facts > dl > [data-wide] {
+      grid-column: 1 / -1;
+    }
+    .ab-facts > dl > div {
+      padding: 1.25rem 1.75rem;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .ab-pledge-num,
+  .ab-meta > li,
+  .ab-towns > li {
+    border: 1px solid CanvasText;
+  }
+  .ab-answer {
+    border-inline-start-color: CanvasText;
+  }
+}

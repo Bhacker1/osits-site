@@ -1,200 +1,311 @@
 /*
- * /work and the case studies: work cards, build notes, art-directed
- * screenshots, the site-map tree.
- * Route-local; tokens and the shared card behaviour ([data-card] lift,
- * frame brightening, screenshot peek) come from globals.css.
+ * /work, the case studies and the lab pages' "More work" row: work panels,
+ * the legend, build notes, the changelog timeline, the site-map tree and
+ * art-directed screenshots.
+ * Route-local; tokens and the shared behaviour (.panel, [data-card] lift,
+ * frame brightening, screenshot peek, data-reveal) come from globals.css.
+ * The card anatomy matches the home page's work section (app/_home/home.css
+ * .hm-*), which isn't loaded here.
  *
  * Contrast: the card cue is --link (sound on harbor 8.61 / saybrook on salt
- * 6.72). The lamp light and the tree connectors are decorative: the card's
- * frame and the list nesting carry the meaning.
+ * 6.72). The timeline rail and dots, and the tree connectors, are
+ * decorative: the list order, the dates and the nesting carry the meaning.
  */
 
-/* ------------------------------------------------------------ work card */
-.card {
-  position: relative;
-}
+/* Same layer order as globals.css, so this file can never reorder layers. */
+@layer theme, base, components, utilities;
 
-/* Stretched link: the title is the card's single tab stop, and the whole
-   card is clickable through its ::after. */
-.link {
-  color: inherit;
-  text-decoration-line: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.16em;
-  text-decoration-color: transparent;
-  transition: text-decoration-color var(--dur-quick) ease;
-}
-.link::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  border-radius: var(--radius-card);
-}
-.card:hover .link {
-  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
-}
-/* Keyboard focus rings the whole card, not just the title text. */
-.link:focus-visible {
-  outline: none;
-  text-decoration-color: currentColor;
-}
-.link:focus-visible::after {
-  outline: 2px solid var(--focus);
-  outline-offset: 6px;
-}
-
-/* "Read the case study →": a visual cue only; the title link is the target. */
-.cue {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: var(--link);
-  font-size: var(--text-small);
-  font-weight: 600;
-  line-height: 1.4;
-}
-.cue svg {
-  width: 1rem;
-  height: 1rem;
-  flex: none;
-}
-
-/* The top edge "lights": one lamp glint travels left to right when the card
-   is hovered or focused (concept-A §3.3 #3). Hidden at rest. */
-.light {
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  left: var(--radius-card);
-  right: var(--radius-card);
-  height: 1px;
-  pointer-events: none;
-  opacity: 0;
-  background-image: linear-gradient(90deg, transparent, var(--color-lamp) 50%, transparent);
-  background-size: 40% 100%;
-  background-repeat: no-repeat;
-  background-position: -80% 0;
-}
-
-@keyframes card-light {
-  from {
-    opacity: 1;
-    background-position: -80% 0;
+@layer components {
+  /* --------------------------------------------------------- work panels */
+  .card {
+    position: relative;
   }
-  to {
-    opacity: 1;
-    background-position: 180% 0;
+  /* The lead piece: media beside its text. Phones: media on top. */
+  .feature {
+    padding: 1.25rem;
   }
-}
+  .stack {
+    padding: 1.25rem 1.25rem 1.75rem;
+  }
+  .compact {
+    padding: 1.25rem 1.25rem 1.375rem;
+  }
+  @media (min-width: 640px) {
+    .feature {
+      padding: 2rem;
+    }
+    .stack {
+      padding: 1.5rem 1.5rem 2rem;
+    }
+    .compact {
+      padding: 1.5rem 1.75rem 1.625rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .feature {
+      padding: 2.5rem 3rem 2.5rem 2.5rem;
+    }
+    /* Text on the left: the wider padding moves to the media side. */
+    .feature[data-reverse] {
+      padding: 2.5rem 2.5rem 2.5rem 3rem;
+    }
+    .stack {
+      padding: 2rem 2rem 2.5rem;
+    }
+  }
 
-@media (prefers-reduced-motion: no-preference) {
+  /* Stretched link: the title is the card's single tab stop, and the whole
+     card is clickable through its ::after. */
+  .link {
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.16em;
+    text-decoration-color: transparent;
+    transition: text-decoration-color var(--dur-quick) ease;
+  }
+  .link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: var(--radius-card);
+  }
+  .card:hover .link {
+    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  }
+  /* Keyboard focus rings the whole card, not just the title text. */
+  .link:focus-visible {
+    outline: none;
+    text-decoration-color: currentColor;
+  }
+  .link:focus-visible::after {
+    outline: 2px solid var(--focus);
+    outline-offset: 4px;
+  }
+
+  /* "Read the case study →": a visual cue only; the title link is the target. */
+  .cue {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--link);
+    font-size: var(--text-small);
+    font-weight: 600;
+    line-height: 1.4;
+  }
   .cue svg {
-    transition: translate var(--dur-quick) var(--ease-out);
+    inline-size: 1rem;
+    block-size: 1rem;
+    flex: none;
   }
-  .card:is(:hover, :focus-within) .cue svg {
-    translate: 2px 0;
-  }
-  .card:is(:hover, :focus-within) .light {
-    animation: card-light 600ms var(--ease-lamp) 1 both;
-  }
-}
 
-/* ------------------------------------------------------- site-map tree */
-.tree {
-  --tree-line: color-mix(in srgb, var(--edge) 55%, transparent);
-  font-size: var(--text-body);
-  line-height: 1.6;
-}
-.tree > li {
-  break-inside: avoid;
-  padding-block: 0.3rem;
-  color: var(--fg);
-  font-weight: 560;
-}
-.branch {
-  margin: 0.2rem 0 0 0.3rem;
-}
-.branch > li {
-  position: relative;
-  padding: 0.2rem 0 0.2rem 1.25rem;
-  color: var(--fg-muted);
-  font-weight: 400;
-}
-/* Rail down the branch, ending at the last item's tick. */
-.branch > li::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  background: var(--tree-line);
-}
-.branch > li:last-child::before {
-  bottom: auto;
-  height: calc(0.2rem + 0.8em);
-}
-/* Tick into each item, at the middle of its first line. */
-.branch > li::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: calc(0.2rem + 0.8em);
-  width: 0.8rem;
-  height: 1px;
-  background: var(--tree-line);
-}
-
-/* ------------------------------------------------------- build notes */
-/* Each cell draws its own 1px hairline as an outline: neighbours' outlines
-   land on the same pixels in the 1px grid gap, and the outer ones sit under
-   the panel's border (clipped by its overflow). A row with an empty slot
-   just ends, instead of showing the hairline colour behind it. */
-.noteCell {
-  background: var(--canvas);
-  outline: 1px solid var(--hairline);
-}
-.noteList > dd + dd {
-  margin-top: 0.375rem;
-}
-/* From lg up a list runs on one line, "a · b · c", so it doesn't make every
-   cell in its row tall. Each item wraps as a unit (inline-block), and the
-   separator leads the next item, so a wrapped line starts "· Motion" instead
-   of the previous line ending on a dangling "·". The separator is decoration
-   (empty alt text where supported); a real space sits between the <dd>s. */
-@media (width >= 64rem) {
-  .noteList > dd {
-    display: inline-block;
+  /* ------------------------------------------------------------- legend */
+  /* A chart key: term column, detail column. */
+  .legend {
+    padding: 1.125rem 1.25rem 1.25rem;
   }
+  @media (min-width: 640px) {
+    .legend {
+      padding: 1.25rem 1.5rem 1.375rem;
+    }
+  }
+  /* Phones: each term above its detail. From sm: a term column and a detail
+     column. Each term is as tall as a tag (28px), and a line of text beside
+     it sits on the same centre line. */
+  .legendKey {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  .legendKey dt {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-block-size: 1.75rem;
+  }
+  .legendKey dd {
+    margin-block: 0.25rem 1rem;
+  }
+  .legendKey > :last-child dd {
+    margin-block-end: 0;
+  }
+  @media (min-width: 640px) {
+    .legendKey {
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: 1.5rem;
+      row-gap: 0.875rem;
+    }
+    .legendKey dd {
+      margin-block: 0;
+      padding-block-start: 0.1875rem;
+    }
+    .legendKey dd:has(ul) {
+      padding-block-start: 0;
+    }
+  }
+
+  /* --------------------------------------------------------- build notes */
+  /* A list fact: one item per line. */
   .noteList > dd + dd {
-    margin-top: 0;
+    margin-top: 0.25rem;
   }
-  .noteList > dd + dd::before {
-    content: "·\a0";
-    content: "·\a0" / "";
-    color: var(--fg-subtle);
-  }
-}
 
-/* ------------------------------------------- art-directed screenshots */
-/* WorkShot with shot.mobile: phones get the phone capture cropped to
-   --shot-aspect-phone, wider screens the desktop capture at --shot-aspect.
-   Same breakpoint as the <source media> in WorkShot.tsx. The <img> fills
-   the box; fit and the top anchor come from .screenshot-viewport img. */
-.artPicture {
-  position: relative;
-  display: block;
-  aspect-ratio: var(--shot-aspect);
-}
-@media not all and (min-width: 40rem) {
-  .artPicture {
-    aspect-ratio: var(--shot-aspect-phone);
+  /* ------------------------------------------------------ changelog timeline */
+  /* Phones: a dot column, then the date above the text. From sm: the date in
+     its own column, the dots on a rail between it and the text. The newest
+     entry's dot is lit. */
+  .timeline {
+    --tl-date: 0px;
+    --tl-gap: 0.875rem;
+    --tl-dot: 0.6875rem;
   }
-}
-.artPicture > img {
-  position: absolute;
-  inset: 0;
+  .timeline > li {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--tl-dot) minmax(0, 1fr);
+    column-gap: var(--tl-gap);
+    padding-block-end: 1.75rem;
+  }
+  .timeline > li:last-child {
+    padding-block-end: 0;
+  }
+  /* The rail runs from this entry's dot down to the next one. */
+  .timeline > li::before {
+    content: "";
+    position: absolute;
+    left: calc(var(--tl-date) + var(--tl-dot) / 2 - 0.5px);
+    top: calc(0.5rem + var(--tl-dot));
+    bottom: -0.3rem;
+    width: 1px;
+    background: var(--hairline);
+  }
+  .timeline > li:last-child::before {
+    display: none;
+  }
+  .tlDot {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    margin-top: 0.4rem;
+    inline-size: var(--tl-dot);
+    block-size: var(--tl-dot);
+    border: 2px solid var(--edge);
+    border-radius: 999px;
+    background: var(--canvas);
+  }
+  .timeline[data-latest] > li:first-child .tlDot {
+    border-color: var(--lit);
+    background: var(--lit);
+  }
+  .tlDate {
+    grid-column: 2;
+  }
+  .tlText {
+    grid-column: 2;
+    margin-top: 0.375rem;
+  }
+  @media (min-width: 640px) {
+    .timeline {
+      --tl-date: 8.5rem;
+      --tl-gap: 1.25rem;
+    }
+    .timeline > li {
+      grid-template-columns: var(--tl-date) var(--tl-dot) minmax(0, 1fr);
+    }
+    .timeline > li::before {
+      left: calc(var(--tl-date) + var(--tl-gap) + var(--tl-dot) / 2 - 0.5px);
+    }
+    .tlDate {
+      grid-column: 1;
+      grid-row: 1;
+      padding-top: 0.25rem;
+    }
+    .tlDot {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .tlText {
+      grid-column: 3;
+      grid-row: 1;
+      margin-top: 0;
+    }
+  }
+
+  /* ------------------------------------------------------- site-map tree */
+  .tree {
+    --tree-line: color-mix(in srgb, var(--edge) 55%, transparent);
+    font-size: var(--text-body);
+    line-height: 1.6;
+  }
+  .tree > li {
+    break-inside: avoid;
+    padding-block: 0.3rem;
+    color: var(--fg);
+    font-weight: 560;
+  }
+  .branch {
+    margin: 0.2rem 0 0 0.3rem;
+  }
+  .branch > li {
+    position: relative;
+    padding: 0.2rem 0 0.2rem 1.25rem;
+    color: var(--fg-muted);
+    font-weight: 400;
+  }
+  /* Rail down the branch, ending at the last item's tick. */
+  .branch > li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--tree-line);
+  }
+  .branch > li:last-child::before {
+    bottom: auto;
+    height: calc(0.2rem + 0.8em);
+  }
+  /* Tick into each item, at the middle of its first line. */
+  .branch > li::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: calc(0.2rem + 0.8em);
+    width: 0.8rem;
+    height: 1px;
+    background: var(--tree-line);
+  }
+
+  /* ------------------------------------------- art-directed screenshots */
+  /* WorkShot with shot.mobile: phones get the phone capture cropped to
+     --shot-aspect-phone, wider screens the desktop capture at --shot-aspect.
+     Same breakpoint as the <source media> in WorkShot.tsx. The <img> fills
+     the box; fit and the top anchor come from .screenshot-viewport img. */
+  .artPicture {
+    position: relative;
+    display: block;
+    aspect-ratio: var(--shot-aspect);
+  }
+  @media not all and (min-width: 40rem) {
+    .artPicture {
+      aspect-ratio: var(--shot-aspect-phone);
+    }
+  }
+  .artPicture > img {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* ------------------------------------------------------------- motion */
+  @media (prefers-reduced-motion: no-preference) {
+    .cue svg {
+      transition: translate var(--dur-quick) var(--ease-out);
+    }
+    .card:is(:hover, :focus-within) .cue svg {
+      translate: 3px 0;
+    }
+  }
 }
 
 /* ------------------------------------------------ forced colours */
@@ -202,15 +313,18 @@
   .link:focus-visible::after {
     outline-color: Highlight;
   }
-  .light {
-    display: none;
-  }
   .branch > li::before,
-  .branch > li::after {
+  .branch > li::after,
+  .timeline > li::before {
     forced-color-adjust: none;
     background: CanvasText;
   }
-  .noteCell {
-    outline-color: CanvasText;
+  .tlDot {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+    background: Canvas;
+  }
+  .timeline[data-latest] > li:first-child .tlDot {
+    background: CanvasText;
   }
 }

@@ -4,7 +4,7 @@ import { replyWindow } from "@/components/forms/copy";
 import { emergency, site } from "@/content/site";
 import { steps } from "@/content/process";
 import { getAvailability } from "@/lib/availability";
-import { AvailabilityLine, DirectLine, Label, Section, listNumber } from "@/components/ui";
+import { AvailabilityLine, DirectLine, Eyebrow, Section, listNumber } from "@/components/ui";
 import { ArrowRight, LifeBuoy } from "@/components/ui/icons";
 
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
@@ -25,11 +25,12 @@ export function ContactSection() {
     `You see a real mockup of your homepage before you sign anything.`,
   ];
   return (
-    <Section tone="abyss" id="contact" labelledBy="contact-title">
+    <Section tone="abyss" id="contact" labelledBy="contact-title" className="hc-section">
+      <div className="ambient" aria-hidden="true" />
       <div className="grid gap-x-6 gap-y-14 lg:grid-cols-12">
         <div className="lg:col-span-7">
-          <Label>Contact</Label>
-          <h2 id="contact-title" className="mt-3 text-h2 font-semibold text-fg">
+          <Eyebrow>Contact</Eyebrow>
+          <h2 id="contact-title" className="mt-4 text-h2 font-semibold text-fg">
             The light&rsquo;s on in{" "}
             <span className="whitespace-nowrap">
               {site.town}.
@@ -39,17 +40,19 @@ export function ContactSection() {
           <p className="lede mt-5">
             Tell me a little about your business. I read every message myself and reply {replyWindow}.
           </p>
-          <QuickLeadForm labelledBy="contact-title" className="mt-10" />
+          <div className="hc-form panel mt-10">
+            <QuickLeadForm labelledBy="contact-title" />
+          </div>
         </div>
 
-        <div className="flex flex-col gap-10 lg:col-span-4 lg:col-start-9 lg:pt-2">
-          <div>
+        <div className="flex flex-col gap-8 lg:col-span-4 lg:col-start-9 lg:pt-2">
+          <div className="panel panel-flat p-6">
             <h3 className="text-h4 font-semibold text-fg">Or reach me directly.</h3>
             <DirectLine className="mt-3" />
             <AvailabilityLine variant="text" className="mt-3" />
           </div>
 
-          <div>
+          <div className="px-1">
             <h3 className="text-h4 font-semibold text-fg">What happens next</h3>
             <ol role="list" className="hc-next mt-4">
               {next.map((line, i) => (

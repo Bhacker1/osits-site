@@ -129,3 +129,79 @@
     }
   }
 }
+
+/*
+ * The two offers on /ads (AdOfferCard): night cards on the day section, lit
+ * along the top edge, with the shared ambient light behind (globals.css
+ * .ambient). Every text token sits on harbor: fog ≥ 8.8, mist ≥ 5.4.
+ * And the numbered steps in "How it works": saybrook on its 10% tint over
+ * sail ≥ 6.1.
+ */
+@layer components {
+  .offer {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem;
+    border-radius: var(--radius-media);
+    box-shadow:
+      0 0 0 1px rgb(10 23 38 / 0.9),
+      0 40px 70px -40px rgb(10 23 38 / 0.65);
+    --glow-x: 88%;
+    --glow-y: 0%;
+  }
+
+  @media (min-width: 640px) {
+    .offer {
+      padding: 2.25rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .offer {
+      padding: 2.75rem;
+    }
+  }
+
+  .offerEdge {
+    position: absolute;
+    inset-inline: 2rem;
+    top: 0;
+    block-size: 1px;
+    background: linear-gradient(90deg, transparent, var(--lit) 30%, var(--lit) 70%, transparent);
+    pointer-events: none;
+  }
+
+  .stepNum {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 3rem;
+    block-size: 3rem;
+    border: 1px solid color-mix(in srgb, var(--link) 30%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--link) 10%, var(--color-sail));
+    color: var(--link);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+  }
+}
+
+@media (forced-colors: active) {
+  .offer {
+    border: 1px solid CanvasText;
+  }
+
+  .offerEdge {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  .stepNum {
+    border-color: CanvasText;
+  }
+}

@@ -1,0 +1,146 @@
+/*
+ * /colophon, Night Harbor second edition. Route-local; tokens and the shared
+ * pieces (.panel, .eyebrow, .label) come from globals.css.
+ *
+ * Contrast (WCAG relative luminance)
+ *   night tiles: moonlight / fog on the glass panel over harbor ≥ 7.8
+ *   day panels: ink 18.05 · slate 8.43 · tideline 5.83 on sail
+ *   rule numbers: saybrook on its 10% tint over sail 6.1
+ */
+
+/* Same layer order as globals.css, so this file can never reorder layers. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* ------------------------------------------------------- stat tiles */
+  /* Numbers with a label under them (the lab test, the privacy "None"s). */
+  .cl-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  .cl-stats > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    padding: 1.125rem 1.25rem;
+  }
+  @media (min-width: 640px) {
+    .cl-stats {
+      grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+      gap: 1rem;
+    }
+    .cl-stats > div {
+      padding: 1.375rem 1.5rem;
+    }
+  }
+  /* Three long metric names: one per row on a phone. */
+  .cl-stats[data-cols="3"] {
+    --cols: 3;
+  }
+  @media (max-width: 639px) {
+    .cl-stats[data-cols="3"] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* ---------------------------------------------------------- budgets */
+  .cl-budgets {
+    display: grid;
+    gap: 1rem;
+  }
+  .cl-budgets > div {
+    display: flex;
+    flex-direction: column;
+    padding: 1.375rem 1.5rem 1.5rem;
+  }
+  @media (min-width: 640px) {
+    .cl-budgets {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+    .cl-budgets > div {
+      padding: 1.75rem;
+    }
+  }
+
+  /* ------------------------------------------------- rows in a panel */
+  /* Stack and credits: a term, then what it is. */
+  .cl-rows > div {
+    display: grid;
+    gap: 0.375rem;
+    padding: 1.125rem 1.25rem;
+  }
+  .cl-rows > div + div {
+    border-block-start: 1px solid var(--panel-edge);
+  }
+  @media (min-width: 640px) {
+    .cl-rows > div {
+      grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+      column-gap: 2rem;
+      padding: 1.25rem 1.75rem;
+    }
+  }
+
+  /* ------------------------------------------------------------- type */
+  .cl-type {
+    display: grid;
+    gap: 1rem;
+  }
+  .cl-type > figure {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    margin: 0;
+    padding: 1.5rem;
+  }
+  @media (min-width: 640px) {
+    .cl-type {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+    .cl-type > figure {
+      padding: 2rem;
+    }
+  }
+
+  /* ------------------------------------------------------------ rules */
+  .cl-rules {
+    list-style: none;
+  }
+  .cl-rules > li {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    align-items: start;
+    column-gap: 1rem;
+    padding: 1.125rem 1.25rem;
+  }
+  .cl-rules > li + li {
+    border-block-start: 1px solid var(--panel-edge);
+  }
+  @media (min-width: 640px) {
+    .cl-rules > li {
+      padding: 1.25rem 1.75rem;
+    }
+  }
+  .cl-rule-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    border: 1px solid color-mix(in srgb, var(--link) 30%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--link) 10%, var(--color-sail));
+    color: var(--link);
+    font-size: 0.875rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (forced-colors: active) {
+  .cl-rule-num {
+    border: 1px solid CanvasText;
+  }
+}

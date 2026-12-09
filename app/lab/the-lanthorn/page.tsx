@@ -1,23 +1,12 @@
 import { notFound } from "next/navigation";
 import { KIND_LABEL, workBySlug } from "@/content/work";
-import { industryOptions, tierById, type TierId } from "@/content/pricing";
+import { industryOptions } from "@/content/pricing";
 import { absoluteUrl } from "@/lib/site-url";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbList, creativeWork, graph, webPage } from "@/lib/schema";
-import {
-  CtaBand,
-  DashedFrame,
-  Heading,
-  JsonLd,
-  Label,
-  Lede,
-  LinkButton,
-  Lit,
-  PageHeader,
-  Section,
-  Tag,
-} from "@/components/ui";
-import { Check } from "@/components/ui/icons";
+import { CtaBand, DashedFrame, JsonLd, Label, LinkButton, Lit, PageHeader, Section, Tag } from "@/components/ui";
+import { MoreWork } from "@/app/work/_components/MoreWork";
+import { BuiltWithSection, RealSiteSection, type LabNote, type RealSiteItem } from "../_stage/LabSections";
 import { LanthornPoster, POSTER_ALT, posterImage } from "./_poster/Poster";
 import { Stage } from "./_lab/Stage";
 
@@ -37,7 +26,7 @@ export const metadata = pageMetadata({
 const hospitality = industryOptions.find((o) => o.value === "restaurant")?.value ?? "restaurant";
 
 /** Capabilities only, each tied to the package that includes it (content/pricing.ts). */
-const REAL_SITE: { title: string; body: string; tier: TierId | null }[] = [
+const REAL_SITE: RealSiteItem[] = [
   {
     title: "Rooms and rates as real text",
     body: "Every room with its beds, size and price on the page itself, so search engines, screen readers and AI assistants can read them.",
@@ -70,7 +59,9 @@ const REAL_SITE: { title: string; body: string; tier: TierId | null }[] = [
   },
 ];
 
-const BUILD_NOTES: { term: string; detail: string }[] = [
+const STACK = ["Next.js", "React", "three.js", "React Three Fiber"] as const;
+
+const BUILD_NOTES: LabNote[] = [
   { term: "Kind", detail: KIND_LABEL.concept },
   {
     term: "Sections",
@@ -95,6 +86,8 @@ export default function LanthornPage() {
   return (
     <>
       <PageHeader
+        crumbs={[{ name: "Work", href: "/work" }]}
+        crumbName={item.title}
         label={
           // A #fragment: a plain <a>, so the browser's own jump moves focus (README rule 10).
           <a href="/work#concept-lab" className="link-quiet inline-flex min-h-6 items-center">
@@ -112,8 +105,7 @@ export default function LanthornPage() {
         </div>
       </PageHeader>
 
-      {/* The hairlines between these sections split the space: section-tight on either side. */}
-      <Section tone="night" id="demo" labelledBy="demo-title" rhythm="none" className="pt-section pb-section-tight">
+      <Section tone="night" id="demo" labelledBy="demo-title" rhythm="none" className="py-section">
         <DashedFrame as="aside" radius="card" className="max-w-[52rem]" innerClassName="bg-surface p-5 sm:p-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:gap-6">
             <Label tone="lit" className="shrink-0 sm:pt-1">
@@ -130,75 +122,19 @@ export default function LanthornPage() {
         </div>
       </Section>
 
-      <Section
-        tone="night"
-        labelledBy="real-title"
-        rhythm="none"
-        className="border-t border-hairline pt-section-tight pb-section-tight"
-      >
-        <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-5">
-            <Label>If it were yours</Label>
-            <Heading id="real-title" className="mt-3">
-              What a real inn would get.
-            </Heading>
-            <Lede className="mt-5">
-              The Lanthorn is invented. These are the parts I’d build for a real one, with your rooms, your rates and
-              your photos.
-            </Lede>
-          </div>
-          <ul className="lg:col-span-7" data-reveal>
-            {REAL_SITE.map((row) => {
-              const tier = row.tier ? tierById(row.tier) : undefined;
-              return (
-                <li key={row.title} className="flex gap-4 border-b border-hairline py-5 first:pt-0 last:border-b-0 last:pb-0">
-                  <Check aria-hidden="true" strokeWidth={1.75} className="mt-1 size-5 shrink-0 text-fg-muted" />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                      <h3 className="text-h4 font-semibold text-fg">{row.title}</h3>
-                      {tier ? (
-                        <a
-                          href={`/pricing#${tier.id}`}
-                          className="link label inline-flex min-h-6 items-center"
-                          aria-label={`${tier.name} and up: see the package on the pricing page`}
-                        >
-                          {tier.name} and up
-                        </a>
-                      ) : null}
-                    </div>
-                    <p className="mt-1.5 text-fg-muted">{row.body}</p>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      </Section>
+      <RealSiteSection
+        title="What a real inn would get."
+        lede="The Lanthorn is invented. These are the parts I’d build for a real one, with your rooms, your rates and your photos."
+        items={REAL_SITE}
+      />
 
-      {/* No bottom padding: the CTA band below opens with its own, then its hairline. */}
-      <Section tone="night" labelledBy="built-title" rhythm="none" className="border-t border-hairline pt-section-tight">
-        <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-5">
-            <Heading id="built-title" size="h3">
-              Built with
-            </Heading>
-            <p className="mt-3 text-body-l text-fg">Next.js · React · three.js · React Three Fiber</p>
-            <p className="mt-3 text-fg-muted">
-              The same stack I use for client sites, with three.js for the 3D. The demo and its 3D scene load only when
-              you reach them, so they don’t slow down the rest of this page. Every surface in the scene is drawn in
-              code: there are no 3D model files.
-            </p>
-          </div>
-          <dl className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:col-span-7" data-reveal>
-            {BUILD_NOTES.map((n) => (
-              <div key={n.term} className={n.term === "Interactive" || n.term === "The light" ? "sm:col-span-2" : undefined}>
-                <dt className="label text-fg-subtle">{n.term}</dt>
-                <dd className="mt-1.5 text-fg-muted">{n.detail}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </Section>
+      <BuiltWithSection stack={STACK} notes={BUILD_NOTES}>
+        The same stack I use for client sites, with three.js for the 3D. The demo and its 3D scene load only when you
+        reach them, so they don’t slow down the rest of this page. Every surface in the scene is drawn in code: there
+        are no 3D model files.
+      </BuiltWithSection>
+
+      <MoreWork current="the-lanthorn" />
 
       <CtaBand
         title={

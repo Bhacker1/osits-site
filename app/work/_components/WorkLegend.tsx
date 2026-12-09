@@ -1,5 +1,5 @@
-import { KIND_LABEL } from "@/content/work";
-import { KindGlyph } from "@/components/ui";
+import { Tag, cx } from "@/components/ui";
+import styles from "./work.module.css";
 
 /** A 32×20 frame swatch: solid = real, dashed = concept or personal. */
 function FrameSwatch({ dashed = false }: { dashed?: boolean }) {
@@ -20,7 +20,7 @@ function FrameSwatch({ dashed = false }: { dashed?: boolean }) {
   );
 }
 
-const KEY = [
+const FRAMES = [
   { dashed: false, term: "Solid frame", detail: "Real work: a client’s site or my own product." },
   {
     dashed: true,
@@ -30,42 +30,48 @@ const KEY = [
 ] as const;
 
 /**
- * The /work legend (concept-A §6.1 + concept-C kind glyphs): a boxed,
- * chart-style key. Frame style and glyph both carry the kind, so it reads
- * without colour, in grayscale and in forced-colours mode.
+ * The /work legend (concept-A §6.1 + concept-C kind glyphs): a compact,
+ * chart-style key in a flat glass panel. Two frame swatches, then the four
+ * tags exactly as they appear on the cards. Frame style and glyph both carry
+ * the kind, so it reads without colour, in grayscale and in forced-colours
+ * mode.
  */
 export function WorkLegend() {
   return (
-    <div className="max-w-[46rem] rounded-card border border-hairline p-5 sm:p-6">
+    <div className={cx("panel panel-flat max-w-[56rem]", styles.legend)}>
       <p id="work-key-title" className="label text-fg-subtle">
         How to read this page
       </p>
-      <dl aria-labelledby="work-key-title" className="mt-4 grid gap-4 sm:grid-cols-2 sm:gap-x-8">
-        {KEY.map((k) => (
-          <div key={k.term}>
-            <dt className="flex items-center gap-3 text-small font-semibold text-fg">
+      <dl aria-labelledby="work-key-title" className={cx(styles.legendKey, "mt-4 text-small")}>
+        {FRAMES.map((k) => (
+          <div key={k.term} className="contents">
+            <dt className="font-semibold text-fg">
               <FrameSwatch dashed={k.dashed} />
               {k.term}
             </dt>
-            <dd className="mt-1.5 text-small text-fg-muted">{k.detail}</dd>
+            <dd className="text-fg-muted">{k.detail}</dd>
           </div>
         ))}
+        <div className="contents">
+          <dt className="font-semibold text-fg">Tags</dt>
+          <dd>
+            <ul role="list" aria-label="Kinds of work" className="flex flex-wrap gap-2">
+              <li>
+                <Tag kind="client" />
+              </li>
+              <li>
+                <Tag kind="product" />
+              </li>
+              <li>
+                <Tag kind="concept" />
+              </li>
+              <li>
+                <Tag kind="personal" />
+              </li>
+            </ul>
+          </dd>
+        </div>
       </dl>
-      <ul
-        role="list"
-        aria-label="Kinds of work"
-        className="mt-5 flex flex-wrap gap-x-6 gap-y-2 border-t border-hairline pt-4 text-small text-fg-muted"
-      >
-        <li className="inline-flex items-center gap-2">
-          <KindGlyph kind="client" /> {KIND_LABEL.client}
-        </li>
-        <li className="inline-flex items-center gap-2">
-          <KindGlyph kind="product" /> {KIND_LABEL.product}
-        </li>
-        <li className="inline-flex items-center gap-2">
-          <KindGlyph kind="concept" /> Concept or personal project
-        </li>
-      </ul>
     </div>
   );
 }

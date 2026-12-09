@@ -165,9 +165,9 @@ export const whw = {
   client: "Jennifer Higgins, Whole Health Wellness",
   practice: "Integrative mental-health counseling and personal training",
   where: "Old Saybrook, Connecticut",
-  when: "May 31 – September 19, 2026",
-  // 14 commits that changed the site; a 15th (7ed5d0e, June 12) only retriggered a deployment.
-  updates: 14,
+  when: "May 31 – October 19, 2026",
+  // 18 commits that changed the site; a 19th (7ed5d0e, June 12) only retriggered a deployment.
+  updates: 18,
   stack: ["Next.js 16 (App Router)", "React 19", "TypeScript", "Tailwind CSS v4", "Motion"],
   pages: 20,
   seo: ["Structured data (LocalBusiness, Person, FAQPage)", "Sitemap", "Rules for AI search crawlers", "llms.txt"],
@@ -183,7 +183,7 @@ export const whw = {
     { label: "Supplements" },
     { label: "Contact" },
   ],
-  // Every entry is backed by a commit in the project's history (git log, 2026-05-31 → 2026-09-19).
+  // Every entry is backed by a commit in the project's history (git log, 2026-05-31 → 2026-10-19).
   changelog: [
     { date: "2026-05-31", label: "May 31", text: "Launched the production site. Redesigned the home page around Jennifer with a calm, editorial look suited to a private practice, and added her headshot to the home and About pages." },
     // The launch had placeholders ("[ADD PHONE]"), never made-up details. The same day's
@@ -200,6 +200,8 @@ export const whw = {
     { date: "2026-07-22", label: "July 22", text: "Swapped the remaining stock photos for images from her brand shoot." },
     { date: "2026-08-25", label: "August 25", text: "Added her social profiles and the latest podcast episode to the media page." },
     { date: "2026-09-18", label: "September 18–19", text: "Added personal-training pages for Jennifer and a second trainer, both generated from one content file, and gave personal training equal footing with counseling across the site." },
+    { date: "2026-09-24", label: "September 24", text: "Put both trainers in the home page’s opening, and added personal training as the fourth card in its services grid." },
+    { date: "2026-10-19", label: "October 19", text: "Rebuilt the contact form: messages now go to her directly instead of opening the visitor’s email app, and the form says so plainly if a send fails." },
   ] satisfies ChangelogEntry[],
   testimonial: undefined as Testimonial | undefined,
   metrics: [] as Metric[],

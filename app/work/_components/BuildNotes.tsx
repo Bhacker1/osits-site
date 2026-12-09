@@ -1,16 +1,18 @@
 import { Fragment } from "react";
 import type { ReactNode } from "react";
-import { cx } from "@/components/ui";
+import { Eyebrow, cx } from "@/components/ui";
 import styles from "./work.module.css";
 
 export type Note = {
   term: string;
-  /** A string, or a list: one item per line, run together with " · " from lg up. */
+  /** A string, or a list: one item per line. */
   detail: ReactNode | readonly string[];
   /** Long text: the full width on phones, where the grid is two columns. */
   wide?: boolean;
-  /** Two columns from lg up, to fill out a row. */
-  span?: 2;
+  /** Columns from lg up: two, or the whole row. */
+  span?: 2 | "row";
+  /** A figure (a count): set large, like a stat. */
+  stat?: boolean;
 };
 
 const COLS = {
@@ -21,15 +23,11 @@ const COLS = {
 const isList = (d: Note["detail"]): d is readonly string[] => Array.isArray(d);
 
 /**
- * The "build notes" spec sheet (concept-C §6.2): a titled panel holding a
- * <dl>, one cell per fact. Two columns even on phones, so one-word facts
- * (Pages, Where) sit side by side; `wide` cells take the full width there.
- * From lg up a list reads as one line of items ("a · b · c"), so a long list
- * doesn't make every cell in its row tall.
- *
- * Each cell draws its own hairline (work.module.css .noteCell), so a row
- * that isn't full just ends; still, order the notes so rows fill at lg
- * (`span` helps).
+ * The "build notes" fact sheet (concept-C §6.2): an eyebrow-titled grid of
+ * flat glass panels holding one <dl>, one panel per fact. Two columns even
+ * on phones, so short facts and counts sit side by side; `wide` facts take
+ * the full width there. A list fact shows one item per line. Order the
+ * notes so rows fill at lg (`span` helps).
  */
 export function BuildNotes({
   titleId,
@@ -45,34 +43,40 @@ export function BuildNotes({
   className?: string;
 }) {
   return (
-    <section aria-labelledby={titleId} className={cx("overflow-hidden rounded-card border border-hairline", className)}>
-      <h2 id={titleId} className="label border-b border-hairline bg-surface px-5 py-3.5 text-fg sm:px-6">
+    <section aria-labelledby={titleId} className={className}>
+      <Eyebrow as="h2" id={titleId}>
         {title}
-      </h2>
-      <dl className={cx("grid grid-cols-2 gap-px", COLS[columns])}>
+      </Eyebrow>
+      <dl className={cx("mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:gap-5", COLS[columns])}>
         {notes.map((n) => (
           <div
             key={n.term}
             className={cx(
-              styles.noteCell,
+              "panel panel-flat px-5 py-5 sm:px-6 sm:py-6",
               isList(n.detail) && styles.noteList,
-              "px-5 py-5 sm:px-6 sm:py-6",
               n.wide && "col-span-2 sm:col-span-1",
               n.span === 2 && "lg:col-span-2",
+              n.span === "row" && "sm:col-span-2 lg:col-span-full",
             )}
           >
-            <dt className="label mb-2.5 text-fg-subtle">{n.term}</dt>
+            <dt className="label text-fg-subtle">{n.term}</dt>
             {isList(n.detail) ? (
               n.detail.map((line, i) => (
                 <Fragment key={line}>
                   {/* A real space between items: screen readers and copy/paste
-                      read "2026 14 updates", not "202614 updates". */}
+                      read "TypeScript Tailwind", not "TypeScriptTailwind". */}
                   {i > 0 ? " " : null}
-                  <dd className="text-fg">{line}</dd>
+                  <dd className={cx("text-fg", i === 0 && "mt-3")}>{line}</dd>
                 </Fragment>
               ))
             ) : (
-              <dd className="text-fg">{n.detail}</dd>
+              <dd
+                className={cx(
+                  n.stat ? "mt-2 text-h2 font-semibold tabular-nums leading-none text-fg" : "mt-3 text-fg",
+                )}
+              >
+                {n.detail}
+              </dd>
             )}
           </div>
         ))}

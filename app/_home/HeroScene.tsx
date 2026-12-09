@@ -1,14 +1,17 @@
 import Image from "next/image";
 import portrait from "@/public/img/beni-portrait-2.jpg";
+import whwHome from "@/app/_media/work/whole-health-wellness/home-desktop.jpg";
+import whwHomePhone from "@/app/_media/work/whole-health-wellness/home-mobile.jpg";
+import lanthornPoster from "@/app/lab/the-lanthorn/_media/poster.jpg";
+import brinewoodPoster from "@/app/lab/brinewood/_media/poster.jpg";
 import { owner, serviceArea, site } from "@/content/site";
 import { express, tiers } from "@/content/pricing";
+import { workBySlug } from "@/content/work";
 import { checkoutReady } from "@/lib/stripe";
 import { BuyButton } from "@/components/checkout/BuyButton";
 import { meta } from "@/content/meta";
-import { AvailabilityLine, Label, LinkButton, Lit, TextLink, toneClass } from "@/components/ui";
+import { AvailabilityLine, BrowserBar, DashedFrame, Frame, LinkButton, Lit, TextLink, toneClass } from "@/components/ui";
 import { FilePen, KeyRound, ShieldCheck, UserRound, type LucideIcon } from "@/components/ui/icons";
-import { FirstLightDone } from "./FirstLightDone";
-import "./first-light.css";
 
 /* ------------------------------------------------------------ content */
 
@@ -19,15 +22,14 @@ const LIT_LINE = site.tagline.slice(cut + 2);
 
 const floor = [...tiers].sort((a, b) => a.fromPrice - b.fromPrice)[0]!;
 
-// SPEC §4.1 (includes the price floor). Express is now the floor; the
-// mockup promise belongs to the bigger projects, so it moved to EXPRESS_NOTE.
+// Express is the price floor when it is cheaper than the smallest package.
 const SUB = `I design and build fast websites that are easy to find and easy to update, for businesses on ${serviceArea.inPerson}. Fixed prices from ${express.price < floor.fromPrice ? express.priceLabel : floor.priceLabel}, and you own every line of code.`;
 
 // Under the hero's Express / bigger-project buttons.
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 const EXPRESS_NOTE = `${express.name} is one finished page${express.timeline ? `, ${lowerFirst(express.timeline)}` : ""}. Bigger projects start with a free call and a real mockup of your homepage.`;
 
-// concept-A §5.1. Insurance is an owner-stated claim (content/site.ts → claims.insured).
+// Insurance is an owner-stated claim (content/site.ts → claims.insured).
 const TRUST: { icon: LucideIcon; title: string; text: string }[] = [
   { icon: ShieldCheck, title: `Registered ${site.stateAbbr} LLC`, text: `Est. ${meta.foundingYear}, insured.` },
   { icon: FilePen, title: "Fixed fee", text: "Line-itemed and signed in advance." },
@@ -37,79 +39,69 @@ const TRUST: { icon: LucideIcon; title: string; text: string }[] = [
 
 /* --------------------------------------------------------------- hero */
 
+/** A lab concept's still, in the dashed frame every concept wears. Decorative here: the work section describes it. */
+function ConceptFlank({ poster, side }: { poster: typeof lanthornPoster; side: "a" | "b" }) {
+  return (
+    <div className={`hero-flank hero-flank-${side}`} aria-hidden="true">
+      <DashedFrame radius="card" innerClassName="bg-surface-raised">
+        <BrowserBar concept />
+        <Image src={poster} alt="" sizes="512px" quality={70} className="block aspect-[16/10] w-full object-cover" />
+      </DashedFrame>
+    </div>
+  );
+}
+
 /**
- * Home hero, night (concept-A §5.1 + SPEC §4.1) with First Light
- * (first-light.css). No image LCP: the headline and sub paint at first paint.
- * The horizon band sits in flow under the CTAs, so the beam's geometry is
- * fixed relative to the copy at every width. Below 36rem .fl-ctas and
- * .fl-status keep a lane clear above the beacon for the beam to rise
- * through; .fl-occlude lets it pass behind the CTAs and the status line.
+ * Home hero (abyss). The copy is centred over a stage that shows the work
+ * itself: the client's live site in a solid frame with its real address,
+ * her phone layout over its corner, and the two lab concepts either side in
+ * the dashed frames that mean "concept" everywhere on this site. The lamp
+ * sits on the horizon behind them.
+ *
+ * The H1 and lede paint with the first frame; the stage only rises a few
+ * pixels into place (no text ever starts hidden, and nothing moves under
+ * reduced motion). If the client's consent were withdrawn, the stage leads
+ * with a concept instead, in its dashed frame.
  */
 export function HeroScene() {
+  const whw = workBySlug("whole-health-wellness");
   return (
-    <section id="top" aria-labelledby="hero-title" className={`fl-hero ${toneClass("abyss")}`}>
-      <div className="container-site">
-        <Label>{site.descriptor}</Label>
+    <section id="top" aria-labelledby="hero-title" className={`hero under-header ${toneClass("abyss")}`}>
+      <div className="ambient" aria-hidden="true" />
 
-        <h1 id="hero-title" className="fl-h1 mt-5 text-display-xl font-semibold text-fg lg:mt-6">
-          {/* The lines are flex blocks, so the space renders nothing; it keeps
+      <div className="container-site hero-copy">
+        <AvailabilityLine className="hero-chip" />
+
+        <h1 id="hero-title" className="hero-h1 mt-6 text-display-xl font-semibold text-fg lg:mt-7">
+          {/* The lines are blocks, so the space renders nothing; it keeps
               "shoreline, built" apart in the text content (copy, reader mode,
               crawlers that don't apply CSS). */}
-          <span className="fl-plain">{PLAIN_LINE}</span>{" "}
-          <Lit size="display" className="fl-lit">
+          <span className="block">{PLAIN_LINE}</span>{" "}
+          <Lit size="display" className="block">
             {LIT_LINE}
           </Lit>
         </h1>
 
-        <p className="lede mt-6 lg:mt-7">{SUB}</p>
+        <p className="lede mt-6 max-w-[36em] lg:mt-7">{SUB}</p>
 
-        <div className="mt-6 flex items-center gap-3.5 lg:mt-7">
-          <Image
-            src={portrait}
-            alt=""
-            width={44}
-            height={44}
-            sizes="44px"
-            quality={80}
-            loading="eager"
-            className="size-11 shrink-0 rounded-full object-cover object-[50%_14%] ring-1 ring-edge/60"
-          />
-          <p className="text-small text-fg-muted">
-            <span className="font-semibold text-fg">{owner.name}</span>{" "}
-            <span className="px-0.5 text-fg-muted">·</span> I design and build every site myself{" "}
-            <br />
-            {site.phone.texts ? "Call or text" : "Call"}{" "}
-            <a href={`tel:${site.phone.tel}`} className="link inline-flex min-h-6 items-center whitespace-nowrap tabular-nums">
-              {site.phone.display}
-            </a>
-          </p>
-        </div>
-
-        {/* With checkout on: buy Express, or start a bigger project. The note
-            takes its own row (basis-full) under the two buttons. Without a
-            Stripe key: the free mockup and pricing, as before. */}
+        {/* With checkout on: buy Express, or start a bigger project, and a
+            note under the two buttons. Without a Stripe key: the free mockup
+            and pricing. */}
         {checkoutReady() ? (
-          <div className="fl-ctas mt-7 items-start lg:mt-8">
-            <BuyButton
-              offer={express.id}
-              label={`Buy a ${express.priceLabel} site`}
-              phone={site.phone}
-              className="w-full min-[36rem]:w-auto"
-            />
-            <span className="self-center text-small text-fg-muted min-[36rem]:mt-3 min-[36rem]:self-start">or</span>
-            <LinkButton href="/contact" variant="ghost" size="lg" arrow className="w-full min-[36rem]:w-auto">
-              Start a bigger project
-            </LinkButton>
-            {/* The cap is on the span: on the p it would shrink the flex basis
-                and pull the note up beside the buttons. */}
-            <p className="basis-full text-small text-fg-muted">
-              <span className="block min-[36rem]:max-w-[30rem]">
-                {EXPRESS_NOTE} <TextLink href="#express">What&rsquo;s included</TextLink>
-              </span>
+          <>
+            <div className="hero-ctas mt-8 lg:mt-9">
+              <BuyButton offer={express.id} label={`Buy a ${express.priceLabel} site`} phone={site.phone} className="hero-buy" />
+              <span className="text-small text-fg-muted">or</span>
+              <LinkButton href="/contact" variant="ghost" size="lg" arrow className="w-full min-[36rem]:w-auto">
+                Start a bigger project
+              </LinkButton>
+            </div>
+            <p className="mt-4 max-w-[34rem] text-small text-fg-muted">
+              {EXPRESS_NOTE} <TextLink href="/pricing#express">What&rsquo;s included</TextLink>
             </p>
-          </div>
+          </>
         ) : (
-          <div className="fl-ctas mt-7 lg:mt-8">
+          <div className="hero-ctas mt-8 lg:mt-9">
             <LinkButton href="/contact" variant="lamp" size="lg" arrow className="w-full min-[36rem]:w-auto">
               Get a free homepage mockup
             </LinkButton>
@@ -119,39 +111,106 @@ export function HeroScene() {
           </div>
         )}
 
-        <AvailabilityLine className="fl-status mt-5" />
-      </div>
-
-      {/* The harbor: O · horizon · beacon, the beam and the water. Decorative. */}
-      <div className="fl-band" aria-hidden="true">
-        <div className="fl-scene">
-          <span className="fl-sky" />
-          <span className="fl-water" />
-          <span className="fl-horizon" />
-          <span className="fl-ring" />
-          <span className="fl-occlude">
-            <span className="fl-beam" data-fl-beam="" />
-          </span>
-          <span className="fl-reflection" />
-          <span className="fl-beacon" />
+        <div className="mt-7 flex items-center gap-3 text-left">
+          <Image
+            src={portrait}
+            alt=""
+            width={44}
+            height={44}
+            sizes="44px"
+            quality={80}
+            loading="eager"
+            className="size-11 shrink-0 rounded-full object-cover object-[50%_14%] ring-1 ring-white/20"
+          />
+          <p className="text-small text-fg-muted">
+            <span className="font-semibold text-fg">{owner.name}</span>{" "}
+            <span className="px-0.5">·</span> I design and build every site myself{" "}
+            <br />
+            {site.phone.texts ? "Call or text" : "Call"}{" "}
+            <a href={`tel:${site.phone.tel}`} className="link inline-flex min-h-6 items-center whitespace-nowrap tabular-nums">
+              {site.phone.display}
+            </a>
+          </p>
         </div>
       </div>
 
-      <div className="container-site pb-7 lg:pb-10">
-        <ul role="list" className="fl-trust">
+      <figure className="hero-stage">
+        <div className="hero-light" aria-hidden="true" />
+        <div className="hero-frames">
+          {whw ? <ConceptFlank poster={lanthornPoster} side="a" /> : null}
+          <ConceptFlank poster={brinewoodPoster} side="b" />
+
+          <div className="hero-main">
+            {whw ? (
+              <>
+                <Frame radius="card" className="hero-main-frame">
+                  <BrowserBar url={whw.externalUrl} />
+                  <Image
+                    src={whwHome}
+                    alt="Whole Health Wellness homepage on desktop: the headline “Hi, I’m Jennifer Higgins.” beside her portrait among green leaves, with a button to book a free consultation."
+                    sizes="(min-width: 960px) 896px, calc(100vw - 32px)"
+                    quality={80}
+                    preload
+                    fetchPriority="high"
+                    className="block aspect-[16/10] w-full object-cover object-top"
+                  />
+                </Frame>
+                <div className="hero-phone" aria-hidden="true">
+                  <Image
+                    src={whwHomePhone}
+                    alt=""
+                    sizes="(min-width: 1280px) 200px, 16vw"
+                    quality={70}
+                    className="block aspect-[390/760] w-full object-cover object-top"
+                  />
+                </div>
+              </>
+            ) : (
+              <DashedFrame radius="card" className="hero-main-frame" innerClassName="bg-surface-raised">
+                <BrowserBar concept />
+                <Image
+                  src={lanthornPoster}
+                  alt="The Lanthorn, a concept website for a fictional inn: the first screen of its 3D tour."
+                  sizes="(min-width: 960px) 896px, calc(100vw - 32px)"
+                  quality={80}
+                  preload
+                  fetchPriority="high"
+                  className="block aspect-[16/10] w-full object-cover"
+                />
+              </DashedFrame>
+            )}
+          </div>
+        </div>
+        <figcaption className="hero-caption">
+          {whw ? (
+            <>
+              <span className="text-fg">{whw.title}</span>, a client&rsquo;s live site
+              <span className="max-lg:hidden">, between two working concepts for businesses I made up</span>.{" "}
+            </>
+          ) : (
+            <>A working concept for a business I made up. </>
+          )}
+          <TextLink href="#work" arrow>
+            See the work
+          </TextLink>
+        </figcaption>
+      </figure>
+
+      <div className="container-site pb-section">
+        <ul role="list" className="hero-trust panel">
           {TRUST.map(({ icon: Icon, title, text }) => (
             <li key={title}>
-              <p className="flex items-center gap-2.5 text-small font-semibold text-fg">
-                <Icon aria-hidden="true" strokeWidth={1.75} />
-                {title}
-              </p>
-              <p className="text-small text-fg-muted">{text}</p>
+              <span className="icon-tile" aria-hidden="true">
+                <Icon strokeWidth={1.75} />
+              </span>
+              <div>
+                <p className="font-semibold text-fg">{title}</p>
+                <p className="text-small text-fg-muted">{text}</p>
+              </div>
             </li>
           ))}
         </ul>
       </div>
-
-      <FirstLightDone />
     </section>
   );
 }

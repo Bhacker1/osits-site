@@ -37,8 +37,8 @@ export const owner = {
   ...founder,
   role: "Founder",
   /** Shown on /about. The honesty check fails the build when ageConfirmedOn is > 330 days old. */
-  age: 16,
-  ageConfirmedOn: "2026-09-22",
+  age: 17,
+  ageConfirmedOn: "2026-12-09",
 } as const;
 
 export type ClaimStatus = "verified" | "owner-stated";
@@ -102,8 +102,8 @@ export const emergency = {
 
 /**
  * Optional credits — render only when set. The shoreline photo is off the
- * site (2026-09-29, license unconfirmed; see app/_home/Daybreak.tsx), so its
- * credit renders nowhere until a photo the owner took replaces it.
+ * site (2026-09-29, license unconfirmed; the file is in withheld/, unserved),
+ * so its credit renders nowhere until a photo the owner took replaces it.
  */
 export const credits: { shorelinePhoto: string | null; portraits: string | null } = {
   shorelinePhoto: null,
@@ -134,10 +134,14 @@ export const serviceArea = {
   ],
 } as const;
 
+/**
+ * The header's plain links. "Services" sits between Work and Pricing as a
+ * menu of its own (content/services.ts): websites, Express, ads and the
+ * emergency line, each with its price. The footer lists every page.
+ */
 export const nav = [
   { href: "/work", label: "Work" },
   { href: "/pricing", label: "Pricing" },
-  { href: "/ads", label: "Ads" },
-  { href: "/process", label: "How it works" },
+  { href: "/process", label: "Process" },
   { href: "/about", label: "About" },
 ] as const;

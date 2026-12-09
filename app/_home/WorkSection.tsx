@@ -6,27 +6,24 @@ import whwServices from "@/app/_media/work/whole-health-wellness/services-deskto
 import { LanthornPoster } from "@/app/lab/the-lanthorn/_poster/Poster";
 import { BrinewoodPoster } from "@/app/lab/brinewood/_poster/Poster";
 import { KIND_LABEL, visibleWork, type WorkItem } from "@/content/work";
-import { buildFirst } from "@/content/process";
 import {
   BrowserBar,
   DashedFrame,
-  Frame,
+  Eyebrow,
   Heading,
   KindGlyph,
-  Label,
   Lede,
   LinkButton,
   Section,
   Tag,
-  TextLink,
   cx,
   formatCaptured,
 } from "@/components/ui";
 import { ArrowRight } from "@/components/ui/icons";
 import { ScreenshotFigure } from "@/components/ui/Screenshot";
 
-/** Every screenshot on the page was captured from the live sites on this day (SPEC §6). */
-const CAPTURED_ON = "2026-09-22";
+/** Her live site was captured on this day (the same captures as app/work/_components/shots.ts). */
+const CAPTURED_ON = "2026-12-09";
 
 const lower = (s: string) => s.toLowerCase();
 
@@ -80,7 +77,6 @@ function WhwMedia({ item }: { item: WorkItem }) {
         className="sm:hidden"
       />
       <div className="hm-whw-media max-sm:hidden">
-        <span className="hm-glint" aria-hidden="true" />
         <ScreenshotFigure
           image={whwHome}
           alt="Whole Health Wellness homepage on desktop: the headline “Hi, I’m Jennifer Higgins.” beside her portrait among green leaves, with a button to book a free consultation."
@@ -112,7 +108,6 @@ function WhwMedia({ item }: { item: WorkItem }) {
 function ConceptMedia({ poster }: { poster: ReactNode }) {
   return (
     <div className="relative" data-reveal="media">
-      <span className="hm-glint" aria-hidden="true" />
       <DashedFrame radius="card" innerClassName="bg-surface-raised">
         <BrowserBar concept />
         {poster}
@@ -123,55 +118,25 @@ function ConceptMedia({ poster }: { poster: ReactNode }) {
 
 /* ------------------------------------------------------------- cards */
 
+/** The lead piece: media beside its text, in one glass panel. */
 function FeatureCard({ media, children, className }: { media: ReactNode; children: ReactNode; className?: string }) {
   return (
     <article
       data-card=""
       data-peek-host=""
-      className={cx("hm-card grid gap-y-8 lg:grid-cols-12 lg:gap-x-10", className)}
+      className={cx("hm-card hm-feature panel grid gap-y-8 lg:grid-cols-12 lg:items-center lg:gap-x-12", className)}
     >
       <div className="lg:col-span-8">{media}</div>
-      <div className="lg:col-span-4 lg:self-center">{children}</div>
+      <div className="lg:col-span-4">{children}</div>
     </article>
   );
 }
 
 function StackCard({ media, children, className }: { media: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <article data-card="" data-peek-host="" className={cx("hm-card", className)}>
+    <article data-card="" data-peek-host="" className={cx("hm-card hm-stack panel", className)}>
       {media}
       <div className="mt-7">{children}</div>
-    </article>
-  );
-}
-
-const BUILD_FIRST_CUE = "How that works";
-
-/** "Sometimes I build first." — solid frame, text only, links to /process#build-first. */
-function BuildFirstCard({ wide, className }: { wide: boolean; className?: string }) {
-  return (
-    <article data-card="" className={cx("hm-card", className)}>
-      <span className="hm-glint" aria-hidden="true" />
-      {/* `static` so the stretched link covers the article and its focus ring isn't clipped. */}
-      <Frame className="static h-full bg-surface p-6 sm:p-8 lg:p-10">
-        <div className={cx("flex flex-col gap-5", wide && "lg:grid lg:grid-cols-12 lg:items-start lg:gap-x-10")}>
-          <div className={cx(wide && "lg:col-span-4")}>
-            <Label>How I pitch</Label>
-            <h3 className="mt-3 text-h3 font-semibold text-fg">
-              {/* A #fragment link: a plain <a>, so the native jump moves focus
-                  (components/README.md §3 rule 10). */}
-              <a href="/process#build-first" className="hm-card-link" aria-label={cardLinkName(buildFirst.title, BUILD_FIRST_CUE)}>
-                {buildFirst.title}
-              </a>
-            </h3>
-          </div>
-          <p className={cx("text-fg-muted measure", wide && "lg:col-span-6")}>{buildFirst.body}</p>
-          <p aria-hidden="true" className={cx("hm-cue", wide && "lg:col-span-2 lg:justify-self-end lg:pt-1")}>
-            {BUILD_FIRST_CUE}
-            <ArrowRight strokeWidth={1.75} />
-          </p>
-        </div>
-      </Frame>
     </article>
   );
 }
@@ -179,10 +144,9 @@ function BuildFirstCard({ wide, className }: { wide: boolean; className?: string
 /* ------------------------------------------------------------ section */
 
 /**
- * Work (night), concept-A §5.2 + SPEC §4.2. Every card says what it is:
- * solid frame = real work, dashed = concept. When the client's consent is
- * not granted, visibleWork() drops the client card and the layout switches
- * to Lanthorn feature · Brinewood · build-first.
+ * Work (abyss). Every card says what it is: solid frame = real work, dashed
+ * = concept. When the client's consent is not granted, visibleWork() drops
+ * the client card and the Lanthorn leads instead.
  */
 export function WorkSection() {
   const items = visibleWork().filter((w) => w.showOnHome);
@@ -205,16 +169,21 @@ export function WorkSection() {
   ) : null;
 
   return (
-    <Section tone="night" id="work" labelledBy="work-title">
-      <div className="max-w-[40rem]">
-        <Label>Work</Label>
-        <Heading id="work-title" className="mt-3">
-          Real work, labeled honestly.
-        </Heading>
-        <Lede className="mt-5">{lede}</Lede>
+    <Section tone="abyss" id="work" labelledBy="work-title">
+      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
+        <div className="max-w-[40rem]">
+          <Eyebrow>Work</Eyebrow>
+          <Heading id="work-title" className="mt-4">
+            Real work, labeled honestly.
+          </Heading>
+          <Lede className="mt-5">{lede}</Lede>
+        </div>
+        <LinkButton href="/work" variant="ghost" arrow>
+          All work
+        </LinkButton>
       </div>
 
-      <div className="mt-stack grid gap-x-8 gap-y-16 md:grid-cols-2 lg:gap-x-10 lg:gap-y-20">
+      <div className="mt-stack grid gap-5 md:grid-cols-2 lg:gap-6">
         {whw ? (
           <>
             <FeatureCard className="md:col-span-2" media={<WhwMedia item={whw} />}>
@@ -222,7 +191,6 @@ export function WorkSection() {
             </FeatureCard>
             {lanthorn ? <StackCard media={lanthornMedia}>{lanthornText}</StackCard> : null}
             {brinewoodCard}
-            <BuildFirstCard wide className="md:col-span-2" />
           </>
         ) : (
           <>
@@ -232,34 +200,20 @@ export function WorkSection() {
               </FeatureCard>
             ) : null}
             {brinewoodCard}
-            <BuildFirstCard wide={false} />
           </>
         )}
       </div>
 
       {lanthorn && brinewood ? (
-        <div className="hm-callout mt-14 lg:mt-16">
-          <KindGlyph kind="concept" className="hm-callout-glyph" />
-          <div className="min-w-0">
-            <p className="text-body-l text-fg">
-              Both concepts are working sites you can use: walk through the inn in 3D and book a room, or build a
-              paddleboard and check out.
-            </p>
-            <p className="mt-1.5 text-small text-fg-muted">
-              Your free mockup is something else: your own homepage, shown before you sign anything.
-            </p>
-          </div>
-          <LinkButton href={lanthorn.href} variant="ghost" arrow className="hm-callout-cta">
-            Try the inn
-          </LinkButton>
-        </div>
+        <p className="hm-note mt-8">
+          <KindGlyph kind="concept" className="mt-[0.4em] shrink-0 text-lit" />
+          <span>
+            Both concepts are working sites you can use: walk through the inn in 3D and book a room, or build a
+            paddleboard and check out. Your free mockup is something else: your own homepage, shown before you sign
+            anything.
+          </span>
+        </p>
       ) : null}
-
-      <p className="mt-6 flex justify-end">
-        <TextLink href="/work" arrow className="inline-flex min-h-11 items-center font-semibold">
-          All work
-        </TextLink>
-      </p>
     </Section>
   );
 }

@@ -54,7 +54,7 @@ confirm. Each one is a one-line switch in `content/`; nothing here needs code.
       they don't hear back **within 15 minutes**.
       Switch: `content/site.ts` → `emergency.anyHour` / `emergency.callbackMinutes`
       (set to `null` to drop the minutes sentence).
-- [ ] Your age (**16**) and `ageConfirmedOn` in `content/site.ts`. The build fails
+- [ ] Your age (**17**, confirmed 2026-12-09) and `ageConfirmedOn` in `content/site.ts`. The build fails
       if it hasn't been re-confirmed in 330 days, so it can't go stale the way
       "Spring '26" did.
 - [ ] "A **real mockup of your homepage** before you sign" is your free offer.
@@ -151,7 +151,7 @@ say about you. The code is done; these steps are yours, roughly in this order.
 - [ ] **7. Get mentioned where AI assistants look.** When ChatGPT answers "best
       web designer in Old Saybrook" it repeats directories and local press.
       List the studio on Clutch, UpCity and DesignRush (free tiers); pitch the
-      local papers (Shore Publishing / Zip06, The Day) on a 16-year-old running
+      local papers (Shore Publishing / Zip06, The Day) on a 17-year-old running
       a registered web studio in town; answer web questions honestly, as
       yourself, in local Facebook groups and r/Connecticut.
 - [ ] **8. Credit line on client sites.** With the client's OK, a small "Website

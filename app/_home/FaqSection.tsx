@@ -1,7 +1,7 @@
 import { homeFaq } from "@/content/faq";
 import { site } from "@/content/site";
 import { replyWindow } from "@/components/forms/copy";
-import { Details, EmailText, Heading, Label, Section, TextLink } from "@/components/ui";
+import { Details, EmailText, Eyebrow, Heading, Section, TextLink } from "@/components/ui";
 
 /**
  * FAQ (day), concept-A §5.6 + SPEC §4.6 (seven questions, the last added by
@@ -14,8 +14,8 @@ export function FaqSection() {
     <Section tone="day" id="faq" labelledBy="faq-title" rhythm="none" className="pb-section">
       <div className="grid gap-x-6 gap-y-10 border-t border-hairline pt-section-tight lg:grid-cols-12">
         <div className="lg:col-span-4">
-          <Label>Questions</Label>
-          <Heading id="faq-title" className="mt-3">
+          <Eyebrow>Questions</Eyebrow>
+          <Heading id="faq-title" className="mt-4">
             Questions people ask first.
           </Heading>
         </div>

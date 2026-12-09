@@ -1,29 +1,356 @@
 /*
- * Home page sections below the hero (the hero lives in first-light.css).
- * Route-local; tokens and shared behaviour ([data-card] lift, frame
- * brightening, screenshot peek, data-reveal) come from globals.css.
+ * Home page. Route-local; tokens and shared behaviour (.panel, .ambient,
+ * [data-card] lift, frame brightening, screenshot peek, data-reveal) come
+ * from globals.css.
  *
  * Contrast notes (WCAG relative luminance)
+ *   hero copy sits on abyss (+ ambient light ≤ 13% lamp at the very top):
+ *     moonlight ≥ 15.9, fog ≥ 8.8, the chip's label fog on its tint 8.9
+ *   hero caption: fog on abyss 9.62
  *   card cue / links: sound on harbor 8.61 · saybrook on salt 6.72
- *   callout glyph, card glint, waypoints (unlit), lamp edge: decorative
- *   waypoint lit: saybrook on salt 6.72 (non-text ≥ 3:1)
+ *   step numbers: saybrook on its 10% tint over salt 6.1
  *   "Recommended": ink on lamp 14.6
- *   daybreak caption: moonlight on abyss@.78 over the brightest sky ≥ 9:1;
- *     fog on the same ≥ 5.4:1
  *   emergency: port text on abyss 7.73; port outline on abyss 7.73
- *   dusk afterglow (.hf-dusk): its brightest pixel is at the section's top
- *     edge, in the padding above any text (fog on it 6.68, mist 4.62); where
- *     the text column starts it adds ≤ 3.2% warm light (fog ≥ 7.35, plain
- *     dusk 8.45); the dl's mist labels sit on plain dusk (5.84)
+ *   dusk afterglow (.hf-dusk): brightest at the section's top edge, in the
+ *     padding above any text (fog on it 6.68, mist 4.62)
+ *   flanking concept frames in the hero are dimmed pictures, aria-hidden;
+ *     their one line of text ("Concept · fictional") is repeated, at full
+ *     contrast, on the same concepts' cards in the work section
  */
 
 /* Same layer order as globals.css, so this file can never reorder layers. */
 @layer theme, base, components, utilities;
 
 @layer components {
+  /* ------------------------------------------------------------ hero */
+  .hero {
+    position: relative;
+    isolation: isolate;
+    overflow-x: clip;
+    --glow-x: 50%;
+    --glow-y: 4%;
+  }
+  .hero-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding-block-start: clamp(2.5rem, 1.6667rem + 3.7037vw, 5rem);
+  }
+  /* Availability, as a glass chip. */
+  .hero-chip {
+    justify-content: center;
+    min-block-size: 2.125rem;
+    padding: 0.375rem 0.875rem;
+    border: 1px solid var(--panel-edge);
+    border-radius: 999px;
+    background: var(--tint);
+  }
+  /* On a narrow phone the chip is one line: the reply time is said again
+     in the contact section. */
+  @media (max-width: 29.99rem) {
+    .hero-chip > :is(.availability-sep, .availability-sep + span) {
+      display: none;
+    }
+  }
+  .hero-h1 {
+    max-inline-size: 12.5em;
+  }
+  .hero-ctas {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+    inline-size: 100%;
+  }
+  .hero-ctas > span {
+    align-self: center;
+  }
+  .hero-buy {
+    inline-size: 100%;
+  }
+  /* The Buy button is 46px by default; in the hero it matches the 52px pill beside it. */
+  .hero-buy .btn {
+    min-block-size: 52px;
+    padding-inline: 1.75rem;
+    font-size: 1rem;
+  }
+  @media (min-width: 36rem) {
+    .hero-ctas {
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: 0.875rem;
+      inline-size: auto;
+    }
+    .hero-buy {
+      inline-size: auto;
+    }
+  }
+
+  /* The stage: the work, with the lamp on the horizon behind it. */
+  .hero-stage {
+    position: relative;
+    margin: clamp(2.75rem, 2rem + 3.3333vw, 5rem) 0 0;
+    padding-inline: var(--gutter);
+  }
+  .hero-light {
+    position: absolute;
+    inset-inline: 0;
+    top: 4%;
+    block-size: 84%;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 38% 58% at 50% 44%, rgb(255 230 168 / 0.24), transparent 72%),
+      radial-gradient(ellipse 72% 52% at 50% 48%, rgb(125 185 236 / 0.13), transparent 72%);
+  }
+  /* The horizon: brightest behind the centre frame, gone at the edges. */
+  .hero-light::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 46%;
+    block-size: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgb(255 230 168 / 0.35) 22%,
+      rgb(255 247 227 / 0.95) 50%,
+      rgb(255 230 168 / 0.35) 78%,
+      transparent
+    );
+  }
+  .hero-frames {
+    position: relative;
+    display: grid;
+    justify-items: center;
+  }
+  .hero-main {
+    position: relative;
+    z-index: 2;
+    inline-size: min(100%, 56rem);
+  }
+  .hero-main-frame {
+    border-color: rgb(255 255 255 / 0.14);
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / 0.4),
+      0 44px 90px -34px rgb(0 0 0 / 0.9),
+      0 0 80px -20px rgb(255 230 168 / 0.16);
+  }
+  /* Her phone layout, over the frame's lower right corner. */
+  .hero-phone {
+    position: absolute;
+    z-index: 3;
+    right: clamp(-1.75rem, -2.2vw, -0.375rem);
+    bottom: -7%;
+    inline-size: clamp(5.75rem, 16vw, 12.5rem);
+    overflow: hidden;
+    border: clamp(3px, 0.45vw, 6px) solid #0b1626;
+    border-radius: clamp(14px, 2.2vw, 28px);
+    outline: 1px solid rgb(255 255 255 / 0.16);
+    background: #0b1626;
+    box-shadow: 0 30px 60px -22px rgb(0 0 0 / 0.9);
+  }
+  /* The two concepts, either side and a step back. Only where there is room. */
+  .hero-flank {
+    display: none;
+  }
+  @media (min-width: 1024px) {
+    .hero-flank {
+      display: block;
+      position: absolute;
+      top: 11%;
+      z-index: 1;
+      inline-size: 32rem;
+      filter: brightness(0.58) saturate(0.85);
+    }
+    .hero-flank-a {
+      right: calc(50% + 14rem);
+      transform: perspective(1400px) rotateY(18deg);
+      transform-origin: right center;
+    }
+    .hero-flank-b {
+      left: calc(50% + 14rem);
+      transform: perspective(1400px) rotateY(-18deg);
+      transform-origin: left center;
+    }
+  }
+  .hero-caption {
+    position: relative;
+    z-index: 4;
+    margin: clamp(2.25rem, 1.75rem + 2.2222vw, 3.75rem) auto 0;
+    max-inline-size: 44rem;
+    color: var(--fg-muted);
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    text-align: center;
+  }
+
+  /* Four facts under the stage, in one glass bar. */
+  .hero-trust {
+    display: grid;
+    gap: 0;
+    margin-block-start: clamp(2rem, 1.5rem + 2.2222vw, 3.5rem);
+    list-style: none;
+  }
+  .hero-trust > li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.875rem;
+    padding: 1.125rem 1.25rem;
+  }
+  .hero-trust > li + li {
+    border-block-start: 1px solid var(--panel-edge);
+  }
+  @media (min-width: 640px) {
+    .hero-trust {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .hero-trust > li + li {
+      border-block-start: 0;
+    }
+    .hero-trust > li:nth-child(even) {
+      border-inline-start: 1px solid var(--panel-edge);
+    }
+    .hero-trust > li:nth-child(n + 3) {
+      border-block-start: 1px solid var(--panel-edge);
+    }
+  }
+  @media (min-width: 1024px) {
+    .hero-trust {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .hero-trust > li {
+      padding: 1.375rem 1.5rem;
+    }
+    .hero-trust > li:nth-child(n + 3) {
+      border-block-start: 0;
+    }
+    .hero-trust > li + li {
+      border-inline-start: 1px solid var(--panel-edge);
+    }
+  }
+
+  /* -------------------------------------------------------- services */
+  .hs-grid {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .hs-card {
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem;
+  }
+  @media (min-width: 640px) {
+    .hs-card {
+      padding: 2rem;
+    }
+  }
+  @media (min-width: 768px) {
+    .hs-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1024px) {
+    .hs-grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+    .hs-card {
+      grid-column: span 5;
+      padding: 2.25rem;
+    }
+    .hs-wide {
+      grid-column: span 7;
+    }
+  }
+  /* The three packages inside the websites card. */
+  .hs-packages {
+    display: grid;
+    list-style: none;
+    border-block-start: 1px solid var(--panel-edge);
+  }
+  .hs-packages > li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0.125rem 1rem;
+    padding-block: 0.75rem;
+    border-block-end: 1px solid var(--panel-edge);
+  }
+  .hs-packages > li > :nth-child(2) {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .hs-packages > li > :nth-child(3) {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    white-space: nowrap;
+  }
+  @media (min-width: 480px) {
+    .hs-packages > li {
+      grid-template-columns: 8.5rem minmax(0, 1fr) auto;
+    }
+    .hs-packages > li > :nth-child(2) {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .hs-packages > li > :nth-child(3) {
+      grid-column: 3;
+      grid-row: 1;
+    }
+  }
+  /* Three of the studio's own static ads, fanned. Decorative here; /ads describes each. */
+  .hs-ads {
+    display: flex;
+    padding-inline-start: 0.5rem;
+  }
+  .hs-ad {
+    inline-size: 5.75rem;
+    block-size: auto;
+    margin-inline-start: -0.5rem;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: 10px;
+    box-shadow: 0 16px 32px -16px rgb(0 0 0 / 0.8);
+  }
+  .hs-ad:nth-child(1) {
+    rotate: -5deg;
+  }
+  .hs-ad:nth-child(2) {
+    z-index: 1;
+    translate: 0 -0.375rem;
+  }
+  .hs-ad:nth-child(3) {
+    rotate: 5deg;
+  }
+
   /* ------------------------------------------------------------ work */
   .hm-card {
     position: relative;
+  }
+  .hm-feature {
+    padding: 1.25rem;
+  }
+  .hm-stack {
+    padding: 1.25rem 1.25rem 1.75rem;
+  }
+  @media (min-width: 640px) {
+    .hm-feature {
+      padding: 2rem;
+    }
+    .hm-stack {
+      padding: 1.5rem 1.5rem 2rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .hm-feature {
+      padding: 2.5rem 3rem 2.5rem 2.5rem;
+    }
+    .hm-stack {
+      padding: 2rem 2rem 2.5rem;
+    }
   }
   /* Stretched link: the title is the card's single tab stop; the whole card
      is clickable through its ::after. */
@@ -42,7 +369,7 @@
     z-index: 2;
     border-radius: var(--radius-card);
   }
-  .hm-card:hover .hm-card-link {
+  :is(.hm-card, .hs-card):hover .hm-card-link {
     text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
   }
   .hm-card-link:focus-visible {
@@ -51,7 +378,7 @@
   }
   .hm-card-link:focus-visible::after {
     outline: 2px solid var(--focus);
-    outline-offset: 6px;
+    outline-offset: 4px;
   }
   /* "Read the case study →": a visual cue; the title link is the target. */
   .hm-cue {
@@ -69,22 +396,6 @@
     flex: none;
   }
 
-  /* The frame's top edge lights once on hover/focus (concept-A §3.3 #3). */
-  .hm-glint {
-    position: absolute;
-    z-index: 1;
-    top: 0;
-    left: var(--radius-card);
-    right: var(--radius-card);
-    block-size: 1px;
-    pointer-events: none;
-    opacity: 0;
-    background-image: linear-gradient(90deg, transparent, var(--color-lamp) 50%, transparent);
-    background-size: 40% 100%;
-    background-repeat: no-repeat;
-    background-position: -80% 0;
-  }
-
   /* WHW: the homepage with the services page overlapping its lower right. */
   .hm-whw-media {
     position: relative;
@@ -94,326 +405,177 @@
   }
   @media (min-width: 640px) {
     /* Reserve ~75% of the inset's height below the homepage, so the inset
-       overlaps only the empty band under the client's hero (never her
-       portrait or her booking button). Inset height ≈ 42% × 10/16 of the
-       width + the 28px bar; % padding resolves against the width. */
+       overlaps only the band under the client's hero (never her portrait
+       or her booking button). Inset height ≈ 42% × 10/16 of the width + the
+       32px bar; % padding resolves against the width. */
     .hm-whw-media {
-      padding-block-end: calc(0.75 * (26.25% + 28px));
+      padding-block-end: calc(0.75 * (26.25% + 32px));
     }
     .hm-whw-inset {
       display: block;
       position: absolute;
       z-index: 1;
-      right: -0.75rem;
+      right: -0.5rem;
       bottom: 0;
       inline-size: 42%;
       border-radius: var(--radius-card);
       box-shadow:
-        0 0 0 6px var(--canvas),
-        0 28px 56px -24px rgb(0 0 0 / 0.75);
+        0 0 0 6px #0a1524,
+        0 28px 56px -24px rgb(0 0 0 / 0.8);
     }
   }
   @media (min-width: 1024px) {
     .hm-whw-inset {
-      right: -1.5rem;
+      right: -1.25rem;
     }
   }
-
-  /* Concept-lab callout row (SPEC §4.2). */
-  .hm-callout {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 1rem 1rem;
-    align-items: start;
-    padding-block: 1.5rem;
-    border-block: 1px solid var(--hairline);
+  /* The line under the cards: what the concepts are, and what a mockup is. */
+  .hm-note {
+    display: flex;
+    gap: 0.875rem;
+    max-inline-size: 60rem;
+    color: var(--fg-muted);
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
   }
-  .hm-callout-glyph {
+  .hm-note svg {
     inline-size: 0.75rem;
     block-size: 0.75rem;
-    margin-block-start: 0.5rem;
-    color: var(--lit);
-  }
-  .hm-callout-cta {
-    grid-column: 2;
-    justify-self: start;
-  }
-  @media (min-width: 768px) {
-    .hm-callout {
-      grid-template-columns: auto minmax(0, 1fr) auto;
-      align-items: center;
-      column-gap: 1.25rem;
-      padding-block: 1.75rem;
-    }
-    .hm-callout-glyph {
-      align-self: start;
-      margin-block-start: 0.55rem;
-    }
-    .hm-callout-cta {
-      grid-column: 3;
-      margin-inline-start: 1.5rem;
-    }
-  }
-
-  /* -------------------------------------------------------- daybreak */
-  .hd-band {
-    position: relative;
-    margin: 0;
-  }
-  .hd-photo {
-    position: relative;
-    overflow: hidden;
-    block-size: max(280px, 72vw);
-    background: var(--color-channel);
-  }
-  @media (min-width: 768px) {
-    .hd-photo {
-      block-size: clamp(320px, 46vw, 620px);
-    }
-  }
-  /* Night "brightens into" the day photo: harbor → transparent over the top 30%. */
-  .hd-fade {
-    position: absolute;
-    inset-inline: 0;
-    top: 0;
-    block-size: 30%;
-    background: linear-gradient(180deg, var(--color-harbor), rgb(10 23 38 / 0));
-    pointer-events: none;
-  }
-  .hd-credit {
-    position: absolute;
-    right: var(--gutter);
-    bottom: 0.75rem;
-    padding: 0.25rem 0.5rem;
-    border-radius: var(--radius-chip);
-    background: rgb(5 13 24 / 0.7);
-    color: var(--color-moonlight);
-  }
-  .hd-caption-wrap {
-    padding-block: 1.75rem 2.25rem;
-  }
-  .hd-line {
-    margin-block-start: 0.75rem;
-    color: var(--color-moonlight);
-    font-family: var(--font-italic);
-    font-style: italic;
-    font-weight: 400;
-    font-synthesis: none;
-    font-size: var(--text-h3);
-    line-height: 1.22;
-    letter-spacing: -0.01em;
-    text-wrap: balance;
-  }
-  @media (min-width: 768px) {
-    .hd-caption-wrap {
-      position: absolute;
-      inset-inline: 0;
-      bottom: clamp(1.5rem, 3vw, 2.5rem);
-      padding-block: 0;
-      pointer-events: none;
-    }
-    .hd-caption {
-      max-inline-size: 36rem;
-      padding: 1.5rem 1.75rem 1.625rem;
-      border-radius: var(--radius-card);
-      background: rgb(5 13 24 / 0.78);
-      -webkit-backdrop-filter: blur(6px);
-      backdrop-filter: blur(6px);
-      pointer-events: auto;
-    }
-  }
-
-  /* Text only (no photo, see Daybreak.tsx): the caption stays in flow at
-     every width, as a quiet line between two night sections. */
-  .hd-band--text .hd-caption-wrap {
-    position: static;
-    padding-block: 0 clamp(2.5rem, 2rem + 2.2222vw, 4rem);
-  }
-  .hd-band--text .hd-caption {
-    max-inline-size: 38rem;
-    padding: 0;
-    background: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
   }
 
   /* ---------------------------------------------- how it works: course */
-  /* Below 1024px the course runs down the left, one segment per step (from
-     its waypoint to just above the next one); from 1024px it runs across,
-     one line from the first waypoint to the last. A dashed "planned" track
-     sits under the solid lit line (dashed = not yet sailed, as on the
-     concept frames). */
+  /* Five numbered steps. On a phone the line runs down through the numbers;
+     from 1024px the steps sit in a row and the line runs across. The line
+     is still; the text never moves. */
   .hw-course {
-    --wp: 11px;
-    --wp-top: 0.1875rem;
-    --gap: 2.25rem;
-    --pad: 2.25rem;
     position: relative;
     display: grid;
-    gap: var(--gap);
-    padding-inline-start: var(--pad);
+    gap: 2rem;
     list-style: none;
-    view-timeline: --hw-course block;
   }
   .hw-step {
     position: relative;
-    max-inline-size: 34rem;
-    view-timeline: --hw-step block;
+    padding-inline-start: 4.25rem;
+    min-block-size: 3rem;
   }
-  .hw-step:not(:last-child)::before,
-  .hw-step:not(:last-child)::after {
+  .hw-num {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 3rem;
+    block-size: 3rem;
+    border: 1px solid color-mix(in srgb, var(--link) 30%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--link) 10%, var(--color-sail));
+    color: var(--link);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+  }
+  .hw-step > h3 {
+    margin-block-start: 0;
+    padding-block-start: 0.625rem;
+  }
+  /* The course line (behind the numbers). */
+  .hw-step:not(:last-child)::before {
     content: "";
     position: absolute;
-    left: calc(var(--wp) / 2 - 0.5px - var(--pad));
-    top: calc(var(--wp-top) + var(--wp) + 5px);
-    bottom: calc(5px - var(--gap) - var(--wp-top));
+    left: calc(1.5rem - 0.5px);
+    top: 3rem;
+    bottom: -2rem;
     inline-size: 1px;
-    pointer-events: none;
-  }
-  .hw-step::before {
-    background: repeating-linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--edge) 70%, transparent) 0 3px,
-      transparent 3px 7px
-    );
-  }
-  .hw-step::after {
-    background: var(--lit);
-    transform-origin: 50% 0;
-  }
-  /* Waypoint: a ring with a dot (concept-A §2.8), centred on the course. */
-  .hw-waypoint {
-    position: absolute;
-    left: calc(-1 * var(--pad));
-    top: var(--wp-top);
-    inline-size: var(--wp);
-    block-size: var(--wp);
-    border: 1.5px solid currentColor;
-    border-radius: 999px;
-    background: var(--canvas);
-    color: var(--lit);
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--lit) 12%, transparent);
-  }
-  .hw-waypoint::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    margin: auto;
-    inline-size: 3px;
-    block-size: 3px;
-    border-radius: 999px;
-    background: currentColor;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--link) 40%, transparent), var(--hairline));
   }
   @media (min-width: 1024px) {
     .hw-course {
-      --gap: 2rem;
       grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 2rem;
+    }
+    .hw-step {
       padding-inline-start: 0;
-      padding-block-start: 2.5rem;
+      padding-block-start: 0;
     }
-    .hw-step:not(:last-child)::before,
-    .hw-step:not(:last-child)::after {
-      display: none;
+    .hw-num {
+      position: relative;
+      z-index: 1;
     }
-    /* From the first waypoint's centre to the last one's. */
-    .hw-course::before,
-    .hw-course::after {
-      content: "";
-      position: absolute;
-      top: calc(var(--wp) / 2 - 0.5px);
-      left: calc(var(--wp) / 2);
-      right: calc((100% - 4 * var(--gap)) / 5 - var(--wp) / 2);
+    .hw-step > h3 {
+      margin-block-start: 1.25rem;
+      padding-block-start: 0;
+    }
+    .hw-step:not(:last-child)::before {
+      left: 3rem;
+      right: -2rem;
+      top: calc(1.5rem - 0.5px);
+      bottom: auto;
+      inline-size: auto;
       block-size: 1px;
-      pointer-events: none;
-    }
-    .hw-course::before {
-      background: repeating-linear-gradient(
-        90deg,
-        color-mix(in srgb, var(--edge) 70%, transparent) 0 3px,
-        transparent 3px 7px
-      );
-    }
-    .hw-course::after {
-      background: var(--lit);
-      transform-origin: 0 50%;
-    }
-    .hw-waypoint {
-      left: 0;
-      top: -2.5rem;
+      background: linear-gradient(90deg, color-mix(in srgb, var(--link) 40%, transparent), var(--hairline));
     }
   }
   .hw-support {
-    padding-inline-start: 1rem;
-    border-inline-start: 2px solid var(--hairline);
+    max-inline-size: 56rem;
+    padding: 1rem 1.25rem;
+    border-inline-start: 2px solid var(--link);
+    border-radius: 0 var(--radius-control) var(--radius-control) 0;
+    background: color-mix(in srgb, var(--link) 6%, transparent);
   }
 
   /* ----------------------------------------------- promises you can check */
-  .hw-promise-head {
-    display: none;
-  }
   .hw-promises {
-    border-top: 1px solid var(--hairline);
+    display: grid;
+    gap: 1.25rem;
+    list-style: none;
   }
   .hw-promise {
-    display: grid;
-    gap: 0.875rem;
-    padding-block: 1.5rem;
-    border-bottom: 1px solid var(--hairline);
-  }
-  @media (min-width: 768px) {
-    .hw-promise-head,
-    .hw-promise {
-      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.35fr) minmax(0, 1.35fr);
-      column-gap: 2rem;
-    }
-    .hw-promise-head {
-      display: grid;
-      padding-block-end: 0.75rem;
-      color: var(--fg-subtle);
-      font-size: var(--text-label);
-      line-height: var(--text-label--line-height);
-      letter-spacing: var(--text-label--letter-spacing);
-      font-weight: 560;
-      font-stretch: 80%;
-      text-transform: uppercase;
-    }
-    /* The column head says it on wide screens; the per-cell label stays for
-       screen readers. */
-    .hw-cell-label {
-      position: absolute;
-      inline-size: 1px;
-      block-size: 1px;
-      margin: -1px;
-      padding: 0;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-      border: 0;
-    }
-  }
-  @media (max-width: 767px) {
-    .hw-cell-label {
-      margin-block-end: 0.375rem;
-    }
-  }
-
-  /* ------------------------------------------------------ rate card */
-  .hp-card {
-    display: grid;
-    overflow: hidden;
-    border: 1px solid var(--hairline);
-    border-radius: var(--radius-card);
-    background: var(--surface);
-    box-shadow: var(--shadow-card-day);
-  }
-  .hp-tier {
-    position: relative;
     display: flex;
     flex-direction: column;
     padding: 1.5rem;
   }
-  .hp-tier + .hp-tier {
-    border-top: 1px solid var(--hairline);
+  .hw-check {
+    display: flex;
+    gap: 0.75rem;
+    margin-block-start: auto;
+    padding-block-start: 1.25rem;
+  }
+  .hw-check > p {
+    flex: 1;
+    padding-block-start: 0;
+  }
+  .hw-promise > p + .hw-check {
+    margin-block-start: 1.25rem;
+    border-block-start: 1px solid var(--hairline);
+  }
+  @media (min-width: 768px) {
+    .hw-promises {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .hw-promise {
+      padding: 2rem;
+    }
+  }
+  @media (min-width: 1280px) {
+    .hw-promises {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .hw-promise {
+      padding: 1.75rem;
+    }
+  }
+
+  /* ------------------------------------------------------ packages */
+  .hp-grid {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .hp-tier {
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem;
   }
   .hp-tier-list {
     display: flex;
@@ -458,22 +620,22 @@
     }
   }
   @media (min-width: 1024px) {
-    .hp-card {
+    .hp-grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.5rem;
     }
-    .hp-tier + .hp-tier {
-      border-top: 0;
-      border-inline-start: 1px solid var(--hairline);
+    .hp-tier {
+      padding: 2.25rem;
     }
   }
-  /* The three columns share their rows, so a longer "for whom" line in one
-     package no longer pushes its timeline, list and CTA below the others':
+  /* The three cards share their rows, so a longer "for whom" line in one
+     package doesn't push its timeline, list and CTA below the others':
      name · price · for whom · timeline · included · CTA. The head's
      children join the tier's subgrid (display: contents on a plain div).
-     Without subgrid each column simply stacks, as below 1024px. */
+     Without subgrid each card simply stacks, as below 1024px. */
   @supports (grid-template-rows: subgrid) {
     @media (min-width: 1024px) {
-      .hp-card {
+      .hp-grid {
         grid-template-rows: repeat(6, auto);
       }
       .hp-tier {
@@ -487,41 +649,37 @@
       }
     }
   }
-  /* The recommended package: a 2px lamp top edge and a warm wash. */
+  /* The recommended package: an ink edge and a warm wash from the top. */
   .hp-tier-lit {
-    background-image: linear-gradient(180deg, rgb(255 230 168 / 0.3), rgb(255 230 168 / 0) 10rem);
-  }
-  .hp-tier-lit::before {
-    content: "";
-    position: absolute;
-    inset-inline: 0;
-    top: 0;
-    block-size: 2px;
-    background: var(--color-lamp);
-    pointer-events: none;
+    border-color: var(--color-ink);
+    background-image: linear-gradient(180deg, rgb(255 230 168 / 0.34), rgb(255 230 168 / 0) 11rem);
+    box-shadow:
+      0 0 0 1px var(--color-ink),
+      0 2px 6px rgb(10 23 38 / 0.06),
+      0 32px 60px -30px rgb(10 23 38 / 0.4);
   }
   .hp-reco {
     display: inline-flex;
     align-items: center;
     min-block-size: 1.75rem;
-    padding: 0.25rem 0.625rem;
-    border-radius: var(--radius-chip);
-    background: var(--color-lamp);
-    color: var(--color-ink);
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    background: var(--color-ink);
+    color: var(--color-lamp); /* lamp on ink 14.6 */
     font-size: var(--text-label);
     line-height: 1.2;
     letter-spacing: var(--text-label--letter-spacing);
-    font-weight: 560;
-    font-stretch: 80%;
+    font-weight: 600;
+    font-stretch: 84%;
     text-transform: uppercase;
     white-space: nowrap;
   }
 
   /* --------------------------------------------------------- founder */
-  /* Dusk, not night (concept-A §1: night → day → dusk → night). Where the
-     day sections end, a warm horizon line (brightest above the sunset
-     portrait) and a faint afterglow over a sky one step lighter than dusk,
-     settling to plain dusk within 14rem. No motion. */
+  /* Dusk, not night (night → day → dusk → night). Where the day sections
+     end, a warm horizon line (brightest above the sunset portrait) and a
+     faint afterglow over a sky one step lighter than dusk, settling to
+     plain dusk within 14rem. No motion. */
   .hf-dusk {
     background-image:
       linear-gradient(
@@ -539,21 +697,62 @@
       100% 100%;
     background-repeat: no-repeat;
   }
+  /* The portrait in a glass frame, with the place as its caption. */
+  .hf-portrait {
+    position: relative;
+    overflow: hidden;
+    max-inline-size: 28rem;
+    margin: 0;
+    border: 1px solid rgb(255 255 255 / 0.12);
+    border-radius: var(--radius-media);
+    box-shadow: 0 40px 80px -40px rgb(0 0 0 / 0.9);
+  }
+  .hf-portrait > figcaption {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    padding: 3.5rem 1.5rem 1.25rem;
+    /* moonlight on this scrim over the darkest third of the photo ≥ 9:1 */
+    background: linear-gradient(180deg, rgb(5 13 24 / 0), rgb(5 13 24 / 0.86) 55%);
+    color: var(--fg);
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+  }
+  @media (min-width: 1024px) {
+    .hf-portrait {
+      max-inline-size: none;
+    }
+  }
   .hf-facts {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    border-top: 1px solid var(--hairline);
+    overflow: hidden;
   }
   .hf-facts > div {
-    padding: 1rem 1rem 1rem 0;
-    border-bottom: 1px solid var(--hairline);
+    padding: 1rem 1.25rem;
   }
   .hf-facts > div:nth-child(even) {
-    padding-inline: 1rem 0;
-    border-inline-start: 1px solid var(--hairline);
+    border-inline-start: 1px solid var(--panel-edge);
+  }
+  .hf-facts > div:nth-child(n + 3) {
+    border-block-start: 1px solid var(--panel-edge);
   }
 
   /* --------------------------------------------------------- contact */
+  .hc-section {
+    position: relative;
+    isolation: isolate;
+    --glow-x: 20%;
+    --glow-y: 0%;
+  }
+  .hc-form {
+    padding: 1.25rem;
+  }
+  @media (min-width: 640px) {
+    .hc-form {
+      padding: 2rem;
+    }
+  }
   /* The light that's on: a steady lamp beacon (no motion), or an unlit ring
      when availability is paused. */
   .hc-beacon {
@@ -584,9 +783,9 @@
   }
   .hc-emergency {
     padding: 1.5rem;
-    border: 1px solid color-mix(in srgb, var(--color-port) 70%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-port) 55%, transparent);
     border-radius: var(--radius-card);
-    background: color-mix(in srgb, var(--color-port) 5%, transparent);
+    background: color-mix(in srgb, var(--color-port) 6%, transparent);
   }
   .hc-emergency-link {
     display: inline-flex;
@@ -613,133 +812,69 @@
 }
 
 /* ---------------------------------------------------------------- motion */
-@keyframes hm-glint {
-  from {
-    opacity: 1;
-    background-position: -80% 0;
-  }
-  to {
-    opacity: 1;
-    background-position: 180% 0;
-  }
+/* Position only: nothing here changes a text's opacity, and none of it is
+   declared under reduced motion. */
+@keyframes hero-rise {
+  from { translate: 0 28px; }
+  to { translate: 0 0; }
 }
-@keyframes hw-draw-x {
-  from {
-    scale: 0 1;
-  }
-  to {
-    scale: 1 1;
-  }
-}
-@keyframes hw-draw-y {
-  from {
-    scale: 1 0;
-  }
-  to {
-    scale: 1 1;
-  }
-}
-@keyframes hw-light {
-  from {
-    color: var(--edge);
-    box-shadow: 0 0 0 4px transparent;
-  }
-  to {
-    color: var(--lit);
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--lit) 12%, transparent);
-  }
+@keyframes hero-dawn {
+  from { opacity: 0.3; }
+  to { opacity: 1; }
 }
 
 @layer components {
   @media (prefers-reduced-motion: no-preference) {
-    .hm-cue svg,
-    .hc-emergency-link svg {
+    /* The stage comes to rest once, as the page opens. */
+    .hero-main {
+      animation: hero-rise 0.9s var(--ease-out) both;
+    }
+    .hero-flank {
+      animation: hero-rise 1.15s var(--ease-out) 0.06s both;
+    }
+    .hero-light {
+      animation: hero-dawn 1.8s var(--ease-lamp) both;
+    }
+    .hm-cue svg {
       transition: translate var(--dur-quick) var(--ease-out);
     }
-    .hm-card:is(:hover, :focus-within) .hm-cue svg,
-    .hc-emergency-link:hover svg {
-      translate: 2px 0;
-    }
-    .hm-card:is(:hover, :focus-within) .hm-glint {
-      animation: hm-glint 600ms var(--ease-lamp) 1 both;
-    }
-
-    /* The course draws as it rises into view; each waypoint lights as the
-       line reaches it. Static (fully drawn, all lit) everywhere else. */
-    @supports (animation-timeline: view()) {
-      /* Each segment's lit length = the part of its step above a reading
-         line at 60vh. */
-      .hw-step::after {
-        animation: hw-draw-y linear both;
-        animation-timeline: --hw-step;
-        animation-range: cover 40vh cover calc(100% - 60vh);
-      }
-      .hw-waypoint {
-        animation: hw-light linear both;
-        animation-timeline: --hw-step;
-        animation-range: cover 40vh cover calc(40vh + 1.5rem);
-      }
-      @media (min-width: 1024px) {
-        .hw-course::after {
-          animation: hw-draw-x linear both;
-          animation-timeline: --hw-course;
-          animation-range: cover 15% cover 45%;
-        }
-        .hw-waypoint {
-          animation-timeline: --hw-course;
-          animation-range: cover calc(15% + var(--i) * 7.5%) cover calc(17% + var(--i) * 7.5%);
-        }
-      }
+    :is(.hm-card, .hs-card):is(:hover, :focus-within) .hm-cue svg {
+      translate: 3px 0;
     }
   }
 }
 
 /* ------------------------------------------------- forced colors, print */
 @media (forced-colors: active) {
-  .hm-glint,
-  .hd-fade {
+  .hero-light,
+  .hero-flank {
     display: none;
   }
-  .hm-card-link:focus-visible::after {
-    outline-color: Highlight;
+  .hw-num,
+  .hp-reco {
+    border: 1px solid CanvasText;
   }
-  .hw-course::after,
-  .hw-step::after,
-  .hw-waypoint {
-    animation: none;
-  }
-  .hw-course::after,
-  .hw-step::after {
+  .hc-beacon {
     forced-color-adjust: none;
-    background: CanvasText;
-  }
-  .hw-course::before,
-  .hw-step::before {
-    background: none;
-  }
-  .hw-waypoint {
-    forced-color-adjust: none;
-    color: CanvasText;
+    border: 1.5px solid CanvasText;
     background: Canvas;
-    box-shadow: none;
   }
-  .hf-dusk {
-    background-image: none;
-  }
-  .hp-tier-lit::before,
   .hc-beacon[data-lit] {
-    forced-color-adjust: none;
     background: CanvasText;
-    box-shadow: none;
   }
-  .hp-reco,
   .hc-emergency {
     border: 1px solid CanvasText;
   }
 }
+
 @media print {
-  .hd-band,
-  .hm-glint {
+  .hero-light,
+  .hero-flank,
+  .hero-phone {
     display: none;
+  }
+  .hero-main,
+  .hero-flank {
+    animation: none;
   }
 }

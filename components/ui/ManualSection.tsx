@@ -1,11 +1,15 @@
 import type { ReactNode } from "react";
-import { Heading, Label, Section, cx } from "@/components/ui";
+import { cx } from "./cx";
+import { Section } from "./Section";
+import { Eyebrow, Heading } from "./Typography";
 
 /**
- * The "owner's manual" section used by the day pages (/pricing, /process,
- * /about). A hairline divides it from the section above; the heading block
- * either sits in a sticky left column beside the content ("split", desktop)
- * or above it ("stack").
+ * The "owner's manual" section used by the long day pages (/pricing,
+ * /process, /about, the local guide). A hairline divides it from the section
+ * above; the heading block either sits in a sticky left column beside the
+ * content ("split", desktop) or above it ("stack"). The sticky column rests
+ * at --sticky-top, which clears the site header and, on a page that has one,
+ * the SectionNav bar.
  *
  * Rhythm (components/README.md §2, "Sections divided by a hairline"): the
  * space around each rule is split, section-tight above it (this section's
@@ -65,12 +69,12 @@ export function ManualSection({
         )}
       >
         <div className={split ? "lg:col-span-4" : undefined}>
-          <div className={split ? "lg:sticky lg:top-[calc(var(--header-h)+2rem)]" : undefined}>
-            {label ? <Label>{label}</Label> : null}
-            <Heading id={titleId} className={cx(label ? "mt-3" : undefined, !split && "max-w-[22em]")}>
+          <div className={split ? "lg:sticky lg:top-(--sticky-top)" : undefined}>
+            {label ? <Eyebrow>{label}</Eyebrow> : null}
+            <Heading id={titleId} className={cx(label ? "mt-4" : undefined, !split && "max-w-[22em]")}>
               {title}
             </Heading>
-            {intro ? <p className="lede mt-4">{intro}</p> : null}
+            {intro ? <p className="lede mt-5">{intro}</p> : null}
           </div>
         </div>
         <div className={split ? "min-w-0 lg:col-span-8 lg:col-start-5" : "mt-stack"}>{children}</div>

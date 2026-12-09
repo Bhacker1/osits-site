@@ -3,14 +3,16 @@
 import { useState, type ChangeEvent } from "react";
 import { Check } from "@/components/ui/icons";
 import { LinkButton, TextLink } from "@/components/ui/LinkButton";
+import { cx } from "@/components/ui/cx";
 import { decide, type Answers, type FinderTier, type PageLimits, type QuestionName } from "./finder-logic";
 
 type Question = { name: QuestionName; legend: string; options: ReadonlyArray<readonly [value: string, label: string]> };
 
 /**
  * Package finder (concept-C §6.7): three fieldsets of native radios styled
- * as 44px chips, and a result card with the starting package, the reason
- * and a CTA. No submit: the result updates on change. Without JavaScript
+ * as 44px chips in one panel, and a result card with the starting package,
+ * the reason and a CTA (a dashed outline until there is an answer, then a
+ * panel with the recommended package's ink edge). No submit: the result updates on change. Without JavaScript
  * the page shows the rules instead (`[@media(scripting:none)]` variants).
  *
  * Screen readers: the result card is a plain container, not a live region
@@ -77,7 +79,7 @@ export function PackageFinder({ tiers, limits }: { tiers: FinderTier[]; limits: 
     <>
       <form
         aria-label="Package finder"
-        className="flex flex-col gap-8 lg:col-span-7 [@media(scripting:none)]:hidden"
+        className="panel flex flex-col gap-8 p-6 sm:p-8 lg:col-span-7 lg:p-9 [@media(scripting:none)]:hidden"
         onChange={onChange}
         onSubmit={(event) => event.preventDefault()}
       >
@@ -105,11 +107,11 @@ export function PackageFinder({ tiers, limits }: { tiers: FinderTier[]; limits: 
       </form>
 
       <div className="lg:col-span-5 lg:row-span-2 [@media(scripting:none)]:hidden">
-        <div className="lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
+        <div className="lg:sticky lg:top-(--sticky-top)">
           <p role="status" className="sr-only">
             {status}
           </p>
-          <div className="finder-result" data-state={tier ? "result" : "empty"}>
+          <div className={cx("finder-result panel", tier && "pp-tier-lit")} data-state={tier ? "result" : "empty"}>
             {verdict && tier ? (
               <>
                 <h3 className="flex flex-col">

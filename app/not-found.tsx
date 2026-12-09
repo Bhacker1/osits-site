@@ -3,7 +3,7 @@ import { LifeBuoy } from "@/components/ui/icons";
 import { site } from "../content/site";
 import { Mark } from "../components/brand/Mark";
 import { Section } from "../components/ui/Section";
-import { Label } from "../components/ui/Typography";
+import { Eyebrow } from "../components/ui/Typography";
 import { LinkButton, TextLink } from "../components/ui/LinkButton";
 
 export const metadata: Metadata = {
@@ -11,13 +11,14 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-/** 404 (concept-A §6.9): a still harbor with the beacon unlit. */
+/** 404: a still harbor with the beacon unlit, under the floating header. */
 export default function NotFound() {
   return (
-    <Section tone="abyss" labelledBy="nf-title" className="overflow-clip">
+    <Section tone="abyss" labelledBy="nf-title" className="under-header relative isolate overflow-clip">
+      <div className="ambient" aria-hidden="true" />
       <div className="relative flex min-h-[min(72svh,44rem)] flex-col justify-center py-8">
         <Mark size={96} lit={false} className="mb-10" />
-        <Label>404</Label>
+        <Eyebrow>404</Eyebrow>
         <h1 id="nf-title" className="mt-4 text-display-l font-semibold text-fg">
           Nothing charted here.
         </h1>

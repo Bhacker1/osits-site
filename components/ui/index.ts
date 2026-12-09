@@ -13,7 +13,7 @@
 export { cx } from "./cx";
 export { Container, type ContainerSize } from "./Container";
 export { Section, toneClass, type Tone } from "./Section";
-export { Label, Heading, Lit, Lede, Prose, type HeadingSize } from "./Typography";
+export { Label, Eyebrow, Heading, Lit, Lede, Prose, type HeadingSize } from "./Typography";
 export {
   LinkButton,
   Button,
@@ -30,6 +30,7 @@ export { BreakableUrl } from "./BreakableUrl";
 export { displayUrl, formatCaptured, listNumber } from "./format";
 export { PageHeader } from "./PageHeader";
 export { CtaBand } from "./CtaBand";
+export { ManualSection } from "./ManualSection";
 export { AvailabilityLine, BeaconDot } from "./Availability";
 export { DirectLine } from "./DirectLine";
 export { EmailText } from "./EmailText";

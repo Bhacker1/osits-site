@@ -49,7 +49,7 @@ let fonts: Promise<OgFont[]> | undefined;
 /** All OG fonts, read once per process. */
 export function loadOgFonts(): Promise<OgFont[]> {
   fonts ??= Promise.all(
-    FONT_FILES.map(async ({ file, ...rest }) => ({ ...rest, data: await readFile(join(FONT_DIR, file)) })),
+    FONT_FILES.map(async ({ file, ...rest }) => ({ ...rest, data: await readFile(/*turbopackIgnore: true*/ join(/*turbopackIgnore: true*/ FONT_DIR, file)) })),
   );
   return fonts;
 }

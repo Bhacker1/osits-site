@@ -25,6 +25,7 @@ export default async function ExpressThanksPage({
       what="site"
       nextStep="to collect your text, logo and photos, and to check your project fits."
       back={{ href: "/pricing#express", label: `Back to ${express.name}` }}
+      crumb={{ name: "Pricing", href: "/pricing" }}
     />
   );
 }

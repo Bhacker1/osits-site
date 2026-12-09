@@ -1,11 +1,35 @@
-import { Check, LifeBuoy } from "@/components/ui/icons";
+import type { ReactNode } from "react";
+import {
+  Check,
+  Clock,
+  Gauge,
+  KeyRound,
+  LifeBuoy,
+  MapPin,
+  PanelsTopLeft,
+  Search,
+  SquarePen,
+  type LucideIcon,
+} from "@/components/ui/icons";
 import { aiNative, buildFirst, callInvite, handover, handoverIntro, promises, steps, supportDetail } from "@/content/process";
 import { emergency, site } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbList, graph, webPage } from "@/lib/schema";
-import { CtaBand, Heading, JsonLd, Label, LinkButton, Lit, PageHeader, Section, TextLink } from "@/components/ui";
+import { SectionNav } from "@/components/ui/SectionNav";
+import {
+  CtaBand,
+  Eyebrow,
+  Heading,
+  JsonLd,
+  LinkButton,
+  Lit,
+  ManualSection,
+  PageHeader,
+  Section,
+  TextLink,
+} from "@/components/ui";
 import { CourseLine } from "./_components/CourseLine";
-import { ManualSection } from "./_components/ManualSection";
+import { SectionHead } from "./_components/SectionHead";
 
 const PATH = "/process";
 const TITLE = "How a website project works";
@@ -18,29 +42,47 @@ export const metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, p
 const NUMBER_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"] as const;
 const promiseCount = NUMBER_WORDS[promises.length] ?? String(promises.length);
 
-const ON_THIS_PAGE = [
-  { href: "#steps", label: "The steps" },
-  { href: "#promises", label: "Promises" },
-  { href: "#ai-native", label: "AI-native" },
-  { href: "#build-first", label: "Building first" },
-  { href: "#handover", label: "Handover" },
-  { href: "#support", label: "Support" },
-  { href: "#emergency", label: "Emergencies" },
-] as const;
+type PromiseRow = (typeof promises)[number];
+
+/** One icon per promise; a promise added to content/process.ts without one gets the check mark. */
+const PROMISE_ICON: Record<string, LucideIcon> = {
+  "Fast on a phone": Gauge,
+  "Easy to find": MapPin,
+  "Easy to update": SquarePen,
+  "Yours to keep": KeyRound,
+};
+
+/** Links the phrase the check sentence already names (e.g. "PageSpeed Insights"). */
+function CheckText({ p }: { p: PromiseRow }) {
+  const link = "link" in p ? p.link : undefined;
+  if (!link) return <>{p.howToCheck}</>;
+  const at = p.howToCheck.indexOf(link.label);
+  const anchor: ReactNode = (
+    <TextLink href={link.href} standalone={false}>
+      {link.label}
+    </TextLink>
+  );
+  if (at === -1) {
+    return (
+      <>
+        {p.howToCheck} {anchor}
+      </>
+    );
+  }
+  return (
+    <>
+      {p.howToCheck.slice(0, at)}
+      {anchor}
+      {p.howToCheck.slice(at + link.label.length)}
+    </>
+  );
+}
 
 export default function ProcessPage() {
   const callback = emergency.callbackMinutes;
   return (
     <>
-      <JsonLd
-        data={graph(
-          webPage({ path: PATH, name: TITLE, description: DESCRIPTION }),
-          breadcrumbList([{ name: "How it works", path: PATH }]),
-        )}
-      />
-
       <PageHeader
-        tone="day"
         label="How it works"
         title={
           <>
@@ -48,85 +90,82 @@ export default function ProcessPage() {
           </>
         }
         lede="From the first call to the day you get the keys, here’s every step."
-      >
-        <nav aria-labelledby="on-this-page">
-          <p id="on-this-page" className="label text-fg-subtle">
-            On this page
-          </p>
-          <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-0.5">
-            {ON_THIS_PAGE.map((item) => (
-              <li key={item.href}>
-                <a
-                  href={item.href}
-                  className="link-quiet inline-flex min-h-8 items-center text-small text-fg-muted hover:text-fg"
-                >
-                  {item.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </PageHeader>
+      />
+      <SectionNav
+        items={[
+          { id: "steps", label: "The steps" },
+          { id: "promises", label: "Promises" },
+          { id: "ai-native", label: "AI-native" },
+          { id: "build-first", label: "Building first" },
+          { id: "handover", label: "Handover" },
+          { id: "support", label: "After launch" },
+        ]}
+      />
 
       {/* ---------------------------------------------------------- steps */}
-      <ManualSection
-        id="steps"
-        first
-        layout="stack"
-        label="The steps"
-        title={`${NUMBER_WORDS[steps.length] ?? steps.length} steps, no surprises.`}
-        intro="Every project runs the same way, whichever package you choose. Here’s what happens at each step, what you get from it, and what I’ll need from you."
-      >
-        <CourseLine />
-      </ManualSection>
+      <Section tone="day" id="steps" labelledBy="steps-title">
+        <SectionHead
+          eyebrow="The steps"
+          titleId="steps-title"
+          title={`${NUMBER_WORDS[steps.length] ?? steps.length} steps, no surprises.`}
+          lede="Every project runs the same way, whichever package you choose. Here’s what happens at each step, what you get from it, and what I’ll need from you."
+          action={
+            <LinkButton href="/pricing" variant="ghost" arrow>
+              See pricing
+            </LinkButton>
+          }
+        />
+        <div className="mt-stack">
+          <CourseLine />
+        </div>
+      </Section>
 
       {/* ------------------------------------------------------- promises */}
-      <ManualSection
-        id="promises"
-        layout="stack"
-        label="What you get"
-        title={
-          <>
-            {promiseCount} promises <Lit>you can check.</Lit>
-          </>
-        }
-        intro="Every web studio says “fast” and “easy to find.” Here’s what I actually do, and how to check it without taking my word for it."
-      >
-        <div
-          aria-hidden="true"
-          className="hidden gap-x-10 pb-4 lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,5fr)_minmax(0,4fr)]"
-        >
-          <span className="label text-fg-subtle">Promise</span>
-          <span className="label text-fg-subtle">What I do</span>
-          <span className="label text-fg-subtle lg:border-l lg:border-transparent lg:pl-10">How you can check</span>
-        </div>
-        <ul role="list">
-          {promises.map((p) => (
-            <li
-              key={p.promise}
-              className="grid gap-y-4 border-t border-hairline py-7 lg:grid-cols-[minmax(0,3fr)_minmax(0,5fr)_minmax(0,4fr)] lg:gap-x-10 lg:py-9"
-            >
-              <h3 className="text-h4 font-semibold text-fg">{p.promise}</h3>
-              <div>
-                <p className="label text-fg-muted lg:sr-only">What I do</p>
-                <p className="mt-1.5 text-fg lg:mt-0">{p.whatIDo}</p>
-              </div>
-              <div className="lg:border-l lg:border-hairline lg:pl-10">
-                <p className="label text-fg-muted lg:sr-only">How you can check</p>
-                <p className="mt-1.5 text-fg-muted lg:mt-0">{p.howToCheck}</p>
-                {"link" in p && p.link ? (
-                  <p className="mt-3">
-                    <TextLink href={p.link.href}>Open {p.link.label}</TextLink>
+      <Section tone="night" id="promises" labelledBy="promises-title" className="relative isolate">
+        <div className="ambient" aria-hidden="true" />
+        <SectionHead
+          eyebrow="What you get"
+          titleId="promises-title"
+          title={
+            <>
+              {promiseCount} promises <Lit>you can check.</Lit>
+            </>
+          }
+          lede="Every web studio says “fast” and “easy to find.” Here’s what I actually do, and how to check it without taking my word for it."
+          action={
+            <LinkButton href="/colophon" variant="ghost" arrow>
+              How this site is built
+            </LinkButton>
+          }
+        />
+        <ul role="list" aria-labelledby="promises-title" className="pc-promises mt-stack">
+          {promises.map((p) => {
+            const Icon = PROMISE_ICON[p.promise] ?? Check;
+            return (
+              <li key={p.promise} className="pc-promise panel">
+                <span className="icon-tile self-start">
+                  <Icon aria-hidden="true" strokeWidth={1.75} />
+                </span>
+                <h3 className="mt-5 text-h4 font-semibold text-fg">{p.promise}</h3>
+                <p className="mt-2 text-fg-muted">{p.whatIDo}</p>
+                <div className="pc-check">
+                  <Search aria-hidden="true" strokeWidth={1.75} className="mt-0.5 size-4 shrink-0 text-link" />
+                  <p className="text-small text-fg">
+                    <span className="label block text-fg-subtle">How you can check</span>
+                    <span className="mt-1 block">
+                      <CheckText p={p} />
+                    </span>
                   </p>
-                ) : null}
-              </div>
-            </li>
-          ))}
+                </div>
+              </li>
+            );
+          })}
         </ul>
-      </ManualSection>
+      </Section>
 
       {/* ------------------------------------------------------ AI-native */}
-      <ManualSection id="ai-native" label="AI-native" title="What “AI-native” means for you.">
+      {/* `first`: it follows a night band, so no hairline above it. */}
+      <ManualSection id="ai-native" first label="AI-native" title="What “AI-native” means for you.">
         <p className="text-body-l text-fg measure">{aiNative.intro}</p>
         <ul role="list" className="mt-6 flex flex-col gap-4 measure">
           {aiNative.benefits.map((b) => (
@@ -137,31 +176,21 @@ export default function ProcessPage() {
           ))}
         </ul>
 
-        <div className="mt-10 grid overflow-hidden rounded-card border border-hairline bg-surface shadow-card-day sm:grid-cols-2">
+        <div className="pc-sides mt-10">
           {/* Plain divs: the h3s structure these, and they aren't page-level regions. */}
-          <div className="p-6 sm:p-8">
-            <h3 className="text-h4 font-semibold text-fg-muted">
-              What AI does
-            </h3>
-            <ul role="list" className="mt-4 flex flex-col gap-3">
+          <div className="pc-side panel panel-flat">
+            <h3 className="text-h4 font-semibold text-fg-muted">What AI does</h3>
+            <ul role="list" className="pc-side-list mt-4 text-fg-muted">
               {aiNative.aiDoes.map((item) => (
-                <li key={item} className="flex gap-3 text-fg-muted">
-                  <span aria-hidden="true" className="mt-[0.8em] h-px w-3 shrink-0 bg-edge" />
-                  {item}
-                </li>
+                <li key={item}>{item}</li>
               ))}
             </ul>
           </div>
-          <div className="border-t border-hairline bg-surface-raised/40 p-6 sm:border-l sm:border-t-0 sm:p-8">
-            <h3 className="text-h4 font-semibold text-fg">
-              What I do
-            </h3>
-            <ul role="list" className="mt-4 flex flex-col gap-3">
+          <div className="pc-side panel panel-lit">
+            <h3 className="text-h4 font-semibold text-fg">What I do</h3>
+            <ul role="list" className="pc-side-list mt-4 text-fg" data-mine="">
               {aiNative.iDo.map((item) => (
-                <li key={item} className="flex gap-3 text-fg">
-                  <span aria-hidden="true" className="mt-[0.8em] h-px w-3 shrink-0 bg-fg" />
-                  {item}
-                </li>
+                <li key={item}>{item}</li>
               ))}
             </ul>
           </div>
@@ -170,26 +199,24 @@ export default function ProcessPage() {
 
       {/* ---------------------------------------------------- build first */}
       <ManualSection id="build-first" label="Building first" title={buildFirst.title}>
-        <p className="text-body-l text-fg-muted measure">{buildFirst.body}</p>
+        <div className="panel flex flex-col gap-5 p-6 sm:flex-row sm:p-8">
+          <span className="icon-tile self-start">
+            <PanelsTopLeft aria-hidden="true" strokeWidth={1.75} />
+          </span>
+          <p className="text-body-l text-fg-muted">{buildFirst.body}</p>
+        </div>
       </ManualSection>
 
       {/* ------------------------------------------------------- handover */}
       <ManualSection id="handover" label="Handover" title="What you get at handover.">
         <p className="text-body-l text-fg-muted measure">{handoverIntro}</p>
-        <ul
-          role="list"
-          aria-label="Handover checklist"
-          className="mt-8 divide-y divide-hairline overflow-hidden rounded-card border border-hairline bg-surface shadow-card-day"
-        >
+        <ul role="list" aria-label="Handover checklist" className="pc-keys mt-8">
           {handover.map((item) => (
-            <li key={item} className="flex items-center gap-4 px-5 py-4 sm:px-6">
-              <span
-                aria-hidden="true"
-                className="inline-flex size-6 shrink-0 items-center justify-center rounded-[5px] border border-edge text-link"
-              >
-                <Check strokeWidth={2} className="size-4" />
+            <li key={item} className="panel panel-flat">
+              <span className="icon-tile">
+                <KeyRound aria-hidden="true" strokeWidth={1.75} />
               </span>
-              <span className="text-fg">{item}</span>
+              <span className="font-medium text-fg">{item}</span>
             </li>
           ))}
         </ul>
@@ -198,17 +225,16 @@ export default function ProcessPage() {
       {/* -------------------------------------------- support + emergency */}
       {/* Closes the day surface (the CTA band follows), so a full bottom pad. */}
       <Section tone="day" as="div" rhythm="none" className="pb-section">
-        <div className="grid gap-6 border-t border-hairline pt-section-tight lg:grid-cols-2">
-          <section
-            id="support"
-            aria-labelledby="support-title"
-            className="flex flex-col rounded-card border border-hairline bg-surface p-6 shadow-card-day sm:p-8"
-          >
-            <Label>Support</Label>
+        <div className="pc-after border-t border-hairline pt-section-tight">
+          <section id="support" aria-labelledby="support-title" className="panel">
+            <span className="icon-tile self-start">
+              <Clock aria-hidden="true" strokeWidth={1.75} />
+            </span>
+            <Eyebrow className="mt-6">Support</Eyebrow>
             <Heading id="support-title" size="h3" className="mt-3">
               After launch.
             </Heading>
-            {/* The H2 already says "After launch", so the line starts at the periods. */}
+            {/* The heading already says "After launch", so the line starts at the periods. */}
             <p className="mt-4 text-fg-muted measure">{supportDetail}</p>
             <p className="mt-auto pt-6">
               <TextLink href="/pricing#after-launch" arrow>
@@ -217,15 +243,11 @@ export default function ProcessPage() {
             </p>
           </section>
 
-          <section
-            id="emergency"
-            aria-labelledby="emergency-title"
-            className="flex flex-col rounded-card border border-hairline border-t-2 border-t-port-deep bg-surface p-6 shadow-card-day sm:p-8"
-          >
-            <Label tone="stop" className="flex items-center gap-2">
-              <LifeBuoy aria-hidden="true" strokeWidth={1.75} className="size-4" />
-              Website emergency
-            </Label>
+          <section id="emergency" aria-labelledby="emergency-title" className="pc-emergency panel">
+            <span className="icon-tile self-start" data-tone="stop">
+              <LifeBuoy aria-hidden="true" strokeWidth={1.75} />
+            </span>
+            <Eyebrow className="mt-6">Website emergency</Eyebrow>
             <Heading id="emergency-title" size="h3" className="mt-3">
               If something breaks.
             </Heading>
@@ -233,12 +255,9 @@ export default function ProcessPage() {
               The emergency line pages my phone{emergency.anyHour ? ", whatever the hour" : ""}. It’s for real
               outages:
             </p>
-            <ul role="list" className="mt-3 flex flex-col gap-1.5">
+            <ul role="list" className="pc-situations mt-3 text-fg">
               {emergency.situations.map((s) => (
-                <li key={s} className="flex gap-3 text-fg">
-                  <span aria-hidden="true" className="mt-[0.8em] h-px w-3 shrink-0 bg-stop" />
-                  {s}
-                </li>
+                <li key={s}>{s}</li>
               ))}
             </ul>
             {callback ? (
@@ -264,6 +283,15 @@ export default function ProcessPage() {
         sub={callInvite}
         primary={{ href: "/contact", label: "Get a free homepage mockup" }}
         secondary={{ href: "/pricing", label: "See pricing" }}
+      />
+
+      {/* After the header, so the header stays <main>'s first child and slides
+          up under the floating site bar (globals.css, .page-header). */}
+      <JsonLd
+        data={graph(
+          webPage({ path: PATH, name: TITLE, description: DESCRIPTION }),
+          breadcrumbList([{ name: "How it works", path: PATH }]),
+        )}
       />
     </>
   );
