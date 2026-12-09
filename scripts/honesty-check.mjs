@@ -48,7 +48,7 @@ const RULES = [
   { id: "history", re: /\bmost\s+projects\b/i, why: "implies a project history the studio does not have" },
   { id: "fake-names", re: /Mira Harrow|Jack Whitcomb|Eleanor Lane|Lullaby Marine|Harrow\s*(?:&|&amp;|and)\s*Lane/i, why: "a fabricated client/testimonial name from the old site" },
   { id: "fake-status", re: /\ball\s+systems\b|\bdemo\s*·\s*live\b|real owners\.\s*real results/i, why: "a fake status/proof line" },
-  { id: "fake-domain", re: /\b(?:the-?lanthorn|brinewood(?:-?boardworks)?)\.(?:com|net|org|co)\b/i, why: "a real-looking domain for a fictional business (use <slug>.example)" },
+  { id: "fake-domain", re: /\b(?:the-?lanthorn|brinewood(?:-?boardworks)?|salt-?hay(?:-?oyster)?|slack-?tide(?:-?bouldering)?|burr-?(?:and-?)?bevel)\.(?:com|net|org|co)\b/i, why: "a real-looking domain for a fictional business (use <slug>.example)" },
   { id: "compliance", re: /\bSOC\s*2\b|\bWCAG\s*2(?:\.\d)?\b/i, why: "a compliance/standard claim shown as a badge" },
   { id: "press", re: /\bas\s+(?:seen|featured)\s+(?:in|on)\b|\bfeatured\s+in\b/i, why: "press claims" },
   // Puffery (concept-A §2.9)
