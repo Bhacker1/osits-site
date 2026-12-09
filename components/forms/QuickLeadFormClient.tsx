@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { submitQuickLead } from "../../app/contact/actions";
+import { submitQuickLead } from "@/app/(site)/contact/actions";
 import { founder } from "../../content/brand";
 import { foundViaOptions } from "../../content/found-via";
 import { FIELD_CAPS, optionLabel } from "../../lib/lead-fields";

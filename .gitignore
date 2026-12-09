@@ -46,3 +46,7 @@ next-env.d.ts
 
 # local QA screenshots
 /.qa/
+
+# local build logs
+/build.log
+/start.log

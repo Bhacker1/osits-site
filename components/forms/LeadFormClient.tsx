@@ -2,7 +2,7 @@
 
 import { Suspense, useActionState, useEffect, type RefObject } from "react";
 import { useSearchParams } from "next/navigation";
-import { submitLead } from "../../app/contact/actions";
+import { submitLead } from "@/app/(site)/contact/actions";
 import { budgetOptions, industryOptions, timelineOptions } from "../../content/pricing";
 import { foundViaOptions } from "../../content/found-via";
 import { FIELD_CAPS, isOption, optionLabel, type Option } from "../../lib/lead-fields";

@@ -5,7 +5,7 @@ import { absoluteUrl } from "@/lib/site-url";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbList, creativeWork, graph, webPage } from "@/lib/schema";
 import { CtaBand, DashedFrame, JsonLd, Label, LinkButton, Lit, PageHeader, Section, Tag } from "@/components/ui";
-import { MoreWork } from "@/app/work/_components/MoreWork";
+import { MoreWork } from "@/app/(site)/work/_components/MoreWork";
 import { BuiltWithSection, RealSiteSection, type LabNote, type RealSiteItem } from "../_stage/LabSections";
 import { BRINEWOOD_POSTER_ALT, BrinewoodPoster } from "./_poster/Poster";
 import { Stage } from "./_lab/Stage";

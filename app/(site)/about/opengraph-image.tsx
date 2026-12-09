@@ -1,7 +1,7 @@
 import { owner, site } from "@/content/site";
-import { OG_FONT, imageDataUrl } from "../_og/assets";
-import { OgCover, OgLabel, OgMark, OgScene, renderOg } from "../_og/scene";
-import { NIGHT } from "../_og/palette";
+import { OG_FONT, imageDataUrl } from "@/app/_og/assets";
+import { OgCover, OgLabel, OgMark, OgScene, renderOg } from "@/app/_og/scene";
+import { NIGHT } from "@/app/_og/palette";
 
 /**
  * /about card (concept-A §7.5): portrait-2 in its own daylight (no night

@@ -1,6 +1,6 @@
 import { KIND_LABEL, whw, workBySlug } from "@/content/work";
 import { site } from "@/content/site";
-import { imageDataUrl } from "../../_og/assets";
+import { imageDataUrl } from "@/app/_og/assets";
 import {
   OgBrowserFrame,
   OgChip,
@@ -10,8 +10,8 @@ import {
   OgLockup,
   OgScene,
   renderOg,
-} from "../../_og/scene";
-import { NIGHT } from "../../_og/palette";
+} from "@/app/_og/scene";
+import { NIGHT } from "@/app/_og/palette";
 
 /**
  * Case-study card: the real homepage screenshot in a browser frame with the

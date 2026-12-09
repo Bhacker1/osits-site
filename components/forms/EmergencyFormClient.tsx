@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { submitEmergency } from "../../app/emergency/actions";
+import { submitEmergency } from "@/app/(site)/emergency/actions";
 import { brand } from "../../content/brand";
 import { FIELD_CAPS } from "../../lib/lead-fields";
 import { EMERGENCY_FIELDS, emergencySpec, initialEmergencyState } from "../../lib/form-specs/emergency";

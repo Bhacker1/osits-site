@@ -2,15 +2,10 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { fontVariables } from "./fonts";
 import { SITE_URL, absoluteUrl } from "../lib/site-url";
-import { graph, org, person, website } from "../lib/schema";
 import { DEFAULT_OG_IMAGE } from "../lib/metadata";
 import { owner, site } from "../content/site";
 import { tiers } from "../content/pricing";
 import { meta } from "../content/meta";
-import { SiteHeader } from "../components/site/SiteHeader";
-import { SiteFooter } from "../components/site/SiteFooter";
-import { JsonLd } from "../components/ui/JsonLd";
-import { EntryNote } from "../components/site/EntryNote";
 
 const HOME_TITLE = `Web Design in ${site.town}, ${site.stateAbbr} | ${site.name}`;
 // concept-A §4.4 (149 chars).
@@ -66,24 +61,16 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
+/**
+ * The document shell only. The studio's header, <main> and footer live in
+ * components/site/SiteChrome.tsx, applied by app/(site)/layout.tsx (and by
+ * app/not-found.tsx, which renders outside any group). The live demos in
+ * app/(sims) bring their own chrome, which is why none is drawn here.
+ */
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={fontVariables}>
-      <body className="night">
-        <a href="#main" className="skip-link">
-          Skip to content
-        </a>
-        <SiteHeader />
-        {/* No tabIndex: the skip link's native #main jump moves the keyboard
-            starting point on its own, and a focusable <main> would take focus
-            on every click inside it. */}
-        <main id="main">
-          {children}
-        </main>
-        <SiteFooter />
-        <JsonLd data={graph(org(), website(), person())} />
-        <EntryNote />
-      </body>
+      <body className="night">{children}</body>
     </html>
   );
 }

@@ -1,7 +1,7 @@
 import { guarantees, ongoing, tiers } from "@/content/pricing";
-import { OG_FONT } from "../_og/assets";
-import { OgHeadline, OgLabel, OgLockup, OgScene, renderOg } from "../_og/scene";
-import { NIGHT, alpha } from "../_og/palette";
+import { OG_FONT } from "@/app/_og/assets";
+import { OgHeadline, OgLabel, OgLockup, OgScene, renderOg } from "@/app/_og/scene";
+import { NIGHT, alpha } from "@/app/_og/palette";
 
 /**
  * /pricing card: "Plain prices. Fixed fees." and the three from-prices,

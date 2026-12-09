@@ -1,6 +1,6 @@
 import { site } from "@/content/site";
-import { OgHeadline, OgLabel, OgLockup, OgScene, renderOg } from "../_og/scene";
-import { NIGHT, alpha } from "../_og/palette";
+import { OgHeadline, OgLabel, OgLockup, OgScene, renderOg } from "@/app/_og/scene";
+import { NIGHT, alpha } from "@/app/_og/palette";
 import { budgets } from "./_spec";
 
 /**

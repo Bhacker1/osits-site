@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import whwHome from "@/app/_media/work/whole-health-wellness/home-desktop.jpg";
 import whwHomePhone from "@/app/_media/work/whole-health-wellness/home-mobile.jpg";
 import whwServices from "@/app/_media/work/whole-health-wellness/services-desktop.jpg";
-import { LanthornPoster } from "@/app/lab/the-lanthorn/_poster/Poster";
-import { BrinewoodPoster } from "@/app/lab/brinewood/_poster/Poster";
+import { LanthornPoster } from "@/app/(site)/lab/the-lanthorn/_poster/Poster";
+import { BrinewoodPoster } from "@/app/(site)/lab/brinewood/_poster/Poster";
 import { KIND_LABEL, visibleWork, type WorkItem } from "@/content/work";
 import {
   BrowserBar,
