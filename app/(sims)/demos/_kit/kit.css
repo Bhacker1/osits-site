@@ -29,6 +29,8 @@
     --sim-accent-ink: #fff;
     --focus: var(--sim-ink, #0a1726);
     --selection: rgb(10 23 38 / 0.16);
+    /* The body is the studio's night theme; form controls inside a demo must not inherit its dark scheme. */
+    color-scheme: light;
     min-height: 100dvh;
     background-color: var(--sim-paper, #fff);
     color: var(--sim-ink, #101828);
@@ -741,6 +743,9 @@
   }
 
   .simk-table-wrap {
+    /* A positioned box, so visually hidden text and switch inputs inside a
+       table scroll with it instead of widening the page. */
+    position: relative;
     margin-inline: -1.25rem;
     overflow-x: auto;
   }

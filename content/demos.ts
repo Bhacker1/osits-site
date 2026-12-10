@@ -84,7 +84,7 @@ export const demos: Demo[] = [
     slug: "burr-and-bevel",
     name: "Burr & Bevel",
     kind: "a knife and tool sharpening van",
-    line: "A sharpening van that works a weekly route through five towns.",
+    line: "A sharpening van that works a weekly route of five stops.",
     tierId: "essentials",
     customer: [
       "Count up your knives and tools for a price",

@@ -4,6 +4,7 @@ import { owner, serviceArea, site } from "../../content/site";
 import { adOffers, adTerms, express, ongoing, tiers } from "../../content/pricing";
 import { adFaq } from "../../content/ads";
 import { visibleWork } from "../../content/work";
+import { demos } from "../../content/demos";
 import { facts, listTowns, localFaq, questionCount, questions, summary } from "../../content/local";
 
 // Built once at build time from content; no request data.
@@ -26,7 +27,6 @@ function body(): string {
   const workParts = [
     clients ? `${clients === 1 ? "one client case study" : `${clients} client case studies`}` : null,
     products ? `${products === 1 ? "one product I'm building" : `${products} products`}` : null,
-    "working concept sites for made-up businesses, clearly labeled",
   ].filter(Boolean);
   const workLine = workParts.length > 1 ? `${workParts.slice(0, -1).join(", ")} and ${workParts.at(-1)}` : workParts[0];
 
@@ -59,6 +59,7 @@ function body(): string {
     `- [Ads](${url("/ads")}): custom ads for small businesses, flat prices${checkoutOn ? " bought online" : ""}: ${adOffers.map((o) => `${o.name}, ${o.priceLabel} (${o.forWhom.replace(/\.$/, "")})`).join("; ")}. ${adTerms.timeline ? `${adTerms.timeline}. ` : ""}${adTerms.revisions}. ${adTerms.adSpend}`,
     `- [How it works](${url("/process")}): a free call, a real homepage mockup before you sign, a fixed-fee proposal, build, launch and handover.`,
     `- [Work](${url("/work")}): ${workLine}.`,
+    `- [Live demos](${url("/demos")}): ${demos.length === 3 ? "three" : demos.length} working websites for made-up businesses (${demos.map((d) => d.kind).join(", ")}), one built to each package. Each has a customer side and an owner side to try. The businesses are invented and labeled as simulations; they are not client work.`,
     `- [About](${url("/about")}): ${owner.name}, founder of ${site.legalName}.`,
     `- [Contact](${url("/contact")}): ${site.phone.display}, ${site.email}`,
     `- [Website emergency](${url("/emergency")}): for a site that is down, broken checkout, or a security incident.`,

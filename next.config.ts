@@ -84,10 +84,9 @@ const nextConfig: NextConfig = {
       { source: "/testimonials", destination: "/work", permanent: true },
       { source: "/industries", destination: "/work", permanent: true },
       { source: "/faq", destination: "/#faq", permanent: true },
-      { source: "/lab", destination: "/work#concept-lab", permanent: true },
-      // The first two lab projects were replaced on 2026-10-15 (SPEC: concept lab v2).
-      { source: "/lab/the-tidemark", destination: "/lab/the-lanthorn", permanent: true },
-      { source: "/lab/the-decade", destination: "/lab/brinewood", permanent: true },
+      // The concept lab was retired on 2026-12-09 for the live demos.
+      { source: "/lab", destination: "/demos", permanent: true },
+      { source: "/lab/:path*", destination: "/demos", permanent: true },
       // The default Next.js favicon.ico is gone; legacy /favicon.ico requests
       // get the generated brand icon. Temporary, so a real .ico can replace it.
       { source: "/favicon.ico", destination: "/icon", permanent: false },

@@ -7,7 +7,9 @@ import { cx } from "../ui/cx";
  * Mark + wordmark.
  *   primary    — "Old Saybrook IT Solutions" (Sans 600, 15px, −0.01em)
  *   compact    — "Old Saybrook IT" (mobile header, menu sheet)
- *   responsive — compact below 640px, primary from 640px
+ *   responsive — the header's: compact below 640px and again from 1024px to
+ *                1279px (where the six-entry nav shares the row), primary
+ *                otherwise
  *   footer     — primary + a label line "Web design · Old Saybrook, CT". Wrap
  *                this one in a link WITHOUT an aria-label: the link is named
  *                by both visible lines, so its name always contains its
@@ -41,8 +43,8 @@ export function Lockup({
         </span>
       ) : variant === "responsive" ? (
         <span className={word}>
-          <span className="sm:hidden">{brand.shortName}</span>
-          <span className="hidden sm:inline">{brand.name}</span>
+          <span className="sm:hidden lg:inline xl:hidden">{brand.shortName}</span>
+          <span className="hidden sm:inline lg:hidden xl:inline">{brand.name}</span>
         </span>
       ) : (
         <span className={word}>{variant === "compact" ? brand.shortName : brand.name}</span>

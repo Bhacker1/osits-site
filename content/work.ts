@@ -56,7 +56,7 @@ export type WorkItem = {
 export const KIND_LABEL: Record<WorkKind, string> = {
   client: "Client work",
   product: "My product",
-  concept: "Concept · fictional business",
+  concept: "Simulation · made-up business",
   personal: "Personal project",
 };
 
@@ -109,30 +109,6 @@ export const work: WorkItem[] = [
     externalUrl: WHW_URL,
     externalLabel: WHW_URL.replace(/^https:\/\//, ""),
     status: "live",
-    showOnHome: true,
-  },
-  {
-    slug: "the-lanthorn",
-    kind: "concept",
-    title: "The Lanthorn",
-    summary:
-      "A boutique inn you can walk through in 3D, lit by the real sun over Old Saybrook right now, with rooms you can pick and book. The inn is made up; the website works.",
-    meta: ["Concept", "Inn", "Next.js · React · three.js"],
-    href: "/lab/the-lanthorn",
-    disclaimer:
-      "This is not a real inn. The Lanthorn, its rooms, rates and availability were invented for this demo, and its address and phone number are placeholders. The light is real: it is calculated for Old Saybrook at the moment you visit.",
-    showOnHome: true,
-  },
-  {
-    slug: "brinewood",
-    kind: "concept",
-    title: "Brinewood Boardworks",
-    summary:
-      "A store where you design a wooden paddleboard in real-time 3D, watch the price change, take it apart layer by layer, and check out. The workshop is made up; the store works.",
-    meta: ["Concept", "Online store", "Next.js · React · three.js"],
-    href: "/lab/brinewood",
-    disclaimer:
-      "This is not a real business. Brinewood Boardworks, its boards, prices and lead times were invented for this demo. Nothing can be bought, and no payment details are taken.",
     showOnHome: true,
   },
   {

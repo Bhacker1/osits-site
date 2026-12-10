@@ -1,6 +1,6 @@
 import { visibleWork, type WorkKind } from "@/content/work";
 import { Eyebrow, Heading, LinkButton, Section } from "@/components/ui";
-import { CONCEPT_TAG, CompactWorkCard, WORK_CUE } from "./WorkCard";
+import { CompactWorkCard, WORK_CUE } from "./WorkCard";
 
 const KIND_ORDER: readonly WorkKind[] = ["client", "product", "concept", "personal"];
 
@@ -33,7 +33,7 @@ export function MoreWork({ current }: { current: string }) {
       <ul role="list" className="mt-8 grid gap-4 lg:grid-cols-3 lg:gap-6">
         {items.map((item) => (
           <li key={item.slug}>
-            <CompactWorkCard item={item} cue={WORK_CUE[item.slug] ?? "See the project"} tag={CONCEPT_TAG[item.slug]} />
+            <CompactWorkCard item={item} cue={WORK_CUE[item.slug] ?? "See the project"} />
           </li>
         ))}
       </ul>

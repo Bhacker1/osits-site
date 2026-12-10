@@ -1,7 +1,7 @@
 import { Tag, cx } from "@/components/ui";
 import styles from "./work.module.css";
 
-/** A 32×20 frame swatch: solid = real, dashed = concept or personal. */
+/** A 32×20 frame swatch: solid = real, dashed = a simulation. */
 function FrameSwatch({ dashed = false }: { dashed?: boolean }) {
   return (
     <svg viewBox="0 0 32 20" width="32" height="20" aria-hidden="true" focusable="false" className="shrink-0 text-fg-muted">
@@ -21,17 +21,17 @@ function FrameSwatch({ dashed = false }: { dashed?: boolean }) {
 }
 
 const FRAMES = [
-  { dashed: false, term: "Solid frame", detail: "Real work: a client’s site or my own product." },
+  { dashed: false, term: "Solid frame", detail: "Real work: a client’s site or my own product. Everything on this page." },
   {
     dashed: true,
     term: "Dashed frame",
-    detail: "A concept or a personal project. The business is fictional, or it’s a side project.",
+    detail: "A simulation: a working site for a made-up business. Those are on the live demos page, not here.",
   },
 ] as const;
 
 /**
  * The /work legend (concept-A §6.1 + concept-C kind glyphs): a compact,
- * chart-style key in a flat glass panel. Two frame swatches, then the four
+ * chart-style key in a flat glass panel. Two frame swatches, then the
  * tags exactly as they appear on the cards. Frame style and glyph both carry
  * the kind, so it reads without colour, in grayscale and in forced-colours
  * mode.
@@ -61,12 +61,6 @@ export function WorkLegend() {
               </li>
               <li>
                 <Tag kind="product" />
-              </li>
-              <li>
-                <Tag kind="concept" />
-              </li>
-              <li>
-                <Tag kind="personal" />
               </li>
             </ul>
           </dd>

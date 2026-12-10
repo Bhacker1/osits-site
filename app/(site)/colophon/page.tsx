@@ -42,7 +42,7 @@ const RULES: Pledge[] = [
   ...PLEDGES,
   {
     lead: "Every piece of work says what it is:",
-    rest: "a client’s site, a product of my own, a concept for a business that doesn’t exist, or a personal project.",
+    rest: "a client’s site, a product of my own, or a live demo for a business that doesn’t exist.",
   },
 ];
 const COUNT_WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight"] as const;

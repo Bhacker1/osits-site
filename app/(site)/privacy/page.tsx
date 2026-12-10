@@ -27,6 +27,12 @@ export const metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, p
  * forms' hidden field and sent only with a submitted form. The "collect" and
  * "tracking" rows below describe exactly that; keep them in step.
  *
+ * 2026-12-09: the live demos (app/(sims)/demos/_kit/store.tsx) keep their
+ * state in sessionStorage under "osits-sim:<slug>:v1": what a visitor orders,
+ * books or types there, a business name and a colour if they try one.
+ * Nothing reads it but the demo itself and it is never sent anywhere. The
+ * "tracking" row says so.
+ *
  * "Spam protection" was checked against lib/api-guard.ts on 2026-09-23: the
  * Server Actions read the IP from x-forwarded-for / x-real-ip only to key an
  * in-memory token bucket (5 lead messages per 10 minutes, 3 emergency pages
@@ -104,7 +110,9 @@ const ROWS: { id: string; title: string; body: ReactNode }[] = [
         actually work: when you arrive, your browser makes a note, for this visit only, of what sent you and which page
         you landed on. &ldquo;What sent you&rdquo; is just a site&rsquo;s name, like google.com (never the page you
         were on), or the label on one of my own links, like a flyer&rsquo;s QR code. The note stays in this browser tab. Nothing reads it unless you send
-        me a form, and closing the tab deletes it. The fonts are served from this site too, so opening a page
+        me a form, and closing the tab deletes it. The live demos work the same way: an order you place or a name
+        you type in one is kept in that browser tab so the demo&rsquo;s owner side can show it, it is never sent to
+        me or anyone else, and closing the tab deletes it. The fonts are served from this site too, so opening a page
         doesn&rsquo;t tell another company you were here. Like any web host, Vercel sees your IP
         address when it sends you a page; this site doesn&rsquo;t record it.{" "}
         <TextLink href="/colophon" arrow>

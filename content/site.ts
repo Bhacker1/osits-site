@@ -135,12 +135,13 @@ export const serviceArea = {
 } as const;
 
 /**
- * The header's plain links. "Services" sits between Work and Pricing as a
+ * The header's plain links. "Services" sits after Live demos as a
  * menu of its own (content/services.ts): websites, Express, ads and the
  * emergency line, each with its price. The footer lists every page.
  */
 export const nav = [
   { href: "/work", label: "Work" },
+  { href: "/demos", label: "Live demos" },
   { href: "/pricing", label: "Pricing" },
   { href: "/process", label: "Process" },
   { href: "/about", label: "About" },

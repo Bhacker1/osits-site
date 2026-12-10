@@ -77,7 +77,7 @@ is the only payment step a demo may have (it never asks for a card), and
 
 `_kit/owner.tsx`: `<OwnerShell nav glyph>` (in `owner/layout.tsx`),
 `<OwnerPage title lede actions>`, `<Stat label value note>`,
-`<Pill tone="new|ok|warn|muted">`, `<Switch checked onChange label>`.
+`<Pill tone="new|ok|warn|muted">`, `<Switch checked onChange label describedBy?>` (pass `describedBy` the id of the row's heading when one label repeats down a page).
 
 Owner-side classes (kit.css): `simk-grid` (row of stats), `simk-cols`
 (3fr/2fr from 1024px), `simk-stack`, `simk-card` (+ a direct `<h2>`),

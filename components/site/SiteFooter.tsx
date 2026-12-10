@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { nav, site } from "../../content/site";
 import { afterLaunch, services } from "../../content/services";
-import { work } from "../../content/work";
+import { demoHref, demos } from "../../content/demos";
 import { meta } from "../../content/meta";
 import { Lockup } from "../brand/Lockup";
 import { EmailText } from "../ui/EmailText";
@@ -22,11 +22,6 @@ const YEAR = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", ye
 function currentYear(): string {
   return YEAR.format(new Date());
 }
-
-const LAB_SUFFIX = { concept: "concept", personal: "personal" } as const;
-const labItems = work.filter(
-  (w): w is typeof w & { kind: "concept" | "personal" } => w.kind === "concept" || w.kind === "personal",
-);
 
 function Column({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
@@ -56,7 +51,7 @@ function FooterLink({ href, children }: { href: string; children: ReactNode }) {
 
 /**
  * Footer (night, abyss): the whole site on one screen. The brand block with
- * the direct line, then Services / Studio / Lab / Site columns, the legal
+ * the direct line, then Services / Studio / Live demos / Site columns, the legal
  * line with a computed year, and the live performance readout as the very
  * last element (so its text can never shift anything below it). No badges.
  */
@@ -119,22 +114,12 @@ export function SiteFooter() {
                 <FooterLink href="/contact">Contact</FooterLink>
               </li>
             </Column>
-            <Column id="footer-lab" title="Lab">
-              {labItems.map((item) => {
-                const name = `${item.title} (${LAB_SUFFIX[item.kind]})`;
-                return (
-                  <li key={item.slug}>
-                    {/* aria-label: when "(concept)" wraps to its own line, Chrome drops
-                        the space from the computed name ("The Lanthorn(concept)"). */}
-                    <Link href={item.href} className="footer-link" aria-label={name}>
-                      <span>
-                        {item.title}{" "}
-                        <span className="text-fg-subtle">({LAB_SUFFIX[item.kind]})</span>
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
+            <Column id="footer-demos" title="Live demos">
+              {demos.map((demo) => (
+                <li key={demo.slug}>
+                  <FooterLink href={demoHref(demo)}>{demo.name}</FooterLink>
+                </li>
+              ))}
             </Column>
             <Column id="footer-site" title="This site">
               <li>

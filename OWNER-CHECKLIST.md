@@ -254,3 +254,25 @@ page's questions are in `content/ads.ts`. A paid buyer lands on /ads/thanks.
 - [ ] **When an ad sells**, Stripe emails you like it does for Express. The
       payment's description says which ad ("Static ad set (one design, five
       sizes)" or "Motion ad (15 seconds, vertical)").
+
+## 7. Live demos (three simulated businesses)
+
+The old 3D lab demos are gone. In their place are three whole websites for
+businesses I invented, at `/demos`: **Salt Hay Oyster Co.** (Custom package),
+**Slack Tide Bouldering** (Professional) and **Burr & Bevel** (Essentials),
+all in the made-up town of **Port Wren**. Each has a customer side and an
+owner side, and a visitor can put their own business name on it.
+
+- [ ] **Read each one once, both sides.** They are a sales tool with your
+      name on it; anything that reads wrong to you should change.
+- [ ] **The names were checked on 2026-12-09** (web searches found no real
+      oyster company, climbing gym or sharpening service with those names,
+      and no Port Wren in Connecticut). If a real one ever turns up, rename
+      it in `content/demos.ts` and in that demo's folder.
+- [ ] **Package facts.** Each demo says which package it was built to and
+      that package's price, read from `content/pricing.ts`. If you change a
+      price there, the demos follow. Burr & Bevel's owner page describes what
+      Essentials includes: re-read it if you change the Essentials list.
+- Nothing typed into a demo is sent anywhere (it stays in the visitor's
+  browser tab), no card is ever asked for, and the demos are not indexed by
+  search engines. The privacy page says so.

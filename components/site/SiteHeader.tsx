@@ -13,15 +13,15 @@ import { FOOTER_NAV_ID, type MenuService, type NavEntry } from "./nav-match";
 const SERVICES: MenuService[] = services.map(({ href, name, note, icon }) => ({ href, name, note, icon }));
 
 /**
- * Work · Services ▾ · Pricing · Process · About. The plain links come from
- * content/site.ts; Services is a menu of what the studio sells
- * (content/services.ts), and it marks itself current on the pages it leads
- * to that have no link of their own in the bar (/ads, /emergency). The lab
- * lives under Work.
+ * Work · Live demos · Services ▾ · Pricing · Process · About. The plain
+ * links come from content/site.ts; Services is a menu of what the studio
+ * sells (content/services.ts), and it marks itself current on the pages it
+ * leads to that have no link of their own in the bar (/ads, /emergency).
  */
-const [first, ...rest] = nav;
+const [work, liveDemos, ...rest] = nav;
 const ITEMS: NavEntry[] = [
-  { ...first, match: ["/lab"] },
+  work,
+  liveDemos,
   { href: "", label: "Services", services: SERVICES, match: ["/ads", "/emergency"] },
   ...rest,
 ];

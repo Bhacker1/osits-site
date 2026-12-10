@@ -6,7 +6,7 @@ export const FOOTER_NAV_ID = "footer-nav";
 export type NavItem = {
   href: string;
   label: string;
-  /** Extra path prefixes that belong to this section (e.g. /lab under Work). */
+  /** Extra path prefixes that belong to this section (e.g. /ads under Services). */
   match?: readonly string[];
 };
 

@@ -6,6 +6,7 @@ import { JsonLd } from "@/components/ui";
 import { HeroScene } from "./_home/HeroScene";
 import { ServicesSection } from "./_home/ServicesSection";
 import { WorkSection } from "./_home/WorkSection";
+import { DemosSection } from "./_home/DemosSection";
 import { HowItWorks } from "./_home/HowItWorks";
 import { PricingSection } from "./_home/PricingSection";
 import { FaqSection } from "./_home/FaqSection";
@@ -33,7 +34,7 @@ export const metadata = pageMetadata({
 });
 
 /**
- * Home: night (hero, services, work) → day (process, pricing, questions) →
+ * Home: night (hero, services, work, live demos) → day (process, pricing, questions) →
  * dusk (founder) → night (contact). The hero slides up under the floating
  * header (.under-header), so its light runs to the top of the window.
  */
@@ -44,6 +45,7 @@ export default function HomePage() {
       <HeroScene />
       <ServicesSection />
       <WorkSection />
+      <DemosSection />
       <HowItWorks />
       <PricingSection />
       <FaqSection />

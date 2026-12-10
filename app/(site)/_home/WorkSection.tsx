@@ -3,22 +3,8 @@ import type { ReactNode } from "react";
 import whwHome from "@/app/_media/work/whole-health-wellness/home-desktop.jpg";
 import whwHomePhone from "@/app/_media/work/whole-health-wellness/home-mobile.jpg";
 import whwServices from "@/app/_media/work/whole-health-wellness/services-desktop.jpg";
-import { LanthornPoster } from "@/app/(site)/lab/the-lanthorn/_poster/Poster";
-import { BrinewoodPoster } from "@/app/(site)/lab/brinewood/_poster/Poster";
 import { KIND_LABEL, visibleWork, type WorkItem } from "@/content/work";
-import {
-  BrowserBar,
-  DashedFrame,
-  Eyebrow,
-  Heading,
-  KindGlyph,
-  Lede,
-  LinkButton,
-  Section,
-  Tag,
-  cx,
-  formatCaptured,
-} from "@/components/ui";
+import { Eyebrow, Heading, Lede, LinkButton, Section, Tag, cx, formatCaptured } from "@/components/ui";
 import { ArrowRight } from "@/components/ui/icons";
 import { ScreenshotFigure } from "@/components/ui/Screenshot";
 
@@ -39,7 +25,7 @@ const cardLinkName = (title: string, cue: string) => (/[.!?]$/.test(title) ? `${
 
 /** Tag, stretched title link, summary, meta row and a visual cue. */
 function CardText({ item, tag, cue }: { item: WorkItem; tag?: string; cue: string }) {
-  // The meta row skips anything the tag already says ("Concept", "Personal project").
+  // The meta row skips anything the tag already says ("Client work", "Product").
   const said = lower(tag ?? KIND_LABEL[item.kind]);
   const meta = item.meta.filter((m) => !said.includes(lower(m)));
   return (
@@ -104,18 +90,6 @@ function WhwMedia({ item }: { item: WorkItem }) {
   );
 }
 
-/** A concept: dashed frame, "Concept · fictional" bar, and a still of its live demo. */
-function ConceptMedia({ poster }: { poster: ReactNode }) {
-  return (
-    <div className="relative" data-reveal="media">
-      <DashedFrame radius="card" innerClassName="bg-surface-raised">
-        <BrowserBar concept />
-        {poster}
-      </DashedFrame>
-    </div>
-  );
-}
-
 /* ------------------------------------------------------------- cards */
 
 /** The lead piece: media beside its text, in one glass panel. */
@@ -132,41 +106,16 @@ function FeatureCard({ media, children, className }: { media: ReactNode; childre
   );
 }
 
-function StackCard({ media, children, className }: { media: ReactNode; children: ReactNode; className?: string }) {
-  return (
-    <article data-card="" data-peek-host="" className={cx("hm-card hm-stack panel", className)}>
-      {media}
-      <div className="mt-7">{children}</div>
-    </article>
-  );
-}
-
 /* ------------------------------------------------------------ section */
 
 /**
- * Work (abyss). Every card says what it is: solid frame = real work, dashed
- * = concept. When the client's consent is not granted, visibleWork() drops
- * the client card and the Lanthorn leads instead.
+ * Work (abyss): real work only. The live demos have their own section right
+ * below (DemosSection). With no client consent granted there is nothing to
+ * show here, so the section is left out and the demos lead.
  */
 export function WorkSection() {
-  const items = visibleWork().filter((w) => w.showOnHome);
-  const whw = items.find((w) => w.kind === "client");
-  const lanthorn = items.find((w) => w.slug === "the-lanthorn");
-  const brinewood = items.find((w) => w.slug === "brinewood");
-
-  const lede = whw
-    ? "A client’s site, and two working concepts for businesses I made up. Every piece says exactly what it is."
-    : "Two working concepts for businesses I made up. Every piece says exactly what it is.";
-
-  const lanthornMedia = <ConceptMedia poster={<LanthornPoster />} />;
-  const lanthornText = lanthorn ? (
-    <CardText item={lanthorn} tag="Concept · fictional inn" cue="Try the demo" />
-  ) : null;
-  const brinewoodCard = brinewood ? (
-    <StackCard media={<ConceptMedia poster={<BrinewoodPoster />} />}>
-      <CardText item={brinewood} tag="Concept · fictional store" cue="Try the demo" />
-    </StackCard>
-  ) : null;
+  const whw = visibleWork().find((w) => w.showOnHome && w.kind === "client");
+  if (!whw) return null;
 
   return (
     <Section tone="abyss" id="work" labelledBy="work-title">
@@ -176,44 +125,20 @@ export function WorkSection() {
           <Heading id="work-title" className="mt-4">
             Real work, labeled honestly.
           </Heading>
-          <Lede className="mt-5">{lede}</Lede>
+          <Lede className="mt-5">
+            A client&rsquo;s site, live and in use. Everything on this site says exactly what it is.
+          </Lede>
         </div>
         <LinkButton href="/work" variant="ghost" arrow>
           All work
         </LinkButton>
       </div>
 
-      <div className="mt-stack grid gap-5 md:grid-cols-2 lg:gap-6">
-        {whw ? (
-          <>
-            <FeatureCard className="md:col-span-2" media={<WhwMedia item={whw} />}>
-              <CardText item={whw} cue="Read the case study" />
-            </FeatureCard>
-            {lanthorn ? <StackCard media={lanthornMedia}>{lanthornText}</StackCard> : null}
-            {brinewoodCard}
-          </>
-        ) : (
-          <>
-            {lanthorn ? (
-              <FeatureCard className="md:col-span-2" media={lanthornMedia}>
-                {lanthornText}
-              </FeatureCard>
-            ) : null}
-            {brinewoodCard}
-          </>
-        )}
+      <div className="mt-stack">
+        <FeatureCard media={<WhwMedia item={whw} />}>
+          <CardText item={whw} cue="Read the case study" />
+        </FeatureCard>
       </div>
-
-      {lanthorn && brinewood ? (
-        <p className="hm-note mt-8">
-          <KindGlyph kind="concept" className="mt-[0.4em] shrink-0 text-lit" />
-          <span>
-            Both concepts are working sites you can use: walk through the inn in 3D and book a room, or build a
-            paddleboard and check out. Your free mockup is something else: your own homepage, shown before you sign
-            anything.
-          </span>
-        </p>
-      ) : null}
     </Section>
   );
 }

@@ -2,8 +2,6 @@ import Image from "next/image";
 import portrait from "@/public/img/beni-portrait-2.jpg";
 import whwHome from "@/app/_media/work/whole-health-wellness/home-desktop.jpg";
 import whwHomePhone from "@/app/_media/work/whole-health-wellness/home-mobile.jpg";
-import lanthornPoster from "@/app/(site)/lab/the-lanthorn/_media/poster.jpg";
-import brinewoodPoster from "@/app/(site)/lab/brinewood/_media/poster.jpg";
 import { owner, serviceArea, site } from "@/content/site";
 import { express, tiers } from "@/content/pricing";
 import { workBySlug } from "@/content/work";
@@ -11,6 +9,7 @@ import { checkoutReady } from "@/lib/stripe";
 import { BuyButton } from "@/components/checkout/BuyButton";
 import { meta } from "@/content/meta";
 import { AvailabilityLine, BrowserBar, DashedFrame, Frame, LinkButton, Lit, TextLink, toneClass } from "@/components/ui";
+import { demoShots } from "@/components/demos/shots";
 import { FilePen, KeyRound, ShieldCheck, UserRound, type LucideIcon } from "@/components/ui/icons";
 
 /* ------------------------------------------------------------ content */
@@ -39,13 +38,17 @@ const TRUST: { icon: LucideIcon; title: string; text: string }[] = [
 
 /* --------------------------------------------------------------- hero */
 
-/** A lab concept's still, in the dashed frame every concept wears. Decorative here: the work section describes it. */
-function ConceptFlank({ poster, side }: { poster: typeof lanthornPoster; side: "a" | "b" }) {
+// The two live demos either side of the client's site (the third is in the demos section).
+const FLANK_A = demoShots["salt-hay"]!;
+const FLANK_B = demoShots["slack-tide"]!;
+
+/** A live demo's home page, in the dashed frame every simulation wears. Decorative here: the demos section describes it. */
+function DemoFlank({ image, side }: { image: typeof FLANK_A.home; side: "a" | "b" }) {
   return (
     <div className={`hero-flank hero-flank-${side}`} aria-hidden="true">
       <DashedFrame radius="card" innerClassName="bg-surface-raised">
-        <BrowserBar concept />
-        <Image src={poster} alt="" sizes="512px" quality={70} className="block aspect-[16/10] w-full object-cover" />
+        <BrowserBar label="Simulation" />
+        <Image src={image} alt="" sizes="512px" quality={70} className="block aspect-[16/10] w-full object-cover object-top" />
       </DashedFrame>
     </div>
   );
@@ -54,14 +57,14 @@ function ConceptFlank({ poster, side }: { poster: typeof lanthornPoster; side: "
 /**
  * Home hero (abyss). The copy is centred over a stage that shows the work
  * itself: the client's live site in a solid frame with its real address,
- * her phone layout over its corner, and the two lab concepts either side in
- * the dashed frames that mean "concept" everywhere on this site. The lamp
+ * her phone layout over its corner, and two of the live demos either side in
+ * the dashed frames that mean "simulation" everywhere on this site. The lamp
  * sits on the horizon behind them.
  *
  * The H1 and lede paint with the first frame; the stage only rises a few
  * pixels into place (no text ever starts hidden, and nothing moves under
  * reduced motion). If the client's consent were withdrawn, the stage leads
- * with a concept instead, in its dashed frame.
+ * with a live demo instead, in its dashed frame.
  */
 export function HeroScene() {
   const whw = workBySlug("whole-health-wellness");
@@ -137,8 +140,8 @@ export function HeroScene() {
       <figure className="hero-stage">
         <div className="hero-light" aria-hidden="true" />
         <div className="hero-frames">
-          {whw ? <ConceptFlank poster={lanthornPoster} side="a" /> : null}
-          <ConceptFlank poster={brinewoodPoster} side="b" />
+          {whw ? <DemoFlank image={FLANK_A.home} side="a" /> : null}
+          <DemoFlank image={FLANK_B.home} side="b" />
 
           <div className="hero-main">
             {whw ? (
@@ -167,15 +170,15 @@ export function HeroScene() {
               </>
             ) : (
               <DashedFrame radius="card" className="hero-main-frame" innerClassName="bg-surface-raised">
-                <BrowserBar concept />
+                <BrowserBar label="Simulation" />
                 <Image
-                  src={lanthornPoster}
-                  alt="The Lanthorn, a concept website for a fictional inn: the first screen of its 3D tour."
+                  src={FLANK_A.home}
+                  alt={FLANK_A.homeAlt}
                   sizes="(min-width: 960px) 896px, calc(100vw - 32px)"
                   quality={80}
                   preload
                   fetchPriority="high"
-                  className="block aspect-[16/10] w-full object-cover"
+                  className="block aspect-[16/10] w-full object-cover object-top"
                 />
               </DashedFrame>
             )}
@@ -185,13 +188,13 @@ export function HeroScene() {
           {whw ? (
             <>
               <span className="text-fg">{whw.title}</span>, a client&rsquo;s live site
-              <span className="max-lg:hidden">, between two working concepts for businesses I made up</span>.{" "}
+              <span className="max-lg:hidden">, between two live demos for businesses I made up</span>.{" "}
             </>
           ) : (
-            <>A working concept for a business I made up. </>
+            <>A live demo for a business I made up. </>
           )}
-          <TextLink href="#work" arrow>
-            See the work
+          <TextLink href={whw ? "#work" : "#demos"} arrow>
+            {whw ? "See the work" : "See the demos"}
           </TextLink>
         </figcaption>
       </figure>

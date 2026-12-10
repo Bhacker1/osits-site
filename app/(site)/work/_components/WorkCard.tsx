@@ -11,14 +11,6 @@ export type CardLayout = "stack" | "feature" | "feature-reverse";
 export const WORK_CUE: Record<string, string> = {
   "whole-health-wellness": "Read the case study",
   leadforge: "How it’s built",
-  "the-lanthorn": "Try the demo",
-  brinewood: "Try the demo",
-};
-
-/** What each concept is, on its tag. */
-export const CONCEPT_TAG: Record<string, string> = {
-  "the-lanthorn": "Concept · fictional inn",
-  brinewood: "Concept · fictional store",
 };
 
 /** The status line beside a pre-launch product's tag. */

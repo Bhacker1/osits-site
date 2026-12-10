@@ -5,7 +5,7 @@ import { meta } from "../content/meta";
 
 /**
  * Real, indexable routes only (no #fragments, no noindex pages such as
- * /contact/sent or /emergency, no /ad/*). Work pages come from content, so a
+ * /contact/sent or /emergency, no /ad/*, and none of the live demos under /demos/<slug>: those businesses do not exist). Work pages come from content, so a
  * client case study appears only while its consent flag is granted.
  * lastModified is a fixed content date (content/meta.ts), not "now".
  */
@@ -13,6 +13,7 @@ const STATIC_ROUTES = [
   "/",
   "/web-design-old-saybrook-ct",
   "/work",
+  "/demos",
   "/pricing",
   "/ads",
   "/process",

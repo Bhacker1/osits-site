@@ -1,8 +1,18 @@
 # Old Saybrook IT Solutions — Marketing Site
 
-Next.js 16 (App Router) + React 19 + Tailwind CSS v4. three.js and React Three
-Fiber are used in the two lab demos only. The forms post to Discord webhooks;
-Express and the ad offers are sold through Stripe Checkout.
+Next.js 16 (App Router) + React 19 + Tailwind CSS v4, no other runtime
+libraries. The forms post to Discord webhooks; Express and the ad offers are
+sold through Stripe Checkout.
+
+The app has two route groups under one bare root layout (`app/layout.tsx`):
+
+- `app/(site)/` is the studio's own site. Its layout draws the header,
+  `<main>` and footer (`components/site/SiteChrome.tsx`).
+- `app/(sims)/demos/<slug>/` are the live demos: whole websites for made-up
+  businesses, each with a customer side and an owner side, and none of the
+  studio's chrome. They share `app/(sims)/demos/_kit/` (read its README
+  before touching one) and are registered in `content/demos.ts`. They are
+  never indexed. The page that presents them is `app/(site)/demos/`.
 
 - Design system, tokens and page rules: [`components/README.md`](components/README.md)
 - What only the owner can do (domain, listings, keys): [`OWNER-CHECKLIST.md`](OWNER-CHECKLIST.md)

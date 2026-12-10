@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { buildFirst } from "@/content/process";
 import { visibleWork, type WorkItem } from "@/content/work";
+import { demos } from "@/content/demos";
 import { absoluteUrl } from "@/lib/site-url";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbList, graph, webPage, type JsonLdNode } from "@/lib/schema";
@@ -10,6 +11,7 @@ import {
   Heading,
   JsonLd,
   Lede,
+  LinkButton,
   Lit,
   ManualSection,
   PageHeader,
@@ -18,32 +20,28 @@ import {
   cx,
   type Tone,
 } from "@/components/ui";
-import { ScreenshotFigure } from "@/components/ui/Screenshot";
 import { SectionNav, type SectionNavItem } from "@/components/ui/SectionNav";
-import { LanthornPoster } from "../lab/the-lanthorn/_poster/Poster";
-import { BrinewoodPoster } from "../lab/brinewood/_poster/Poster";
-import { CONCEPT_TAG, WORK_CUE, WorkCard, workStatus, type CardLayout } from "./_components/WorkCard";
+import { WORK_CUE, WorkCard, workStatus, type CardLayout } from "./_components/WorkCard";
 import { WorkLegend } from "./_components/WorkLegend";
 import { WorkShot } from "./_components/WorkShot";
 import { shots } from "./_components/shots";
 
 const PATH = "/work";
-const TITLE = "Work: a client site, a product and a lab";
+const TITLE = "Work: a client site and a product of my own";
 
 const items = visibleWork();
 const clients = items.filter((w) => w.kind === "client");
 const products = items.filter((w) => w.kind === "product");
-const lab = items.filter((w) => w.kind === "concept" || w.kind === "personal");
 const hasClients = clients.length > 0;
 
 // concept-A §4.4 (128 chars); drops the client site while none is shown.
 const DESCRIPTION = hasClients
-  ? "One client site, one product in development, and a lab of working concepts for made-up businesses, each clearly labeled with the stack and what was built."
-  : "One product in development and a lab of working concepts for made-up businesses, each clearly labeled with the stack and what was built.";
+  ? "One client site and one product in development, each labeled with what it is, the stack and what was built. The live demos for made-up businesses have their own page."
+  : "One product in development, labeled with what it is, the stack and what was built. The live demos for made-up businesses have their own page.";
 
 const LEDE = hasClients
-  ? "Everything here says what it is: a client’s site, my own product, a concept I made to try an idea, or a personal project."
-  : "Everything here says what it is: my own product, a concept I made to try an idea, or a personal project.";
+  ? "Everything on this page is real: a client’s site that is live and in use, and a product of my own. Each one says which it is."
+  : "Everything on this page is real: a product of my own, labeled as exactly that.";
 
 /* Shelf headings: singular while there is one client site, and nothing
    claimed for a product that isn't true yet (LeadForge isn't running for
@@ -63,12 +61,12 @@ const SIZES = {
 } as const;
 
 /** The first shelf on the page can sit in the first viewport: no reveals there. */
-const firstShelf = hasClients ? "client-work" : products.length > 0 ? "products" : "concept-lab";
+const firstShelf = hasClients ? "client-work" : "products";
 
 const NAV: SectionNavItem[] = [
   ...(hasClients ? [{ id: "client-work", label: "Client work" }] : []),
   ...(products.length > 0 ? [{ id: "products", label: "Products" }] : []),
-  ...(lab.length > 0 ? [{ id: "concept-lab", label: "Concept lab" }] : []),
+  { id: "live-demos", label: "Live demos" },
   { id: "how-i-pitch", label: "How I pitch" },
 ];
 
@@ -81,19 +79,6 @@ function media(item: WorkItem, layout: CardLayout, reveal: boolean): ReactNode {
     case "leadforge":
       // A crop of the store's headline only, so there is nothing below it to peek at.
       return <WorkShot shot={shots.leadforgeStoreCard} sizes={sizes} reveal={reveal} />;
-    // Concepts: the dashed frame and the bar already say "Concept · fictional".
-    case "the-lanthorn":
-      return (
-        <ScreenshotFigure concept caption="A still from the live 3D demo." reveal={reveal}>
-          <LanthornPoster />
-        </ScreenshotFigure>
-      );
-    case "brinewood":
-      return (
-        <ScreenshotFigure concept caption="A still from the live 3D demo." reveal={reveal}>
-          <BrinewoodPoster />
-        </ScreenshotFigure>
-      );
     default:
       return null;
   }
@@ -106,7 +91,6 @@ function Card({ item, layout = "stack", reveal }: { item: WorkItem; layout?: Car
       layout={layout}
       media={media(item, layout, reveal)}
       cue={WORK_CUE[item.slug] ?? "See the project"}
-      tag={CONCEPT_TAG[item.slug]}
       status={workStatus(item)}
     />
   );
@@ -127,7 +111,7 @@ function Cards({ list, layout, reveal }: { list: WorkItem[]; layout: CardLayout;
 /**
  * One shelf: a night band with the eyebrow (the shelf's name, as in the
  * section nav), the H2 and an optional lede, then the panels. The section
- * id is the anchor (/work#concept-lab, …).
+ * id is the anchor (/work#products, …).
  */
 function Shelf({
   id,
@@ -201,17 +185,25 @@ export default function WorkPage() {
         </Shelf>
       ) : null}
 
-      {lab.length > 0 ? (
-        <Shelf
-          id="concept-lab"
-          tone="abyss"
-          eyebrow="Concept lab"
-          title="Working sites for businesses that don’t exist."
-          lede="Built to try an idea properly. None of these is client work."
-        >
-          <Cards list={lab} layout="feature" reveal={firstShelf !== "concept-lab"} />
-        </Shelf>
-      ) : null}
+      {/* The live demos are kept off this page on purpose: everything above is real. */}
+      <Section tone="abyss" id="live-demos" labelledBy="live-demos-title">
+        <div className="panel panel-flat flex flex-wrap items-center justify-between gap-x-10 gap-y-6 p-[clamp(1.5rem,4vw,2.5rem)]">
+          <div className="max-w-[40rem]">
+            <Eyebrow>Live demos</Eyebrow>
+            <Heading id="live-demos-title" size="h3" className="mt-4">
+              Looking for something to click through?
+            </Heading>
+            <p className="mt-3 text-fg-muted">
+              {demos.length === 3 ? "Three" : demos.length} whole websites for businesses I made up, one built to each
+              package, with a customer side and an owner side. They have their own page so that nothing on this one
+              can be mistaken for them.
+            </p>
+          </div>
+          <LinkButton href="/demos" variant="ghost" arrow>
+            Open the live demos
+          </LinkButton>
+        </div>
+      </Section>
 
       <ManualSection id="how-i-pitch" label="How I pitch" title={buildFirst.title} first last>
         <p className="text-body-l text-fg-muted measure">{buildFirst.body}</p>
@@ -232,7 +224,7 @@ export default function WorkPage() {
       <JsonLd
         data={graph(
           webPage({ path: PATH, name: "Work", description: DESCRIPTION }),
-          workList([...clients, ...products, ...lab]),
+          workList([...clients, ...products]),
           breadcrumbList([{ name: "Work", path: PATH }]),
         )}
       />

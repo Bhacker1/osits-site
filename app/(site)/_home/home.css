@@ -13,9 +13,9 @@
  *   emergency: port text on abyss 7.73; port outline on abyss 7.73
  *   dusk afterglow (.hf-dusk): brightest at the section's top edge, in the
  *     padding above any text (fog on it 6.68, mist 4.62)
- *   flanking concept frames in the hero are dimmed pictures, aria-hidden;
- *     their one line of text ("Concept · fictional") is repeated, at full
- *     contrast, on the same concepts' cards in the work section
+ *   flanking demo frames in the hero are dimmed pictures, aria-hidden;
+ *     their one line of text ("Simulation") is repeated, at full
+ *     contrast, on the same demos' cards in the live demos section
  */
 
 /* Same layer order as globals.css, so this file can never reorder layers. */
@@ -350,6 +350,28 @@
     }
     .hm-stack {
       padding: 2rem 2rem 2.5rem;
+    }
+  }
+  /* Live demos: three cards in a row once each has room for its picture. */
+  .hd-grid {
+    display: grid;
+    gap: 1.25rem;
+  }
+  @media (min-width: 56rem) {
+    .hd-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+    .hd-grid .hm-stack {
+      padding: 1.25rem 1.25rem 1.75rem;
+    }
+  }
+  @media (min-width: 80rem) {
+    .hd-grid {
+      gap: 1.5rem;
+    }
+    .hd-grid .hm-stack {
+      padding: 1.5rem 1.5rem 2rem;
     }
   }
   /* Stretched link: the title is the card's single tab stop; the whole card

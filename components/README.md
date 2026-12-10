@@ -46,7 +46,7 @@ Sections are art-directed; they never follow `prefers-color-scheme`.
 | Tone | Class set by `<Section tone>` | Canvas | Cards (`bg-surface`) | Use |
 |---|---|---|---|---|
 | `abyss` | `night tone-abyss` | `#050D18` | harbor | hero, contact, 404, page headers |
-| `night` (default) | `night tone-night` | harbor `#0A1726` | channel | work, lab, CTA bands |
+| `night` (default) | `night tone-night` | harbor `#0A1726` | channel | work, live demos, CTA bands |
 | `dusk` | `night tone-dusk` | `#0F1C2E` | channel | founder section |
 | `day` | `day tone-day` | salt `#F4F7FA` | sail (white) | pricing, process, about, case-study bodies |
 
@@ -165,8 +165,8 @@ and expect a component class to reset it.
 
 ## 3. Rules for page agents
 
-1. **No animation libraries** in site code. three.js / React Three Fiber live only inside a lab
-   concept's `_demo/` (`app/lab/<slug>/_demo/`), loaded lazily through `app/lab/_stage/LabStage`.
+1. **No animation libraries**, anywhere. Motion is CSS. (The 3D lab demos and three.js were
+   removed on 2026-12-09; the live demos in `app/(sims)/` follow the same rule.)
 2. **No text starts hidden.** Never `opacity: 0` on text, no `whileInView`, no JS reveals.
 3. **Reveals are CSS only:** `data-reveal` on a text block (translate 16px → 0) or
    `data-reveal="media"` on an image/figure. Media may fade from 0.35, **text never dims**: when
@@ -196,7 +196,7 @@ and expect a component class to reset it.
 9. Pages that show `AvailabilityLine` export `export const revalidate = 21600;` (6h; a literal,
    because Next reads route-segment config statically). The root layout sets
    `revalidate = 86400`, so every other page re-renders daily (the footer's © year).
-10. **Links to an #anchor** (`#professional`, `/pricing#after-launch`, `/work#concept-lab`) go
+10. **Links to an #anchor** (`#professional`, `/pricing#after-launch`, `/work#products`) go
    through `TextLink` / `LinkButton` (they render a plain `<a>` for any href with a `#`) or a plain
    `<a>`, **never `next/link`**. next/link cancels the browser's fragment navigation, so keyboard
    and screen-reader position stayed behind (or fell to `<body>` on another page); a native jump
@@ -301,7 +301,7 @@ and expect a component class to reset it.
 | `EmailText` | `email` | The address with a `<wbr>` after the `@`, so it wraps there, not mid-word. Keep `[overflow-wrap:anywhere]` on the link only as the last resort for a column narrower than the domain. |
 
 ```tsx
-<Tag kind="concept">Concept · fictional restaurant</Tag>
+<Tag kind="concept">Simulation</Tag>
 <AvailabilityLine />
 ```
 
@@ -309,8 +309,8 @@ and expect a component class to reset it.
 | Component | Props | Notes |
 |---|---|---|
 | `Frame` | `as?` · `radius?` `"card"\|"media"\|"control"` | Solid 1px edge = real work. Brightens on hover of itself or a `[data-card]` ancestor. |
-| `DashedFrame` | `as?` · `radius?` · `innerClassName?` (backgrounds/padding go here) | SVG rect, `stroke-dasharray 6 5` = concept/personal. |
-| `BrowserBar` | `url?` · `concept?` | 32px bar led by a small ring: the real URL as text, or "Concept · fictional" in lamp. No fake traffic lights, no invented URLs. |
+| `DashedFrame` | `as?` · `radius?` · `innerClassName?` (backgrounds/padding go here) | SVG rect, `stroke-dasharray 6 5` = a simulation (a live demo), never a client's site. |
+| `BrowserBar` | `url?` · `label?` | 32px bar led by a small ring: the real URL as text, or a short label in lamp for anything with no real address (`label="Simulation"`). No fake traffic lights, no invented URLs. |
 | `ScreenshotFigure` | `image` (static import) · `alt` · `sizes` · `url?` · `concept?` · `bar?` · `caption?` · `capturedOn?` (ISO) · `aspect?` (e.g. `"16/10"`) · `peek?` · `preload?` · `reveal?` · `radius?` · `quality?` (70\|80) · `children?` | **Import from `@/components/ui/Screenshot`** (not in the barrel: `next/image`). `<figure>` + frame + bar + `next/image` (blur placeholder, AVIF/WebP) + caption "Captured Sep 22, 2026". `concept` → dashed. Pass `children` instead of `image` for a CSS poster. Only use `preload` for a genuinely above-the-fold image. `reveal`: the figure rises, only the picture fades. |
 | `displayUrl(url)` · `formatCaptured(iso)` · `listNumber(i)` | — | In `format.ts` (and the barrel): "whole-health-wellness.com" · "Sep 22, 2026" · "01". |
 
@@ -354,14 +354,16 @@ import whwHome from "@/app/_media/work/whole-health-wellness/home-desktop.jpg";
 <Dialog title="Example" size="full" triggerLabel={<><Maximize2 aria-hidden /> Full screen</>}>…</Dialog>
 ```
 
-### Site chrome — `components/site/` (used by `app/layout.tsx`; pages don't render these)
+### Site chrome — `components/site/` (drawn by `SiteChrome`, which `app/(site)/layout.tsx` and the root `app/not-found.tsx` use; pages don't render these)
 | Component | Notes |
 |---|---|
-| `SiteHeader` | A floating glass bar (`.site-header-row`), sticky, night. Lockup · Work · Services ▾ · Pricing · Process · About · phone (≥ 1280px) · lamp "Start a project". Top-level links come from `content/site.ts` → `nav`; the Services menu from `content/services.ts`. `/lab/*` marks Work current, `/ads` and `/emergency` mark Services. Below 1024px: a 44px call button + Menu. Mark is unlit when availability is paused. Fits 320px: below 360px "Menu" is visually hidden and the control is a 44px icon button (its name stays "Menu"). |
+| `SiteChrome` | Skip link, `SiteHeader`, `<main id="main">`, `SiteFooter`, the site-wide JSON-LD and `EntryNote`. The root layout is only `<html>`/`<body>`; this is what makes a page a studio page. |
+| `NotFoundContent` | The 404's content, shared by `app/not-found.tsx` (unmatched addresses, wraps itself in `SiteChrome`) and `app/(site)/not-found.tsx` (`notFound()` inside a studio page). |
+| `SiteHeader` | A floating glass bar (`.site-header-row`), sticky, night. Lockup · Work · Live demos · Services ▾ · Pricing · Process · About · phone (≥ 1280px) · lamp "Start a project". Top-level links come from `content/site.ts` → `nav`; the Services menu from `content/services.ts`. `/ads` and `/emergency` mark Services. Below 1024px: a 44px call button + Menu. Mark is unlit when availability is paused. Fits 320px: below 360px "Menu" is visually hidden and the control is a 44px icon button (its name stays "Menu"). |
 | `NavMenu` (client) | The desktop links and the Services disclosure (a button with `aria-expanded` + a panel of links; not an ARIA menu). Opens on click, keyboard or pointer hover; closes on Escape (focus returns to the button), outside press, focus leaving, a link click or a route change. Without JavaScript the panel opens on hover and keyboard focus. `aria-current="page"` on the exact page, `"true"` inside a section. |
 | `MobileMenu` (client) | Native dialog sheet: the top-level links as large rows, then the services with their one-line notes, the primary CTA, the direct line and the emergency link. |
 | `ServiceGlyph` | `icon` `"site"\|"express"\|"ads"\|"emergency"` → the service's icon in an `.icon-tile`. |
-| `SiteFooter` | A full sitemap: brand block (lockup, tagline, phone, email, the local guide) and four columns, Services / Studio / Lab / This site; then the legal line with the © year (America/New_York, right within a day of New Year: the layout revalidates daily) and `PerfReadout`. |
+| `SiteFooter` | A full sitemap: brand block (lockup, tagline, phone, email, the local guide) and four columns, Services / Studio / Live demos / This site; then the legal line with the © year (America/New_York, right within a day of New Year: the layout revalidates daily) and `PerfReadout`. |
 | `PerfReadout` (client) | `variant="line"` (footer) or `"panel"` (for `/colophon`: TTFB, first content, LCP, CLS, transferred bytes, `n/a` when the browser doesn't report one, "Measure again"). Measures in the browser only. Waits for load **and** the first contentful paint (5s cap), with `buffered` observers, then updates on late LCP / layout-shift entries. Every number is rounded **up** at the precision shown. Says "main content" only when LCP was reported (otherwise "finished loading"). Labels soft-navigated numbers as "the first page you opened". |
 
 ## 6. lib helpers
@@ -394,4 +396,6 @@ export const metadata = pageMetadata({
 ## 7. Legacy
 
 The old tokens (`ink-*`, `brand-*`, `font-editorial`, `font-display`) and `app/_components/` are
-gone; the lab demos live in `app/lab/<slug>/_demo/`, framed by `app/lab/_stage/`.
+gone. So is the concept lab (`app/lab/`, three.js): `/lab/*` redirects to `/demos`, and the live
+demos live in `app/(sims)/demos/<slug>/` on the kit in `app/(sims)/demos/_kit/` (its README is the
+guide). `components/demos/` holds the studio-side pieces that show them (`DemoShot`, the captures).

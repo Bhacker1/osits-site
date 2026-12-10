@@ -48,13 +48,14 @@ export const stack: StackItem[] = [
     href: "https://tailwindcss.com",
   },
   {
-    name: `three.js r${version("three").split(".")[1]} and React Three Fiber, only inside the concept-lab demos`,
     // The example ads on /ads are real videos (components/ads/AdVideo.tsx):
     // they play muted while on screen only when motion is allowed, and wait
-    // for Play under reduced motion. Every other animation outside the lab
-    // demos is CSS inside prefers-reduced-motion: no-preference (2026-12-09).
-    role: "Real-time 3D for the lab demos, loaded only when you open one. Apart from the example videos on the ads page, everything else that moves here is plain CSS. All of it holds still when your device asks for reduced motion; the videos wait for you to press Play.",
-    href: "https://threejs.org",
+    // for Play under reduced motion. Every other animation, the live demos'
+    // included, is CSS inside prefers-reduced-motion: no-preference
+    // (re-checked 2026-12-09, after the 3D lab demos and three.js were removed).
+    name: "Plain CSS for motion, no animation library",
+    role: "Apart from the example videos on the ads page, everything that moves here is plain CSS, the live demos included. All of it holds still when your device asks for reduced motion; the videos wait for you to press Play.",
+    href: "https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion",
   },
   {
     name: "Lucide icons",
@@ -98,7 +99,7 @@ export const budgets: Budget[] = [
     // size up is 0.875rem (the section bar, the Services menu's notes);
     // text-small is 15px; text-body is 17px at 360.
     meaning:
-      "Nothing on the site is set smaller, and only short labels use it. On this site’s own pages, body text is 17 px or larger on a phone, and everything else is at least 14 px. The lab demos use their made-up businesses’ own type.",
+      "Nothing on the site is set smaller, and only short labels use it. On this site’s own pages, body text is 17 px or larger on a phone, and everything else is at least 14 px. The live demos set their headings in their made-up businesses’ own typefaces, which load only on those pages.",
   },
   {
     measure: "Tap targets",

@@ -72,7 +72,7 @@ export function ScreenshotFigure({
 }: ScreenshotFigureProps) {
   const body = (
     <>
-      {bar ? <BrowserBar url={url} concept={concept} /> : null}
+      {bar ? <BrowserBar url={url} label={concept ? "Simulation" : undefined} /> : null}
       <div className="screenshot-viewport" style={aspect ? { aspectRatio: aspect } : undefined}>
         {image ? (
           <Image

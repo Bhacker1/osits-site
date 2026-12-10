@@ -48,5 +48,5 @@ export const labResults: LabResults | null = {
     "mobile emulation with slow-4G network throttling and a 4× slower CPU, against a production build of this site on my own machine, before deploying it",
   page: "/",
   scores: { performance: 99, accessibility: 100, bestPractices: 100, seo: 100 },
-  metrics: { lcp: 1679, cls: 0, tbt: 23 },
+  metrics: { lcp: 1691, cls: 0, tbt: 24 },
 };

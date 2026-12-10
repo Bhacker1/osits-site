@@ -108,14 +108,23 @@ export function Switch({
   checked,
   onChange,
   label,
+  describedBy,
 }: {
   checked: boolean;
   onChange: (next: boolean) => void;
   label: string;
+  /** The id of the thing this switch belongs to, when a page repeats one label on many rows. */
+  describedBy?: string;
 }) {
   return (
     <label className="simk-switch">
-      <input type="checkbox" role="switch" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <input
+        type="checkbox"
+        role="switch"
+        checked={checked}
+        aria-describedby={describedBy}
+        onChange={(e) => onChange(e.target.checked)}
+      />
       <span className="simk-switch-track" aria-hidden="true" />
       <span>{label}</span>
     </label>
